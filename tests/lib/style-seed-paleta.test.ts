@@ -22,7 +22,7 @@ async function preparar(p: typeof antiga | (Omit<typeof antiga, "reanalyzed" | "
 }
 
 describe("paleta dela (v5)", () => {
-  it("versão 5", () => expect(STYLE_SEED_VERSION).toBe(5));
+  it("versão 6 (a paleta entrou na 5)", () => expect(STYLE_SEED_VERSION).toBe(6));
 
   it("paleta antiga é trocada inteira", async () => {
     await preparar(antiga);
@@ -33,7 +33,7 @@ describe("paleta dela (v5)", () => {
     expect(p.unfavorableColors).toContain("#f4b6c2");
     expect(p.subtone).toBe("neutral");
     expect(p.contrast).toBe("high");
-    expect((await db.settings.get("styleSeedVersion"))?.value).toBe(5);
+    expect((await db.settings.get("styleSeedVersion"))?.value).toBe(STYLE_SEED_VERSION);
   });
 
   it("reanalyzed: cores trocam, subtom fica", async () => {

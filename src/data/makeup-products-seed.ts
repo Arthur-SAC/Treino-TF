@@ -29,9 +29,9 @@ export const MAKEUP_PRODUCTS: Omit<Product, "id">[] = [
     notes: "Marrom acinzentado pra sombra (não laranja). Aplica embaixo da maçã, lateral do nariz, mandíbula. Esfuma SEMPRE.",
   },
   {
-    name: "Blush Mariana Saad rosado",
+    name: "Blush pêssego ou terracota",
     category: "makeup",
-    notes: "Aplica no topo da maçã do rosto, sentido pra têmpora. Cor rosada favorece subtom quente.",
+    notes: "Aplica no topo da maçã do rosto, sentido pra têmpora. Pêssego e terracota combinam com o seu subtom (neutro puxando pro quente).",
   },
   {
     name: "Iluminador Mariana Saad champagne",

@@ -20,7 +20,7 @@ const VOICE_GUIDE: GuideSection[] = [
   },
   {
     id: "voz-cronograma-semanal",
-    title: "Cronograma semanal sugerido (~15 min/dia)",
+    title: "Cronograma semanal sugerido (~15 min/dia, quando der)",
     intro: "Estrutura simples: aquecimento todo dia (é obrigatório antes de qualquer coisa), e as categorias se revezam. Adapte ao que você tem tempo.",
     tips: [
       "Todo dia (sempre): Aquecimento 5–8 min — Respiração diafragmática + Aquecimento de lábios/língua + Glissando (sirene). Não pule isso.",
@@ -28,7 +28,7 @@ const VOICE_GUIDE: GuideSection[] = [
       "Terça, Quinta (articulação + frases reais): Articulação clara (Pa-ta-ka, trava-línguas) → Conversa praticada (frases do dia a dia). Consolida o que está aprendendo.",
       "Sábado (sensual, se quiser): Sussurro sedutor → Modulação emocional → Suspiros e sons íntimos. Categoria opcional mas divertida.",
       "Domingo: descanso vocal — não forçar. Pode ouvir a si mesma em gravações antigas como revisão.",
-      "Se tiver só 10 min num dia: Aquecimento (5 min) + Pitch alvo ou Ressonância (5 min). É suficiente pra manter continuidade.",
+      "Nos dias de 5 min, que é o que o Hoje pede: aquecimento curto (2 min) + Pitch alvo ou Ressonância (3 min). É suficiente pra manter continuidade.",
     ],
   },
 ];
@@ -74,7 +74,7 @@ export function VoiceHome() {
       <div className="card mb-4 !bg-wine/20 !border-wine-light">
         <h2 className="text-nude font-medium mb-1">Como funciona</h2>
         <p className="text-sm text-nude-warm">
-          Sem TRH, sua voz só muda com prática. 15 min/dia já transforma em 2–3 meses. Sempre começa com aquecimento (3–5 min) antes de passing/sensual.
+          Sem TRH, sua voz só muda com prática. No Hoje ela entra com 5 min, o que cabe na sua noite: isso mantém a continuidade. Quando der pra fazer 15 min, a mudança audível vem em 2–3 meses. Sempre começa com aquecimento (3–5 min) antes de passing/sensual.
           Grave-se a cada 2–4 semanas pra ouvir progresso.
         </p>
       </div>

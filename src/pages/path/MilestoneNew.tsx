@@ -26,7 +26,7 @@ export function MilestoneNew() {
   return (
     <div className="p-4 pb-24">
       <div className="mb-4 flex items-center gap-3">
-        <Voltar para="/trilha" rotulo="Trilha" />
+        <Voltar para="/trilha" rotulo="Marcos" />
         <h1 className="font-serif text-2xl text-nude flex-1">Novo marco</h1>
       </div>
 

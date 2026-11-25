@@ -3,6 +3,7 @@ import { db } from "../../src/lib/db";
 import { seedDatabase, EXERCISE_SEED_VERSION, TEMPLATE_SEED_VERSION } from "../../src/lib/seed";
 import { seedPath, MEAL_PLAN_VERSION } from "../../src/lib/path-seed";
 import { seedStyle, STYLE_SEED_VERSION } from "../../src/lib/style-seed";
+import { MAKEUP_SEED_VERSION } from "../../src/lib/makeup-seed";
 import { seedMovement, MOVEMENT_VERSION } from "../../src/lib/movement-seed";
 import { ALL_TEMPLATES } from "../../src/data/all-templates";
 
@@ -78,7 +79,13 @@ describe("a rede que prende a versão atual (fecha o ponto cego da regra 4)", ()
   // seed grande sem pino. Com ela exportada, os três grandes (exercícios,
   // templates, plano alimentar) e o estilo têm a mesma rede.
   it("STYLE_SEED_VERSION é a versão revisada nesta rodada", () => {
-    expect(STYLE_SEED_VERSION).toBe(5);
+    expect(STYLE_SEED_VERSION).toBe(6);
+  });
+
+  // A maquiagem era uma flag booleana até 2026-11-24: o rosa tirado do seed
+  // nunca chegaria em quem já tinha o app.
+  it("MAKEUP_SEED_VERSION é a versão revisada nesta rodada", () => {
+    expect(MAKEUP_SEED_VERSION).toBe(2);
   });
 
   // Com esta, as CINCO versões de seed do app têm pino: exercícios, templates,

@@ -14,10 +14,9 @@ export function MarmitaDomingo() {
   return (
     <div className="p-4 pb-24">
       <div className="mb-3 flex items-center gap-3">
-        <h1 className="font-serif text-2xl text-nude flex-1">Trilha</h1>
+        <h1 className="font-serif text-2xl text-nude flex-1">Marmita de domingo</h1>
         <Voltar para="/trilha/alimentacao" rotulo="Alimentação" />
       </div>
-      <Voltar para="/guia" rotulo="Guia" />
 
       <div className="card mb-3">
         <h2 className="text-nude-warm font-medium mb-1">Domingo · o lote da semana</h2>

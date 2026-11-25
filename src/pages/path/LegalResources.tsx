@@ -68,9 +68,9 @@ export function LegalResources() {
   return (
     <div className="p-4 pb-24">
       <div className="mb-3 flex items-center gap-3">
-        <h1 className="font-serif text-2xl text-nude flex-1">Trilha</h1>
+        <h1 className="font-serif text-2xl text-nude flex-1">Direitos</h1>
       </div>
-      <Voltar para="/guia" rotulo="Guia" />
+      <Voltar para="/guia" rotulo="Consulta" />
 
       <h2 className="text-nude-warm font-medium mb-2 mt-2">Direitos & documentos no Brasil</h2>
       <DisclaimerCard text="Informação geral pra te orientar — leis e procedimentos podem mudar ou variar por estado. Sempre confirme com a Defensoria Pública (gratuita) ou no cartório local antes de agir. Não é aconselhamento jurídico formal." />

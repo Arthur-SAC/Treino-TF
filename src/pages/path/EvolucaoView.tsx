@@ -51,7 +51,7 @@ export function EvolucaoView() {
   return (
     <div className="p-4 pb-24">
       <div className="mb-3 flex items-center gap-3">
-        <h1 className="font-serif text-2xl text-nude flex-1">Trilha</h1>
+        <h1 className="font-serif text-2xl text-nude flex-1">Evolução</h1>
       </div>
       <Voltar para="/progresso" rotulo="Progresso" />
 

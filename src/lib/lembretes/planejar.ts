@@ -132,7 +132,7 @@ export function planejar(agora: Date, cfg: ConfigLembretes, estado: EstadoLembre
     if (!noiteLivre(dow) && !(ehHoje && estado.feitosHoje.has("alongamento-noite")))
       add(TIPO.alongNoite, dia, 0, naHora(dia, (cfg.modoCaminhada && horarioNoiteEsteira("alongamento-noite", dow, cfg.modoCaminhada)) || cfg.alongamentoNoiteTime), "Alongamento", "Antes de deitar", "/", { acao: "feito", itemId: "alongamento-noite" });
 
-    add(TIPO.dormir, dia, 0, naHora(dia, cfg.dormirReminderTime), "Hora de desligar", "Tela longe, deitar às 22h30", "/", { acao: "deitei" });
+    add(TIPO.dormir, dia, 0, naHora(dia, cfg.dormirReminderTime), "Hora de desligar", "Tela longe, hora da leitura na cama", "/", { acao: "deitei" });
 
     if (iso >= medirDesde && estado.ultimaMedida !== iso)
       add(TIPO.medir, dia, 0, naHora(dia, "06:05"), "Medidas", "Em jejum, antes do café", "/corpo/medidas");

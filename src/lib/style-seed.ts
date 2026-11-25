@@ -17,7 +17,9 @@ import { OUTFITS } from "../data/outfits-seed";
 // v5: paleta dela (contraste alto, subtom neutro: preto, tijolo e vinho entram;
 // rosas e pastéis saem). As cores sempre trocam; subtom e contraste só se ela
 // ainda não reanalisou a paleta à mão.
-export const STYLE_SEED_VERSION = 5;
+// v6: sutiã fica pra depois (decisão dela, 2026-11-23): sai dos looks e as
+// peças avisam na própria ficha.
+export const STYLE_SEED_VERSION = 6;
 
 /** Traduz o dado antigo. `intimate` é o desempate do "livre": era o único jeito
  *  de separar o que é da noiva do que é de andar pela casa. */

@@ -40,7 +40,7 @@ export function DiaryView() {
 
   return (
     <div className="p-4 pb-24">
-      <h1 className="font-serif text-2xl text-nude mb-3">Trilha</h1>
+      <h1 className="font-serif text-2xl text-nude mb-3">Diário</h1>
       <Voltar para="/progresso" rotulo="Progresso" />
 
       <div className="card mb-4">

@@ -36,7 +36,8 @@ export const MEAL_PLAN_VERSION = 18; // v18 (2026-11-11): cardápio econômico �
 // coincide com o recomeço dela (23/09/2026).
 // v10: o marco de cabelo fala do corte (wolf cut) e o de razão deixa de citar
 // os números de maio.
-const MILESTONE_SEED_VERSION = 10;
+// v11: o marco do busto deixa de marcar data pra bralette.
+const MILESTONE_SEED_VERSION = 11;
 
 const TODOS_OS_MARCOS = [
   ...MILESTONES,
@@ -74,6 +75,9 @@ const RENOMEADOS_V7: ReadonlyArray<readonly [string, string]> = [
   ["♡ Busto sem TH — avaliar começar a usar bralette", "♡ Busto sem hormônio — avaliar começar a usar bralette"],
   // v10 (2026-09-23): a meta de cabelo é o corte, não o comprimento.
   ["✂ Cabelo na fase de transição — manter forma e saúde crescendo", "✂ Cabelo — o corte do cacho no lugar"],
+  // v11 (2026-11-24): só calcinha por agora (decisão dela). Vem depois do par
+  // "Busto sem TH" acima, que renomeia pro título do meio; este leva ao atual.
+  ["♡ Busto sem hormônio — avaliar começar a usar bralette", "♡ Busto — conferir peitoral e postura"],
 ];
 
 /** Marcos que a v7 tira da linha do tempo. Os dois de fertilidade tinham data
@@ -266,6 +270,9 @@ export async function seedPath(): Promise<void> {
         await regravaMarcosV7();
       }
       if (msVersion < 10) {
+        await regravaMarcosV7();
+      }
+      if (msVersion < 11) {
         await regravaMarcosV7();
       }
       await db.settings.put({ key: "milestoneSeedVersion", value: MILESTONE_SEED_VERSION });

@@ -69,7 +69,8 @@ describe("migração v7 dos marcos", () => {
     expect(t).toContain("▱Cintura 84 — a silhueta vira");
     expect(t).toContain("◆Fase 2 — Construir glúteo (a balança SOBE)");
     expect(t).toContain("▣Check-in 18 meses — comparar com a foto de partida");
-    expect(t).toContain("♡ Busto sem hormônio — avaliar começar a usar bralette");
+    expect(t).toContain("♡ Busto — conferir peitoral e postura");
+    expect(t.some((x) => /bralette/i.test(x))).toBe(false);
 
     const tudo = JSON.stringify(await db.milestones.toArray());
     // A meta vem de CONSUMO desde 2026-09-23 (2.200); o 2.300 da v7 não pode sobrar.
@@ -191,7 +192,7 @@ describe("migração v7 dos marcos", () => {
   it("instalação nova já nasce na versão da migração, sem rodá-la", async () => {
     await seedPath();
     const v = await db.settings.get("milestoneSeedVersion");
-    expect(v?.value).toBe(10);
+    expect(v?.value).toBe(11);
     expect(await db.milestones.count()).toBe(TOTAL_DO_SEED);
   });
 });

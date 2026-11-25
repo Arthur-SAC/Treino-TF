@@ -34,7 +34,7 @@ export function WishlistView() {
   return (
     <div className="p-4 pb-24">
       <div className="mb-3 flex items-center gap-3">
-        <Voltar para="/beleza" rotulo="Beleza" />
+        <Voltar para="/estilo" rotulo="Estilo" />
         <h1 className="font-serif text-2xl text-nude flex-1">Estilo</h1>
       </div>
       <StyleTabs />

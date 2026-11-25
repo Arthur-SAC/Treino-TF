@@ -69,7 +69,6 @@ export const OUTFITS: Omit<Outfit, "id">[] = [
     occasion: "casa",
     pieces: [
       "Vestido envelope (wrap)",
-      "Sutiã balconet",
       "Salto médio",
       "Brincos",
       "Batom",
@@ -84,7 +83,7 @@ export const OUTFITS: Omit<Outfit, "id">[] = [
     occasion: "casa",
     pieces: [
       "Robe curto de cetim",
-      "Conjunto sutiã + tanga (vinho)",
+      "Calcinha de cintura alta (vinho)",
       "Meia 7/8",
     ],
     whyItWorks: "Ritual de autoimagem em casa, na paleta amazona — o modo mais ousado, escolhido pra esse espaço.",

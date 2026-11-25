@@ -102,14 +102,16 @@ export const BODY_GOAL_MILESTONES: Omit<Milestone, "id">[] = [
   },
 ];
 
-// Marco honesto sobre o busto sem hormônio: expectativa realista + quando faz
-// sentido começar a usar bralette. (Migração: versão 3 dos marcos.)
+// Marco honesto sobre o busto sem hormônio: expectativa realista e um ponto de
+// conferir o peitoral e a postura. Sutiã e bralette saíram daqui em 2026-11-24:
+// ela decidiu "só calcinha por agora" — marco com data empurrava a compra.
+// (Migração: versão 3 dos marcos; título atual desde a v11.)
 export const BUST_MILESTONES: Omit<Milestone, "id">[] = [
   {
     datePlanned: isoFromMonthsFromNow(4),
-    title: "♡ Busto sem hormônio — avaliar começar a usar bralette",
+    title: "♡ Busto — conferir peitoral e postura",
     category: "fisico",
-    notes: "Sem hormônio não cresce glândula mamária — isso é impossível, não difícil. O que dá: fullness de GORDURA no peito + prateleira do peitoral (supino inclinado + voador/crucifixo na polia) + postura (face pull, retração escapular). Teto realista: peito macio com linha de colo discreta, bem mais levantado que hoje, sobretudo vestida. Pode chegar num ponto de marcar o suficiente pra um bralette leve ficar confortável e evitar marcar o mamilo. E dá pra usar bralette com bojo fino DESDE JÁ por estilo/euforia — cria a sugestão de busto sob roupa justa, e combina com 'começar discreto'. A glândula é a única parte desta lista que não depende de você; todo o resto é trabalho seu e começa hoje. Sinal pra mostrar ao médico (sem pânico): caroço firme e dolorido sob o mamilo (ginecomastia glandular, comum e tratável).",
+    notes: "Sem hormônio não cresce glândula mamária — isso é impossível, não difícil. O que dá: fullness de GORDURA no peito + prateleira do peitoral (supino inclinado + voador/crucifixo na polia) + postura (face pull, retração escapular). Teto realista: peito macio com linha de colo discreta, bem mais levantado que hoje, sobretudo vestida. Sutiã e bralette ficam pra depois, quando você decidir — não são parte deste marco. A glândula é a única parte desta lista que não depende de você; todo o resto é trabalho seu e começa hoje. Sinal pra mostrar ao médico (sem pânico): caroço firme e dolorido sob o mamilo (ginecomastia glandular, comum e tratável).",
   },
 ];
 

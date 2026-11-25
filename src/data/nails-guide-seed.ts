@@ -46,7 +46,7 @@ export const NAILS_GUIDE: GuideSection[] = [
     title: "Esmalte: discreto x ousado",
     intro: "Dá pra ser cuidada no modo discreto — e ousar quando o ambiente é seguro.",
     tips: [
-      "Discreto (trabalho/atenção): base, brilho incolor ou nude/rosado translúcido — 'suas unhas, melhores'",
+      "Discreto (trabalho/atenção): base, brilho incolor ou nude translúcido — 'suas unhas, melhores'",
       "Ousado (em casa/com a amada): cor, vinho, francesinha — quando o ambiente é seguro",
       "Pra durar: camadas FINAS, base + cor + top coat, e 'sela a pontinha' passando o pincel na borda livre",
       "Deixa secar de verdade entre as camadas (fina seca rápido, grossa enruga e descasca)",
