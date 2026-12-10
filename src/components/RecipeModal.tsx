@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db, type Meal, type MealVariant } from "../lib/db";
 import { getActiveMealPlan, EFFORT_LABEL, variantEscolhida, variantDoDia, diasDaOpcao } from "../lib/meal-plan";
 import { RecomendadaBadge } from "./RecomendadaBadge";
 import { hojeISO } from "../lib/today-date";
 import { NaFrente } from "./NaFrente";
+import { LISTAS_DE_TROCA, opcoesDaLinha, trocarLinha, medidaDaLinha, type ItemDeTroca } from "../lib/listas-de-troca";
+import { buildWeeklyShoppingList } from "../lib/shopping-list";
 
 export const MEAL_TYPE_LABEL: Record<Meal["mealType"], string> = {
   cafe: "Café da manhã",
@@ -37,18 +39,43 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
   const chosenVariant = variantEscolhida(variants, meal);
   const defaultExpandedId = chosenVariant?.id ?? variantDoDia(variants, new Date(`${hojeISO()}T12:00:00`).getDay())?.id;
   const effectiveExpandedId = expandedId ?? defaultExpandedId;
+  const [trocando, setTrocando] = useState<{ vid: string; j: number } | null>(null);
+  const naLista = useMemo(() => new Set(plan ? buildWeeklyShoppingList(plan).map((i) => i.item) : []), [plan]);
+
+  /** As linhas que a opção mostra: as da refeição de hoje (com trocas) quando
+   *  ela é essa opção, senão as do cardápio. */
+  const foodsDe = (v: MealVariant) => (meal && chosenVariant?.id === v.id ? meal.foods : v.foods);
+
+  /** Grava a linha trocada pelo mesmo caminho da escolha da opção: o registro do
+   *  dia (db.meals) ganha o novo `foods`. Numa opção que já é a de hoje, mantém
+   *  `checked`; numa outra, trocar também escolhe a opção e `checked` volta a
+   *  false (comida que ela não comeu não vira "comida"). */
+  async function trocar(v: MealVariant, j: number, item: ItemDeTroca) {
+    const base = foodsDe(v);
+    const foods = base.map((f, i) => (i === j ? trocarLinha(f, item) : f));
+    await db.meals.put({
+      ...(meal?.id !== undefined ? { id: meal.id } : {}),
+      date: hojeISO(),
+      mealType,
+      foods,
+      checked: chosenVariant?.id === v.id ? (meal?.checked ?? false) : false,
+      variantId: v.id,
+    });
+    setTrocando(null);
+  }
 
   /** Grava a escolha do dia. Guarda: se a variante já é a escolhida de hoje,
    *  não regrava e não mexe no `checked` — evita que reabrir o modal só pra
    *  conferir o preparo e tocar de novo derrube o "comido hoje". */
-  async function confirmar(variant: MealVariant) {
-    if (chosenVariant?.id === variant.id) return;
+  async function confirmar(variant: MealVariant, jaEscolhida: boolean) {
+    if (jaEscolhida) return;
     await db.meals.put({
       ...(meal?.id !== undefined ? { id: meal.id } : {}),
       date: hojeISO(),
       mealType,
       foods: variant.foods,
       checked: false,
+      variantId: variant.id,
     });
   }
 
@@ -120,7 +147,8 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
           {variants.map((v) => {
             const isChosen = chosenVariant?.id === v.id;
             const isExpanded = effectiveExpandedId === v.id;
-            const recipeFoods = v.foods.filter((f) => f.preparation);
+            const foods = foodsDe(v);
+            const recipeFoods = foods.filter((f) => f.preparation);
             return (
               <div
                 key={v.id}
@@ -155,10 +183,60 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
                         monta o prato ou o pote, e metade dos alimentos não diz
                         a grama no próprio nome. */}
                     <ul className="space-y-1 text-sm text-nude-warm mb-3">
-                      {v.foods.map((f, j) => (
-                        <li key={j} className="flex justify-between gap-2">
-                          <span>• {f.name}</span>
-                          <span className="text-nude text-xs whitespace-nowrap">{f.qtyG} g</span>
+                      {foods.map((f, j) => (
+                        <li key={j}>
+                          <div className="flex justify-between gap-2">
+                            <span>• {f.name}</span>
+                            <span className="text-nude text-xs whitespace-nowrap">{f.qtyG} g</span>
+                          </div>
+                          {f.troca && (
+                            <button
+                              type="button"
+                              onClick={() => setTrocando(trocando?.vid === v.id && trocando.j === j ? null : { vid: v.id, j })}
+                              aria-expanded={trocando?.vid === v.id && trocando.j === j}
+                              aria-controls={`troca-${v.id}-${j}`}
+                              aria-label={`Trocar ${f.name}`}
+                              className="ml-3 py-1 text-nude text-xs underline"
+                            >
+                              Trocar
+                            </button>
+                          )}
+                          {f.troca && trocando?.vid === v.id && trocando.j === j && (
+                            <>
+                            {!isChosen && (
+                              <p className="mt-1 ml-3 text-muted text-xs">Trocar também escolhe esta opção</p>
+                            )}
+                            <ul id={`troca-${v.id}-${j}`} aria-label="Opções de troca" className="mt-1 ml-3 space-y-1 border-l border-bg-border pl-3">
+                              {opcoesDaLinha(f, LISTAS_DE_TROCA, naLista).map((item) => {
+                                const atual = f.name.startsWith(`${item.nome} (`);
+                                const medida = medidaDaLinha(item, f.troca!.porcoes);
+                                return (
+                                  <li key={item.id}>
+                                    <button
+                                      type="button"
+                                      disabled={atual}
+                                      onClick={() => void trocar(v, j, item)}
+                                      className={`w-full text-left text-xs py-1 ${atual ? "text-muted" : "text-nude-warm"}`}
+                                    >
+                                      <span>{item.nome}</span>{" "}
+                                      <span className="text-nude whitespace-nowrap">
+                                        {Math.round(item.gramas * f.troca!.porcoes)} {item.ingrediente.unit === "ml" ? "ml" : "g"}
+                                      </span>
+                                      {medida && <span className="text-muted"> · {medida}</span>}
+                                      {item.maxPorSemana && <span className="text-muted"> · até {item.maxPorSemana}x por semana</span>}
+                                      {atual && <span className="text-muted"> · atual</span>}
+                                      {!atual && naLista.has(item.ingrediente.item) && (
+                                        <span className="ml-1 text-[10px] uppercase tracking-wider text-nude border border-bg-border rounded px-1 py-0.5">
+                                          na sua lista
+                                        </span>
+                                      )}
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                            </>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -179,7 +257,7 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
 
                     <button
                       type="button"
-                      onClick={() => void confirmar(v)}
+                      onClick={() => void confirmar(v, isChosen)}
                       className="text-nude text-xs underline"
                     >
                       {isChosen ? "✓ Escolhida hoje" : "Escolhi essa"}

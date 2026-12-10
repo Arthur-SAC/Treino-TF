@@ -18,7 +18,8 @@ import type { ModoCaminhada } from "../lib/objetivo";
 // Uma frase por opção dizendo o que muda — ela escolhe sabendo o efeito, e não
 // descobre depois que o Hoje mudou.
 const OPCOES_CAMINHADA: { modo: ModoCaminhada; rotulo: string; efeito: string }[] = [
-  { modo: "caminhada", rotulo: "Caminhada", efeito: "Os 5 km do trabalho e os do fim de semana, como sempre." },
+  { modo: "carro", rotulo: "De carro", efeito: "Lanche parada no carro às 16h e treino às 16h30, sem a caminhada do dia útil. Fim de semana igual." },
+  { modo: "caminhada", rotulo: "A pé", efeito: "Os 5 km do trabalho e os do fim de semana, como sempre." },
   { modo: "esteira", rotulo: "Esteira ou bike", efeito: "Os itens viram esteira inclinada 45–60 min. A conta do ritmo não muda." },
   { modo: "pausada", rotulo: "Pausada", efeito: "Os itens de caminhada somem do Hoje e o ritmo esperado da fase 1 fica mais lento — o app para de cobrar uma meta que você já sabe que não vai bater." },
 ];
@@ -129,8 +130,8 @@ export function Settings() {
       {error && <p className="text-verm-3 text-sm">{error}</p>}
 
       <div className="card space-y-3">
-        <h2 className="text-nude-warm font-medium">Caminhadas agora</h2>
-        <p className="text-muted text-xs">Muda os itens de caminhada do Hoje e a conta do seu ritmo.</p>
+        <h2 className="text-nude-warm font-medium">Como você vai pra academia</h2>
+        <p className="text-muted text-xs">Muda a tarde do Hoje, os lembretes e a conta do seu ritmo.</p>
         {OPCOES_CAMINHADA.map((o) => (
           <label key={o.modo} className="flex items-start gap-2">
             <input

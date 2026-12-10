@@ -80,6 +80,8 @@ export const GRUPO_DO_EXERCICIO: Readonly<Record<string, GrupoMuscular>> = {
   "rosca-polia": "biceps",
   "triceps-testa-barra-w": "triceps",
   "triceps-polia-corda": "triceps",
+  // aquecimento-*/alongamento-* (a moldura da sessão) ficam fora de propósito:
+  // não são séries de força, não contam pra grupo nenhum.
   // pallof-polia fica fora de propósito: core não entra na contagem de volume.
 };
 

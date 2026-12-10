@@ -1,6 +1,6 @@
 # Objetivo — para onde o app está levando ela
 
-**Última revisão:** 2026-11-09 · **Dona das decisões:** ela. Este documento registra; não decide.
+**Última revisão:** 2026-12-10 (treino de 5 dias e comida em listas de troca) · **Dona das decisões:** ela. Este documento registra; não decide.
 
 Leia **antes** de mudar treino, comida, metas ou textos do app. Se algo aqui contradisser
 o código, o código está errado ou este documento está velho — pergunte a ela antes de
@@ -55,6 +55,12 @@ Comparação visual em `imagens/objetivo/silhueta-comparacao-2026-09-23.png` (fo
 Piso de cintura natural: **80** (caixa torácica larga). Números-alvo vivem em
 `src/lib/objetivo.ts` — **nunca** escrever à mão em tela ou seed.
 
+**Sessão de academia (2026-12-10, substitui "~60 min" de 2026-08-11):** o teto de **60 min vale
+só pro miolo de força**, pelo estimador (`estimarMioloMin`, `src/lib/session-duration.ts`). O
+número anunciado é o pacote: aquecimento + preparação + miolo + cardio + alongamento. Pelo
+estimador: seg 73, ter 83, qua 76, qui 89 e sex 85 min (a sexta é a mais longa dos inferiores).
+O teto protege fadiga e qualidade da força, não o relógio.
+
 **Partida:** a primeira medição que ela registrar a partir de 23/09/2026 (peso + cintura
 no umbigo + pescoço) — `src/lib/partida.ts`. O Hoje pede a medição enquanto ela não existe;
 depois mostra peso-alvo e prazos em mês de calendário, e os Horizontes montam a linha do tempo.
@@ -71,9 +77,27 @@ depois mostra peso-alvo e prazos em mês de calendário, e os Horizontes montam 
 A fase 3 **não acontece** se o BBL estiver marcado (a cirurgia precisa de gordura pra colher).
 
 **Aceleradores que ela aceitou:** caminhada de 5 km também sábado e domingo; sono 7–7,5 h;
-creatina 3 g/dia; **cardio leve de 15–20 min logo depois da força** em todo treino de déficit
-(2026-11-04; some no modo esteira). **Recusou:** caminhada firme com os cães. (BBL antes dos 30 foi recusado
+creatina 3 g/dia; **cardio logo depois da força** (2026-11-04 era 15–20 min em todo treino de
+déficit; **2026-12-10: 10 min seg/qua/sex e 20 min ter/qui, esteira inclinada ~6% a 5 km/h, só
+no modo carro**; no modo a pé a caminhada de ida já é o cardio e o bloco some; no modo esteira
+segue como estava). **Recusou:** caminhada firme com os cães. (BBL antes dos 30 foi recusado
 em 23/09 e revisto por ela em 2026-10-19 — ver seção 6.)
+
+**Treino de 5 dias (2026-12-10).** Seg Inferior A · ter Superior A · qua Inferior B · qui
+Superior B · sex Inferior C. Toda sessão: aquecimento específico (4 min de esteira + 5 min de
+quadril ou escápula), **2 séries de preparação** no primeiro exercício pesado (12 reps a ~50% e
+6 a ~70%; **não contam** como série da semana), miolo de força, cardio e alongamento de 7 min do
+que treinou (o lado puxado da pelve recebe a série extra). **"Hoje só o essencial"** (aquecimento
++ 2 exercícios) salvo como treino **conta** na sequência de dias úteis. A fase 2 usa a mesma
+moldura. Os ids dos templates não mudaram (o histórico dela aponta pra eles).
+
+**Modo carro (2026-12-10, padrão; a migração leva quem estava em "caminhada" pra "carro").**
+Lanche no carro 16:00, parada, antes de dirigir; treino ~16:30; cães ~18:15. "A pé" volta a ser
+o modo da caminhada. O custo, sem amenizar: indo de carro somem ~4 km de caminhada por dia útil,
+**−194 kcal/dia** de gasto vs. a pé (conta com o valor BRUTO da caminhada no app, 370 kcal; a estimativa líquida da spec era ~−100 a −200). Ela escolheu a saída **(b)** (10 min de esteira no fim do
+inferior, "quero chegar em menos tempo") em vez de só aceitar o prazo mais longo; o ritmo da fase 1
+fica abaixo dos 0,45–0,64 kg/sem de antes e o card "Seu ritmo" recalcula o prazo pela cintura.
+O app continua sem sugerir cortar comida.
 
 ## 6. BBL, TRH e discrição
 
@@ -126,9 +150,11 @@ Quando ela trocar de academia (a ordem vale também pra fase 1):
 3. ✅ (2026-11-09, Smart Fit Jardins) **Reescrever hipertrofia, refinamento e manutenção** (`src/data/cycles-seed.ts`) com os
    aparelhos reais, mantendo as regras da seção 2 e estas faixas semanais:
    glúteo máximo 18–22 séries (viés de projeção) · glúteo médio 15–21 (máquina ≥ 3x) ·
-   quadríceps 12–16 · adutor ~6 · posterior 6–8 com **flexora > stiff+good-morning** ·
-   peito 9–12 (só inclinado/crucifixo) · costas 9–12 (remadas, sem puxada aberta) ·
-   bíceps ~6 · tríceps ~6. Sessão **≤ 60 min pelo estimador** (`src/lib/session-duration.ts`).
+   quadríceps **14–18** · adutor ~6 · posterior 6–8 com **flexora > stiff+good-morning** ·
+   peito **10–14** (só inclinado/crucifixo) · costas 9–12 (remadas, sem puxada aberta) ·
+   bíceps ~6 · tríceps ~6. (Quadríceps era 12–16 e peito 9–12 até 2026-12-10 — decisão C3 dela:
+   "mais coxa e bunda", peito maior; semana-alvo: quadríceps 17, peito 13.) **Miolo de força
+   ≤ 60 min pelo estimador** (`estimarMioloMin`, `src/lib/session-duration.ts`).
    A hipertrofia pode ficar no topo dessas faixas; o refinamento no meio; a manutenção
    nunca deixa glúteo médio < 12.
 4. ✅ (2026-11-09) **O que a Smartfit destrava:** polia baixa de verdade (coice e abdução no cabo,
@@ -157,6 +183,16 @@ Quando ela trocar de academia (a ordem vale também pra fase 1):
 - **Sem amenizar.** Acolhimento vem de precisão: número real, prazo real, "impossível"
   quando for.
 - **Grama de cada alimento** em toda tela de comida; lista de compras fechada da semana.
+- **Comida em listas de troca (2026-12-10):** a refeição é uma receita em porções e cada porção
+  tem uma lista de alimentos equivalentes **em gramas** ("Trocar" no card da refeição; página
+  "Listas de troca" na Consulta). **Sem PTS, sem whey, sem iogurte** (decisão dela; o whey do
+  plano de superávit da fase 2 ficou e é pendência pra perguntar). **Proteína 150–160 g**
+  (tolerância até 165; o dia-padrão sai em 161–165 — acima disso não há ganho que se veja, ela
+  perguntou e a resposta foi essa). Café com 5 opções seg–sex e café caprichado no fim de semana
+  (usa ~120–150 kcal da verba de 250); lanche no carro (sanduíche de frango ou cuscuz úmido,
+  gordura ≤ 5 g por ser pré-treino); jantar rápido; frango ~2,9 kg/semana na lista de compras.
+  2.200 kcal mantidas. A semana-padrão (opções com `dias`) fecha a lista de compras; a troca do
+  dia prefere o que ela já comprou.
 - **Discrição:** rótulo visível (abas, atalhos, notificações, nome do app) nunca revela
   conteúdo íntimo nem a transição.
 - **Sem emoji.** pt-BR com acento.

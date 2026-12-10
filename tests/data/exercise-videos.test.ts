@@ -29,6 +29,8 @@ describe("vídeos dos exercícios", () => {
   // vídeo, é conteúdo que não chega.
   const SEM_VIDEO_POR_NATUREZA = new Set([
     "cardio-leve-esteira", "cardio-zona2", "cardio-pos-treino", "bike-reclinada", "aquecimento-articular",
+    // sequências de vários movimentos, sem um vídeo único (2026-12-10)
+    "aquecimento-inferior", "aquecimento-superior", "alongamento-inferior", "alongamento-superior",
   ]);
 
   it("os aparelhos da Smartfit têm vídeo (2026-11-10)", () => {

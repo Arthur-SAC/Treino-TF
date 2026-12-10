@@ -59,6 +59,7 @@ import { MealPlanView } from "./pages/path/MealPlanView";
 import { MealPlanEdit } from "./pages/path/MealPlanEdit";
 import { ShoppingList } from "./pages/path/ShoppingList";
 import { MarmitaDomingo } from "./pages/path/MarmitaDomingo";
+import { ListasDeTroca } from "./pages/path/ListasDeTroca";
 import { MealsToday } from "./pages/path/MealsToday";
 import { DiaryView } from "./pages/path/DiaryView";
 import { LegalResources } from "./pages/path/LegalResources";
@@ -89,6 +90,7 @@ const router = createBrowserRouter(
         { path: "progresso", element: <ProgressoHome /> },
         { path: "progresso/conquistas", element: <Conquistas /> },
         { path: "guia", element: <GuiaHome /> },
+        { path: "trilha/alimentacao/listas-de-troca", element: <ListasDeTroca /> },
         { path: "treino", element: <WorkoutHome /> },
         { path: "treino/plano", element: <WeeklyPlan /> },
         { path: "treino/ciclos", element: <Cycles /> },

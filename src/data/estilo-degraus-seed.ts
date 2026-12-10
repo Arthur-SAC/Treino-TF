@@ -1,4 +1,5 @@
-// Estilo em degraus: guarda-roupa gradual, uma compra por mês, até R$ 100.
+// Estilo em degraus: guarda-roupa gradual, uma compra por mês, verba de R$ 200 por mês (decisão dela, 2026-12-10).
+// O precoMax de cada peça é o teto da peça, não a verba: uma de até R$ 100 cabe folgada.
 // Seed mudou → sobe a versão do seed (regra do projeto).
 
 export type Degrau = 1 | 2 | 3;

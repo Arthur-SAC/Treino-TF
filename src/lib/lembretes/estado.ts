@@ -20,6 +20,7 @@ export async function carregarEstado(agora: Date): Promise<EstadoLembretes> {
   const feitosHoje = new Set<string>();
   // A versão curta (nível 1, antes da manhã completa abrir) conta igual.
   if (marcado("alongamento-manha") || praticadaHoje(concluidas, [SEQ_MANHA_CURTA, ...SEQUENCIAS_FLEX.manha], hoje)) feitosHoje.add("alongamento-manha");
+  if (marcado("lanche-saida")) feitosHoje.add("lanche-saida");
   if (marcado("alongamento-noite") || praticadaHoje(concluidas, SEQUENCIAS_FLEX.noite, hoje)) feitosHoje.add("alongamento-noite");
 
   const log = await db.dailyLog.get(hoje);
@@ -45,7 +46,11 @@ export async function carregarEstado(agora: Date): Promise<EstadoLembretes> {
 export async function carregarConfig(): Promise<ConfigLembretes> {
   const desbloqueios = await getSetting("desbloqueios");
   const alongamentoNoiteTime = await getSetting("alongamentoNoiteTime");
+  const modo = await getSetting("modoCaminhada");
+  const routineTimes = await getSetting("routineTimes");
   return {
+    lancheSaidaTime: routineTimes["lanche-saida"],
+    lancheNoCarro: modo === "carro",
     notificationsEnabled: await getSetting("notificationsEnabled"),
     quietHours: await getSetting("quietHours"),
     focusModeUntil: await getSetting("focusModeUntil"),
@@ -62,6 +67,6 @@ export async function carregarConfig(): Promise<ConfigLembretes> {
     trancados: idsTrancados(desbloqueios),
     alongamentoManhaMin: minutosAlongamentoManha(desbloqueios, await contarPraticasFlex("manha")),
     // Horário ajustado à mão em Configurações vence o do modo esteira.
-    modoCaminhada: alongamentoNoiteTime === DEFAULTS.alongamentoNoiteTime ? await getSetting("modoCaminhada") : undefined,
+    modoCaminhada: alongamentoNoiteTime === DEFAULTS.alongamentoNoiteTime ? modo : undefined,
   };
 }

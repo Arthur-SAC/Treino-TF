@@ -1006,25 +1006,179 @@ export const EXERCISES: Exercise[] = [
   },
   {
     id: "cardio-leve-esteira",
-    name: "Aquecimento · esteira ou bike (5 min)",
+    name: "Aquecimento · esteira ou bike",
     category: "aquecimento",
     equipment: ["esteira", "bike-reclinada"],
     difficulty: "iniciante",
-    description: "AQUECIMENTO (5 min): esteira em inclinação 0-2% e 4,5-5 km/h, ou bike reclinada em resistência nível 2-3 de 8. Ritmo em que você conversa normalmente — é só pra elevar a temperatura e soltar as articulações, não pra cansar.",
+    description: "AQUECIMENTO curto (4-5 min; o treino do dia diz quanto): esteira em inclinação 0-2% e 4,5-5 km/h, ou bike reclinada em resistência nível 2-3 de 8. Ritmo em que você conversa normalmente — é só pra elevar a temperatura e soltar as articulações, não pra cansar.",
     commonMistakes: [
       "Começar muito intenso",
       "Pular essa fase",
       "Esticar pra 15-20 min aqui — o cardio contínuo é a caminhada ou a esteira do dia, não o aquecimento; esticar rouba energia do glúteo",
     ],
-    easierVariation: "Inclinação 0% e 4 km/h, mesmos 5 min",
+    easierVariation: "Inclinação 0% e 4 km/h, mesmo tempo",
     harderVariation: "Inclinação 2-3% e 5 km/h, mantendo a conversa tranquila",
     exposureLevel: 1,
-    successCue: "Fez certo se terminou os 5 min respirando um pouco mais forte, mas SEM cansar e falando normal.",
+    successCue: "Fez certo se terminou o aquecimento respirando um pouco mais forte, mas SEM cansar e falando normal.",
     proTips: [
-      "Teste da conversa: aqui no aquecimento você fala tranquila. Na caminhada ou na esteira do dia você fala em frases curtas, ofegante. Se você já está ofegante nos 5 min, baixou a inclinação ou a velocidade",
-      "Não confunda com a caminhada do trabalho: esse aqui abre a sessão em 5 min leves; a caminhada ou a esteira do dia dura ~1h num ritmo mais forte, e são coisas diferentes do seu dia",
+      "Teste da conversa: aqui no aquecimento você fala tranquila. Na caminhada ou na esteira do dia você fala em frases curtas, ofegante. Se você já está ofegante no aquecimento, baixe a inclinação ou a velocidade",
+      "Não confunda com a caminhada do trabalho: esse aqui abre a sessão em poucos minutos leves; a caminhada ou a esteira do dia é outro bloco, num ritmo mais forte, e são coisas diferentes do seu dia",
       "A bike reclinada é ótima pra poupar os joelhos e é mais discreta que a esteira",
     ],
+  },
+  // === MOLDURA DA SESSÃO (2026-12-10): aquecimento e alongamento do que treinou ===
+  // Itens compostos: cada um é uma sequência curta, não um movimento só — por
+  // isso não têm vídeo único (como o aquecimento articular geral).
+  {
+    id: "aquecimento-inferior",
+    name: "Aquecimento do quadril e da perna",
+    category: "aquecimento",
+    equipment: ["peso-corporal", "colchonete"],
+    difficulty: "iniciante",
+    description: "5 min logo depois dos 4 min de esteira, antes de qualquer carga: 90/90 (sentada com as duas pernas dobradas em ângulo reto), ponte com elástico, abdução em pé com elástico e agachamento livre lento até onde for confortável.",
+    commonMistakes: [
+      "Passar correndo pela sequência: é ela que acorda o glúteo",
+      "Forçar amplitude no agachamento: vai só até onde o quadril fica confortável",
+      "Fazer com o elástico muito duro e cansar o glúteo antes da série pesada",
+    ],
+    exposureLevel: 1,
+    successCue: "Fez certo se o quadril ficou quente e solto e o glúteo já está acordado, sem ter cansado.",
+    proTips: [
+      "É preparação, não treino: termina com a sensação de que dava pra fazer mais",
+      "Na ponte e na abdução, o glúteo é quem trabalha; se a coxa ou a lombar assumirem, diminui a amplitude",
+    ],
+    execucao: {
+      posicao: "Em pé ou no colchonete, com um elástico leve à mão, depois dos 4 min de esteira ou bike.",
+      movimento: [
+        "90/90 (sentada com as duas pernas dobradas em ângulo reto, uma à frente e outra ao lado): inclina o tronco sobre a perna da frente e troca de lado, 30 segundos cada.",
+        "Ponte com elástico acima dos joelhos: 10 subidas lentas apertando o bumbum no topo.",
+        "Abdução em pé com elástico (levar a perna reta pro lado): 10 de cada lado, sem inclinar o tronco.",
+        "Agachamento livre lento, 8 repetições, descendo só até onde o quadril fica confortável.",
+      ],
+      ondeSentir: "Quadril solto e bumbum esquentando, principalmente na ponte e na abdução. Nunca na lombar.",
+      erradoSe: [
+        "A lombar arqueia na ponte → sobe menos e aperta o bumbum antes de subir.",
+        "O joelho cai pra dentro no agachamento → afasta os pés um pouco e empurra o joelho em direção ao dedão.",
+        "Sente dor no joelho na posição sentada → sai dela e deixa a perna mais aberta.",
+      ],
+      renderMais: [
+        "Segura 2 segundos no topo da ponte e na abdução.",
+        "Desce o agachamento em 4 segundos, sem pressa.",
+      ],
+    },
+  },
+  {
+    id: "aquecimento-superior",
+    name: "Aquecimento de coluna e ombro",
+    category: "aquecimento",
+    equipment: ["peso-corporal", "colchonete"],
+    difficulty: "iniciante",
+    description: "5 min logo depois dos 4 min de esteira: gato-camelo, rotação externa com elástico leve (girar o antebraço pra fora, cotovelo colado na costela) e deslizamento na parede sem carga. Sem peso nenhum.",
+    commonMistakes: [
+      "Usar elástico duro ao girar o antebraço pra fora: é só pra acordar a região, não pra treinar ombro",
+      "Subir os ombros até as orelhas no deslizamento na parede",
+      "Pegar peso pro deslizamento ou pra rotação do antebraço: aqui é sem carga",
+    ],
+    exposureLevel: 1,
+    successCue: "Fez certo se a coluna ficou solta e a parte de trás do ombro acordou, sem queimar.",
+    proTips: [
+      "Foco nas costas e na coluna do meio, não no ombro: o ombro fica quieto e baixo",
+      "O deslizamento na parede é só com as mãos e o corpo, sem peso",
+    ],
+    execucao: {
+      posicao: "De quatro apoios no colchonete pro gato-camelo; depois em pé, com um elástico leve, e encostada numa parede.",
+      movimento: [
+        "Gato-camelo: de quatro apoios, arredonda as costas e depois solta a barriga, 8 vezes, bem devagar.",
+        "Rotação externa (girar o antebraço pra fora) com elástico leve: cotovelo dobrado colado na costela, 10 de cada lado.",
+        "Deslizamento na parede sem carga: costas e braços encostados, sobe e desce os braços devagar, 8 vezes.",
+      ],
+      ondeSentir: "Coluna do meio solta e a parte de trás do ombro e as costas acordando. Não carrega peso: nada acima da cabeça com carga.",
+      erradoSe: [
+        "O ombro sobe até a orelha no deslizamento → desce o ombro e sobe menos os braços.",
+        "A lombar sai da parede quando levanta os braços → traz as costelas pra baixo e sobe menos.",
+        "Sente o ombro puxando ao girar o antebraço pra fora → usa um elástico mais leve e gira menos.",
+      ],
+      renderMais: [
+        "Faz o gato-camelo contando 4 segundos pra cada lado.",
+        "Segura 1 segundo com os braços no topo do deslizamento.",
+      ],
+    },
+  },
+  {
+    id: "alongamento-inferior",
+    name: "Alongamento do que treinou: quadril e perna",
+    category: "mobilidade",
+    equipment: ["peso-corporal"],
+    difficulty: "iniciante",
+    description: "7 min no fim, 30-45 s em cada posição: flexor do quadril meio-ajoelhada, glúteo na figura 4, quadríceps, posterior da coxa e adutor. O lado puxado da pelve faz uma vez a mais.",
+    commonMistakes: [
+      "Alongar até doer — o certo é puxar de leve, respirando",
+      "Quicar na posição em vez de segurar parada",
+      "Pular o lado puxado da pelve: ele é o que mais precisa",
+    ],
+    exposureLevel: 1,
+    successCue: "Fez certo se saiu com a perna mais leve e solta, sem dor em nenhuma posição.",
+    proTips: [
+      "Cada posição de 30 a 45 segundos, respirando fundo e soltando um pouco mais cada vez que soltar o ar",
+      "O lado que você achou mais puxado no teste da pelve faz uma vez a mais",
+    ],
+    execucao: {
+      posicao: "No colchonete, com a perna e o quadril ainda mornos do treino.",
+      movimento: [
+        "Flexor do quadril meio-ajoelhada: joelho de trás no chão, empurra o quadril pra frente com a barriga firme, 30 a 45 segundos de cada lado.",
+        "Figura 4 deitada: tornozelo sobre o joelho oposto e puxa a coxa de baixo em direção ao peito, 30 a 45 segundos de cada lado.",
+        "Quadríceps (frente da coxa) em pé: segura o pé atrás, joelho apontando pro chão, 30 a 45 segundos de cada lado.",
+        "Posterior da coxa e adutor (parte de dentro da coxa), sentada: inclina o tronco sobre a perna esticada; depois abre as pernas em V e inclina pra frente, 30 a 45 segundos de cada lado.",
+      ],
+      ondeSentir: "Um puxar leve e gostoso na frente do quadril, no glúteo, na frente e atrás da coxa e na parte de dentro. Nunca dor aguda nem nas articulações.",
+      erradoSe: [
+        "Sente dor aguda ou no joelho → sai um pouco da posição e puxa menos.",
+        "A lombar arqueia no flexor do quadril → vira a bacia como se guardasse o rabo antes de avançar.",
+        "Prende a respiração → solta o ar devagar a cada vez que o alongamento deixar.",
+      ],
+      renderMais: [
+        "O lado puxado da pelve faz uma vez a mais, mesmo tempo.",
+        "Fica 45 segundos em vez de 30 nas posições que mais puxam.",
+      ],
+    },
+  },
+  {
+    id: "alongamento-superior",
+    name: "Alongamento do que treinou: peito e costas",
+    category: "mobilidade",
+    equipment: ["peso-corporal", "colchonete"],
+    difficulty: "iniciante",
+    description: "7 min no fim, 30-45 s em cada posição: peito na porta, dorsal no banco, tríceps, antebraço e coluna do meio (torácica).",
+    commonMistakes: [
+      "Forçar o ombro pra trás na porta — vai só até puxar o peito",
+      "Alongar com o ombro subido até a orelha",
+      "Segurar a respiração",
+    ],
+    exposureLevel: 1,
+    successCue: "Fez certo se saiu com o peito aberto e as costas soltas, sem dor no ombro.",
+    proTips: [
+      "Cada posição de 30 a 45 segundos, respirando fundo",
+      "Se o ombro reclamar, diminui a amplitude: não é pra doer",
+    ],
+    execucao: {
+      posicao: "Em pé junto de uma porta, depois ajoelhada em frente a um banco e no colchonete.",
+      movimento: [
+        "Peito na porta: antebraço no batente, cotovelo na altura do ombro, gira o corpo pro lado oposto, 30 a 45 segundos de cada lado.",
+        "Dorsal no banco: ajoelhada, cotovelos no banco, empurra o peito pro chão e deixa as costas esticarem, 30 a 45 segundos.",
+        "Tríceps e antebraço: mão nas costas e puxa o cotovelo com a outra mão; depois estica o braço e puxa os dedos pra trás, 30 a 45 segundos cada.",
+        "Torácica (coluna do meio): sentada com as mãos atrás da cabeça, abre o peito pra cima, 30 a 45 segundos.",
+      ],
+      ondeSentir: "Puxar leve no peito, nas costas, na parte de trás do braço, no antebraço e na coluna do meio. Nunca pontada no ombro.",
+      erradoSe: [
+        "Sente pontada na frente do ombro → abaixa o cotovelo e gira menos.",
+        "O ombro sobe até a orelha → desce o ombro e solta o pescoço.",
+        "Prende a respiração → solta o ar devagar a cada vez que o alongamento deixar.",
+      ],
+      renderMais: [
+        "Fica 45 segundos em vez de 30 em cada posição.",
+        "Respira fundo e solta um pouco mais cada vez que soltar o ar.",
+      ],
+    },
   },
   // === MOBILIDADE PÉLVICA (vida íntima — base de flexibilidade) ===
   {
@@ -2120,7 +2274,7 @@ export const EXERCISES: Exercise[] = [
     easierVariation: "Nível 1-2, mesmos 5 min",
     harderVariation: "Nível 3-4, mantendo a conversa tranquila",
     exposureLevel: 1,
-    successCue: "Fez certo se terminou os 5 min respirando um pouco mais forte, mas SEM cansar e falando normal.",
+    successCue: "Fez certo se terminou o aquecimento respirando um pouco mais forte, mas SEM cansar e falando normal.",
     proTips: [
       "É o cardio mais confortável que você tem: sentada, com apoio nas costas e sem impacto no joelho",
       "Referência de nível: 2-3 é aquecimento (conversa tranquila) · 5-6 é o ritmo da zona 2 da caminhada ou da esteira do dia (ofegante, frases curtas) — útil se um dia de chuva trocar uma delas pela bike. Se a sua bike tiver mais de 8 níveis, use a proporção",
@@ -2129,27 +2283,27 @@ export const EXERCISES: Exercise[] = [
   },
   {
     // Acelerador da fase 1 (pedido dela em 2026-11-04). Não é a zona 2 — essa
-    // continua sendo a caminhada de 5 km. São 15-20 min leves que gastam mais
-    // um pouco sem competir com o glúteo, só enquanto o plano é de déficit.
+    // continua sendo a caminhada de 5 km. Leve, sem competir com o glúteo,
+    // só enquanto o plano é de déficit. Desde 2026-12-10 o tempo varia por dia:
+    // 20 min na ter e qui, 10 min na seg, qua e sex (CARDIO_MIN_POR_DIA).
     id: "cardio-pos-treino",
-    name: "Cardio leve pós-treino (15-20 min)",
+    name: "Cardio leve pós-treino (10 ou 20 min)",
     category: "cardio",
     equipment: ["esteira", "bike-reclinada"],
     difficulty: "iniciante",
-    description: "Logo depois da força, 15-20 min contínuos e leves: esteira em inclinação 3-5% a 4,5-5 km/h, ou bike reclinada nível 3-4 de 8, ou subir e descer a escada do prédio sem pressa. Ritmo de conversa: respira mais forte, mas fala frases inteiras. Não é corrida nem tiro.",
+    description: "Logo depois da força e antes do alongamento, 10 ou 20 min contínuos e leves: 20 na terça e quinta, 10 na segunda, quarta e sexta. Esteira com inclinação de ~6% a 5 km/h, ou bike reclinada nível 3-4 de 8. Ritmo de conversa: respira mais forte, mas fala frases inteiras. Não é corrida nem tiro.",
     commonMistakes: [
       "Transformar em corrida ou tiro — isso compete com a recuperação do glúteo e da coxa",
       "Fazer antes da força — o glúteo precisa de você descansada",
-      "Esticar pra 40 min: o resto do cardio do dia já é a caminhada de 5 km",
+      "Esticar pra 40 min: no dia a pé a caminhada já é o cardio",
     ],
-    easierVariation: "10-15 min, inclinação 0-2% ou bike nível 2-3",
-    harderVariation: "20 min com inclinação 5-6%, ainda conversando",
+    easierVariation: "Inclinação 0-2% ou bike nível 2-3, mesmo tempo",
+    harderVariation: "Inclinação ~6% a 5 km/h, ainda conversando",
     exposureLevel: 1,
     successCue: "Fez certo se terminou suada e com a respiração mais forte, mas conseguindo conversar o tempo todo e sem perna pesada.",
     proTips: [
-      "É o acelerador da fase 1: 15-20 min por dia somam ~120-180 kcal sem cortar comida",
-      "No dia em que a caminhada vira esteira de 1 h, este item some — a esteira já é o cardio do dia",
-      "Escada: subir andando, descer com cuidado, segurando o corrimão se precisar",
+      "É o acelerador da fase 1: 10 a 20 min por dia somam ~70-140 kcal sem cortar comida",
+      "No dia a pé e no modo esteira este item some: a caminhada ou a esteira longa já é o cardio do dia",
     ],
   },
   {

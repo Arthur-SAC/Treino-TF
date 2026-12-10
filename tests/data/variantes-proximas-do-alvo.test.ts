@@ -12,12 +12,15 @@ describe("trocar de opção não muda o dia", () => {
       plano.slots.flatMap((slot) =>
         slot.variants.map((v) => {
           const kcal = v.foods.reduce((s, f) => s + f.kcal, 0);
-          const desvio = Math.abs(kcal - slot.targetKcal) / slot.targetKcal;
+          // O café de fim de semana gasta a verba de comer fora do dia
+          // (`verbaKcal`, desde 2026-12-10): o alvo dele é o do slot mais a verba.
+          const alvo = slot.targetKcal + (v.verbaKcal ?? 0);
+          const desvio = Math.abs(kcal - alvo) / alvo;
           return {
             plano: plano.name,
             opcao: v.id,
             kcal,
-            alvo: slot.targetKcal,
+            alvo,
             desvio: `${(desvio * 100).toFixed(1)}%`,
             passa: desvio <= 0.1,
           };

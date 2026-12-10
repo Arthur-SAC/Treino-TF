@@ -125,7 +125,7 @@ describe("itensAjustaveis", () => {
 // dança (17:30) e caminhada do sábado (18:15) nunca apareciam — apesar de
 // terem horário e da spec dizer "todos ajustáveis".
 describe("blocosDaSemanaInteira", () => {
-  const ajustaveis = itensAjustaveis(blocosDaSemanaInteira()).map((i) => i.id);
+  const ajustaveis = itensAjustaveis(blocosDaSemanaInteira("caminhada")).map((i) => i.id);
 
   it("cobre os itens de sábado, que têm horário e ficavam de fora", () => {
     expect(ajustaveis).toContain("danca-sabado");
@@ -147,12 +147,18 @@ describe("blocosDaSemanaInteira", () => {
     }
   });
 
+  it("monta com o modo que recebe, não com o padrão", () => {
+    const ids = (m: "carro" | "caminhada" | "esteira" | "pausada") => itensAjustaveis(blocosDaSemanaInteira(m)).map((i) => i.id);
+    const alguma = ["carro", "esteira", "pausada"].some((m) => ids(m as "carro").join() !== ids("caminhada").join());
+    expect(alguma).toBe(true);
+  });
+
   it("não repete id — a lista vira um formulário, não pode ter dois campos do mesmo item", () => {
     expect(new Set(ajustaveis).size).toBe(ajustaveis.length);
   });
 
   it("mantém a ordem dos blocos e não perde nenhum", () => {
-    expect(blocosDaSemanaInteira().map((b) => b.id)).toEqual(["manha", "trabalho", "tarde", "noite", "semana"]);
+    expect(blocosDaSemanaInteira("caminhada").map((b) => b.id)).toEqual(["manha", "trabalho", "tarde", "noite", "semana"]);
   });
 });
 

@@ -32,8 +32,9 @@ describe("seedPath", () => {
     expect(plan.kcalDaily).toBe(2200);
     expect(plan.proteinG).toBeGreaterThanOrEqual(160);
     expect(plan.slots).toHaveLength(4);
-    // Desde 2026-11-10: duas opções de café — a do dia e uma troca livre.
-    expect(plan.slots[0].variants.length).toBe(2);
-    expect(plan.slots[0].variants[0].dias).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    // Desde 2026-12-10 (cardápio em porções): 5 cafés de dia útil, um por dia,
+    // e 2 de fim de semana com verba. A variante 0 é a de segunda.
+    expect(plan.slots[0].variants.length).toBe(7);
+    expect(plan.slots[0].variants[0].dias).toEqual([1]);
   });
 });

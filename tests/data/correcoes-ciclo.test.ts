@@ -33,16 +33,21 @@ describe("correções de programação (Bloco B da spec 2026-07-27)", () => {
     expect(usos).toEqual([]);
   });
 
-  it("búlgaro não aparece na Adaptação — é avançado demais pra iniciante a 96 kg", () => {
+  // Spec 2026-12-10 §3.3: a adaptação é a mesma semana da variação com menos
+  // séries, então o búlgaro entra nela (3 séries, na segunda). A carga começa
+  // leve (nota do exercício) e a Entrada, que vem antes, segue sem ele.
+  it("a Adaptação tem o búlgaro só na segunda, sem séries a mais que a variação", () => {
     const naAdaptacao = WORKOUT_PLAN.filter((t) =>
       t.exercises.some((e) => e.exerciseId === "agachamento-bulgaro"),
     ).map((t) => t.id);
-    expect(naAdaptacao).toEqual([]);
+    expect(naAdaptacao).toEqual(["seg-gluteo-mobilidade"]);
   });
 
+  // O stiff saiu da semana (posterior pela flexora, spec §3.2); a dobradiça
+  // de quadril que a adaptação ensina agora é o pull-through na polia.
   it("a Adaptação ensina dobradiça de quadril", () => {
     const temHinge = WORKOUT_PLAN.some((t) =>
-      t.exercises.some((e) => ["stiff", "good-morning", "stiff-unilateral"].includes(e.exerciseId)),
+      t.exercises.some((e) => ["stiff", "good-morning", "stiff-unilateral", "pull-through-polia"].includes(e.exerciseId)),
     );
     expect(temHinge).toBe(true);
   });

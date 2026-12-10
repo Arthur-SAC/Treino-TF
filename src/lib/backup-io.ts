@@ -227,6 +227,11 @@ export async function restaurarBackup(p: BackupPayload): Promise<void> {
     if (!(p.settings as Array<{ key: string }> | undefined ?? []).some((s) => s.key === "rotinaLinhaMigracao")) {
       await db.settings.delete("rotinaLinhaMigracao");
     }
+    // Mesmo motivo pro modo carro: backup anterior a ele traz "caminhada" e
+    // precisa passar pela troca de novo.
+    if (!(p.settings as Array<{ key: string }> | undefined ?? []).some((s) => s.key === "modoCarroMigracao")) {
+      await db.settings.delete("modoCarroMigracao");
+    }
     // Mesmo motivo pros lembretes: um backup anterior à versão 2 traz o treino
     // das 18:15, e o `lembretesMigracao` = 2 do aparelho impediria a troca.
     if (!(p.settings as Array<{ key: string }> | undefined ?? []).some((s) => s.key === "lembretesMigracao")) {

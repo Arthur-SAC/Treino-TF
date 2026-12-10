@@ -42,6 +42,13 @@ export interface ConfigLembretes {
    *  noite: no modo esteira o Hoje empurra o item pra 22:00 nos dias úteis, e
    *  o lembrete acompanha (`horarioNoiteEsteira`). Horário ajustado à mão vence. */
   modoCaminhada?: ModoCaminhada;
+  /** Modo carro: o lanche é comido parada no carro, às 16:00, e o lembrete
+   *  avisa. Separado de `modoCaminhada` porque aquele só vale com o horário da
+   *  noite no padrão. */
+  lancheNoCarro?: boolean;
+  /** Horário do `lanche-saida` que ELA ajustou em /hoje/horarios (routineTimes).
+   *  Ausente = 16:00, o padrão do lembrete. */
+  lancheSaidaTime?: string;
 }
 
 export interface EstadoLembretes {
@@ -57,10 +64,11 @@ export interface EstadoLembretes {
 
 export const JANELA_DIAS = 14;
 
-// Um dígito por tipo, no começo do id: tipo · yyMMdd · sequência (2 dígitos).
-// 9 26 09 24 99 = 926092499 < 2^31. Mesmo tipo, dia e sequência dão o mesmo
-// id, então reagendar não duplica.
-const TIPO = { alongManha: 1, alongNoite: 2, agua: 3, pausa: 4, treino: 5, dormir: 6, medir: 7, vitD: 8, backup: 9 } as const;
+// O tipo (1 ou 2 dígitos; o lanche é 10) abre o id: tipo · yyMMdd · sequência
+// (2 dígitos). 9 26 09 24 99 = 926092499 e 10 26 09 24 99 = 1026092499, ambos
+// < 2^31 (2147483647); um tipo de 21 em diante estouraria. Mesmo tipo, dia e
+// sequência dão o mesmo id, então reagendar não duplica.
+const TIPO = { alongManha: 1, alongNoite: 2, agua: 3, pausa: 4, treino: 5, dormir: 6, medir: 7, vitD: 8, backup: 9, lanche: 10 } as const;
 
 function idDe(tipo: number, dia: Date, seq: number): number {
   const yy = dia.getFullYear() % 100;
@@ -123,6 +131,12 @@ export function planejar(agora: Date, cfg: ConfigLembretes, estado: EstadoLembre
         add(TIPO.pausa, dia, seq++, minutosNaHora(dia, m), "Levanta um pouco", "2 min de quadril");
       }
     }
+
+    // Ela tem vergonha de comer no trabalho: sai às 16h e come no carro (o horário
+    // que ela ajustou pro item vence o 16:00). O texto
+    // não diz nada além do lanche (vai pra tela de bloqueio).
+    if (util && cfg.lancheNoCarro && !(ehHoje && estado.feitosHoje.has("lanche-saida")))
+      add(TIPO.lanche, dia, 0, naHora(dia, cfg.lancheSaidaTime || "16:00"), "Lanche no carro", "Antes de dirigir", "/", { acao: "feito", itemId: "lanche-saida" });
 
     const treino = estado.treinoPorDia.get(dow);
     if (treino && !(ehHoje && estado.treinouHoje))

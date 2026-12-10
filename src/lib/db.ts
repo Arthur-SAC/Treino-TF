@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Execucao } from "./execucao";
+import type { GrupoTroca } from "./listas-de-troca";
 
 export interface Measurement {
   id?: number;
@@ -57,10 +58,15 @@ export interface WorkoutTemplate {
     repsTarget: string;
     restSec: number;
     notes?: string;
-    /** Bloco da sessão. `aquecimento` e `final` são âncoras: abrem e fecham a
-     *  sessão sempre na ordem autorada. Só `maquina` e `solo` — o miolo — podem
-     *  trocar de lugar, pra quando a área está ocupada. */
-    block?: "aquecimento" | "maquina" | "solo" | "final";
+    /** Bloco da sessão. `aquecimento`, `final` e `alongamento` são âncoras: o
+     *  aquecimento abre; `final` e depois `alongamento` fecham, sempre na ordem
+     *  autorada. Só `maquina` e `solo` — o miolo — podem trocar de lugar, pra
+     *  quando a área está ocupada. */
+    block?: "aquecimento" | "maquina" | "solo" | "final" | "alongamento";
+    /** Marca o primeiro exercício pesado do miolo: antes dele entram 2 séries
+     *  leves de preparação (12 e 6 reps), que não são registradas. Só um item
+     *  por sessão, e ele passa para o substituto quando o original está ausente. */
+    preparacao?: true;
     /** Exercício que entra no lugar quando o aparelho está ocupado ou não existe
      *  na academia. Um nível só: o substituto não declara outro substituto. */
     substitutoId?: string;
@@ -87,9 +93,12 @@ export interface Meal {
   id?: number;
   date: string;
   mealType: "cafe" | "almoco" | "lanche" | "jantar";
-  foods: Array<{ name: string; qtyG: number; kcal: number; proteinG?: number; carbG?: number; fatG?: number; preparation?: string }>;
+  foods: Array<{ name: string; qtyG: number; kcal: number; proteinG?: number; carbG?: number; fatG?: number; preparation?: string; troca?: { grupo: GrupoTroca; porcoes: number } }>;
   notes?: string;
   checked: boolean;
+  /** A opção do cardápio escolhida (`MealVariant.id`). As linhas podem ter sido
+   *  trocadas, então a identidade vem daqui e não da comparação das linhas. */
+  variantId?: string;
 }
 
 export type IngredientCategory =
@@ -131,6 +140,12 @@ export interface MealVariant {
    *  Opção sem `dias` é troca livre: aparece pra escolher, mas não entra na
    *  semana montada. (Cardápio por dia pedido por ela em 2026-11-10.) */
   dias?: number[];
+  /** Kcal que esta opção tira da verba de comer fora, por cima do `targetKcal`
+   *  do slot. Só o café de fim de semana tem: é o "café caprichado" que ela
+   *  paga com a verba do dia, e por isso o alvo dele é `targetKcal + verbaKcal`.
+   *  Fica só em opção com `dias` dentro de sáb/dom — em dia útil seria déficit
+   *  gasto em silêncio toda semana (tests/data/cardapio-em-porcoes.test.ts). */
+  verbaKcal?: number;
 }
 
 export interface MealSlot {

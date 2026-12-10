@@ -80,6 +80,20 @@ export const ARMAZENAMENTO: Record<string, string> = {
     "Goiaba e caju maduros duram 2 a 3 dias, até na geladeira; laranja dura 2 semanas na geladeira. Compra a semana assim: laranja pros últimos dias, a fruta mole pros primeiros. Acerola: lava, seca e congela inteira.",
   "Molho de tomate":
     "Aberto, passa pra pote de vidro na geladeira (5 dias) ou congela em forminha de gelo.",
+  "Goma de tapioca":
+    "Goma pronta (hidratada) vai pra geladeira no pote fechado: uns 15 dias. Se aparecer cheiro azedo ou ponto escuro, joga fora. Tapioca já feita: 1 dia na geladeira, então faz na hora.",
+  "Manteiga":
+    "Geladeira, tampada: uns 2 meses. No calor de Aracaju, fora da geladeira derrete e rança em poucos dias — tira só a porção do dia.",
+  "Mamão":
+    "Verde ou meio maduro, fora da geladeira até amolecer. Maduro, geladeira: 3 a 4 dias. Cortado: pote fechado, 2 dias.",
+  "Macarrão":
+    "Cru: pote fechado no armário. Cozido al dente, com um fio de óleo pra não grudar: 3 a 4 dias na geladeira, ou 2 meses no congelador em porções.",
+  "Queijo coalho":
+    "Geladeira, embrulhado no plástico ou no pote fechado: uns 10 dias depois de aberto. Se ficar pegajoso ou com cheiro forte, joga fora.",
+  "Cenoura":
+    "Geladeira, sem as folhas, no saco ou no pote: 2 a 3 semanas. Cozida: 4 dias na geladeira.",
+  "Chuchu":
+    "Fora da geladeira, uns 5 dias; na geladeira, 2 semanas. Cozido: 3 a 4 dias na geladeira.",
 };
 
 export function comoGuardar(item: string): string | undefined {

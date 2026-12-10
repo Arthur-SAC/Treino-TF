@@ -32,7 +32,7 @@ const sinal = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${num(Math.abs(
  *  fraca já não olha o alongamento. */
 export function revisarSemana(d: DadosDaSemana, modo: ModoCaminhada, trancados: ReadonlySet<string> = new Set()): Revisao {
   const linhas = [`Treinos: ${Math.min(d.treinos, TREINOS_POR_SEMANA)} de ${TREINOS_POR_SEMANA}`];
-  if (modo !== "pausada") linhas.push(`Caminhada ou esteira: ${d.diasCardio} de ${d.dias} dias`);
+  if (modo !== "pausada") linhas.push(`${modo === "carro" ? "De carro + cardio pós-treino" : "Caminhada ou esteira"}: ${d.diasCardio} de ${d.dias} dias`);
   linhas.push(`Sono no horário: ${d.noitesNoAlvo} de ${d.dias} noites`);
   // Denominador = noites com bloco do app (sexta e sábado são dela).
   if (!trancados.has("alongamento-noite")) linhas.push(`Alongamento da noite: ${d.alongamentosNoite} de ${d.noitesComBloco}`);

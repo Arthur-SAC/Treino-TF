@@ -9,7 +9,12 @@ import { INITIAL_PLAN } from "../../src/data/meal-plan-seed";
 // cru rendem 170 g cozidos. Para o frango não estava: o prato pedia 180 g
 // grelhados e a lista mandava comprar 180 g, mas carne perde ~25% de água no
 // fogo. Ela compraria menos frango do que a receita precisa, toda semana.
-const proteinaAnimal = (item: string) => /frango|carne|patinho|tainha|sardinha|peixe|atum/i.test(item);
+// Só carne que vai ao fogo. Peixe de lata (sardinha, atum) saiu da conta em
+// 2026-12-10: não perde água no fogo — a grama do prato é a escorrida, que é a
+// da lata —, e o jantar de sardinha com frango somava a sardinha (comprada em
+// "un") no lado do prato contra só o frango no lado da compra, reprovando uma
+// receita certa. O acém entrou: o nome dele no prato não diz "carne".
+const proteinaAnimal = (item: string) => /frango|carne|ac[ée]m|patinho|tainha|peixe/i.test(item);
 
 describe("peso de compra (cru) × peso do prato (pronto)", () => {
   it("carne e peixe: a quantidade a comprar é MAIOR que a porção pronta", () => {

@@ -96,6 +96,19 @@ describe("backup completo — ida e volta", () => {
 
   // O banco falso dos testes não guarda Blob; a conversão é testada à parte,
   // com um Blob de verdade.
+  it("a refeição trocada leva e traz o variantId e as linhas trocadas", async () => {
+    await db.meals.add({
+      date: hojeISO(), mealType: "jantar", checked: false, variantId: "jantar-1",
+      foods: [{ name: "Atum em água (lata) (180g)", qtyG: 180, kcal: 212, troca: { grupo: "proteina-magra", porcoes: 2 } }],
+    });
+    const backup = await coletarBackup();
+    await limpar();
+    await restaurarBackup(backup);
+    const m = (await db.meals.toArray())[0];
+    expect(m.variantId).toBe("jantar-1");
+    expect(m.foods[0].troca).toEqual({ grupo: "proteina-magra", porcoes: 2 });
+  });
+
   it("a foto vai e volta byte a byte, com o tipo", async () => {
     const original = new Blob([new Uint8Array([0, 1, 2, 250, 255])], { type: "image/jpeg" });
     const volta = base64ParaBlob(await blobParaBase64(original), "image/jpeg");

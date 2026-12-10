@@ -14,8 +14,9 @@
 import type { Measurement } from "./db";
 import { mesAno, somaSemanas, type Projecao } from "./partida";
 import { KCAL_POR_KG_GORDURA } from "./comer-fora";
-import { CONSUMO, FASES, TREINOS_POR_SEMANA, KCAL_CAMINHADA_DIA, gastoEstimado, type ModoCaminhada } from "./objetivo";
+import { CONSUMO, FASES, TREINOS_POR_SEMANA, KCAL_CAMINHADA_DIA, KCAL_CARDIO_POR_MIN, gastoEstimado, type ModoCaminhada } from "./objetivo";
 import { somarDiasISO } from "./today-date";
+import { CARDIO_MIN_POR_DIA } from "./session-order";
 
 /** Antes disso a fita e a balança oscilam mais do que ela perde. */
 export const DIAS_PARA_COMPARAR = 10;
@@ -63,6 +64,10 @@ export type Veredito =
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const num = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 
+/** De carro o cardio do dia útil é o pós-treino de 10 a 20 min, não a caminhada
+ *  de 370 kcal: o número do texto sai das mesmas constantes do cálculo. */
+const KCAL_CARDIO_FALTA_CARRO = `${Math.min(...Object.values(CARDIO_MIN_POR_DIA)) * KCAL_CARDIO_POR_MIN}–${Math.max(...Object.values(CARDIO_MIN_POR_DIA)) * KCAL_CARDIO_POR_MIN}`;
+
 function frase(a: Adesao, modo: ModoCaminhada, alavanca: Alavanca): string {
   const planoTreinos = Math.round((TREINOS_POR_SEMANA * a.dias) / 7);
   if (alavanca === "treino") {
@@ -71,7 +76,7 @@ function frase(a: Adesao, modo: ModoCaminhada, alavanca: Alavanca): string {
   if (alavanca === "cardio") {
     return modo === "pausada"
       ? `Cardio: a caminhada está pausada. Religar a caminhada ou a esteira devolve uns ${KCAL_CAMINHADA_DIA} kcal por dia — a maior alavanca que existe sem mexer na comida.`
-      : `Cardio: ${a.diasCardio} de ${a.dias} dias com caminhada ou esteira. Cada dia que falta são uns ${KCAL_CAMINHADA_DIA} kcal a menos no déficit.`;
+      : `Cardio: ${a.diasCardio} de ${a.dias} dias com ${modo === "carro" ? "cardio (pós-treino ou caminhada de fim de semana)" : "caminhada ou esteira"}. Cada dia que falta são uns ${modo === "carro" ? KCAL_CARDIO_FALTA_CARRO : KCAL_CAMINHADA_DIA} kcal a menos no déficit.`;
   }
   return `Sono: ${a.noitesNoAlvo} de ${a.dias} noites no horário. Sono curto sobe o cortisol e guarda gordura justamente na barriga.`;
 }

@@ -1,11 +1,8 @@
+import { useMemo } from "react";
 import { Voltar } from "../components/Voltar";
 import { itensAjustaveis, formatHora, blocosDaSemanaInteira } from "../lib/routine-times";
 import { useSetting } from "../hooks/useSetting";
 import { setSetting } from "../lib/settings-helpers";
-
-// A lista cobre a semana inteira, não só a segunda: a barba só existe em dia
-// do ano par e dança/caminhada só no sábado — e todos têm horário.
-const BLOCOS = blocosDaSemanaInteira();
 
 // Os rótulos aqui são neutros de propósito: a tela junta os sete dias, então
 // "Saída" (que só vale em dia de semana) e "No trabalho" mentiriam pros itens
@@ -20,7 +17,11 @@ const NOME_BLOCO: Record<string, string> = {
 
 export function RoutineTimes() {
   const routineTimes = useSetting("routineTimes");
-  const itens = itensAjustaveis(BLOCOS);
+  const modoCaminhada = useSetting("modoCaminhada");
+  // A lista cobre a semana inteira, não só a segunda: a barba só existe em dia
+  // do ano par e dança/caminhada só no sábado — e todos têm horário. Montada
+  // com o modo atual, que muda os itens da rotina.
+  const itens = useMemo(() => itensAjustaveis(blocosDaSemanaInteira(modoCaminhada)), [modoCaminhada]);
 
   async function ajustar(id: string, hhmm: string) {
     await setSetting("routineTimes", { ...routineTimes, [id]: hhmm });

@@ -6,6 +6,7 @@
 // os itens dentro deles não, então não dava pra saber quando comer.
 
 import { buildDayRoutine, type RoutineItem, type RoutineBlockGroup } from "./today-routine";
+import type { ModoCaminhada } from "./objetivo";
 
 /** Ajustes da usuária: id do item -> "HH:MM". */
 export type RoutineTimeOverrides = Record<string, string>;
@@ -77,13 +78,15 @@ function unirDias(dias: RoutineBlockGroup[][]): RoutineBlockGroup[] {
  *  ajuste tira a lista. Precisa dos sete dias porque a rotina muda de dia pra
  *  dia: a barba só aparece em dia do ano par, e dança/caminhada só no sábado.
  *  A tela dizia "todos ajustáveis" mas montava a lista só a partir de segunda,
- *  então os itens de sábado (que TÊM horário) nunca apareciam. */
-export function blocosDaSemanaInteira(): RoutineBlockGroup[] {
+ *  então os itens de sábado (que TÊM horário) nunca apareciam.
+ *  `modo` é o modo atual dela: a rotina muda de itens com ele (caminhada a pé
+ *  vs. carro), então montar com o padrão esconderia/inventaria linhas. */
+export function blocosDaSemanaInteira(modo: ModoCaminhada): RoutineBlockGroup[] {
   return unirDias([
-    buildDayRoutine(1, 2).blocks, // segunda, dia do ano par — com barba
-    buildDayRoutine(1, 1).blocks, // segunda, dia do ano ímpar — sem barba
-    buildDayRoutine(6, 2).blocks, // sábado: dança e caminhada leve
-    buildDayRoutine(0, 2).blocks, // domingo
+    buildDayRoutine(1, 2, [], modo).blocks, // segunda, dia do ano par — com barba
+    buildDayRoutine(1, 1, [], modo).blocks, // segunda, dia do ano ímpar — sem barba
+    buildDayRoutine(6, 2, [], modo).blocks, // sábado: dança e caminhada leve
+    buildDayRoutine(0, 2, [], modo).blocks, // domingo
   ]);
 }
 

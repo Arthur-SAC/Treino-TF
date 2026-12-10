@@ -2,7 +2,8 @@ import type { Measurement } from "./db";
 import { ESPERA_RECUSA_DIAS } from "./ofertas";
 import { ITENS_ESTILO, type Degrau, type ItemEstilo } from "../data/estilo-degraus-seed";
 
-export const ORCAMENTO_MES = 100;
+// Verba mensal do Estilo: R$ 200 fixos (decisão dela, 2026-12-10; antes era R$ 100).
+export const ORCAMENTO_MES = 200;
 export const DIAS_MEDIDA_VELHA = 60;
 export const DIFERENCA_CONFERIR_CM = 4;
 export const MESES_PRO_PROXIMO_DEGRAU = 6;

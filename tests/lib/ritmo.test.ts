@@ -194,6 +194,14 @@ describe("alavanca mais fraca", () => {
     expect(alavancaMaisFraca({ dias: 14, treinos: 0, diasCardio: 0, noitesNoAlvo: 0 }, "caminhada").alavanca).toBe("treino");
   });
 
+  it("de carro o dia que falta custa 70–140 kcal (cardio pós-treino), não os 370 da caminhada", () => {
+    const r = alavancaMaisFraca({ dias: 14, treinos: 10, diasCardio: 0, noitesNoAlvo: 14 }, "carro");
+    expect(r.alavanca).toBe("cardio");
+    expect(r.frase).toMatch(/70–140 kcal/);
+    expect(r.frase).not.toMatch(/370/);
+    expect(alavancaMaisFraca({ dias: 14, treinos: 10, diasCardio: 0, noitesNoAlvo: 14 }, "caminhada").frase).toMatch(/370 kcal/);
+  });
+
   it("com a caminhada pausada, cardio vira religar", () => {
     const r = alavancaMaisFraca({ dias: 14, treinos: 10, diasCardio: 0, noitesNoAlvo: 14 }, "pausada");
     expect(r.alavanca).toBe("cardio");

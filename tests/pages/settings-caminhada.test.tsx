@@ -9,10 +9,13 @@ beforeEach(async () => {
 });
 
 describe("Configurações · caminhadas agora", () => {
-  it("começa em caminhada e grava esteira ao escolher", async () => {
+  it("começa em De carro, mostra as quatro opções e grava esteira ao escolher", async () => {
     render(<MemoryRouter><Settings /></MemoryRouter>);
-    const caminhada = await screen.findByLabelText(/^Caminhada/);
-    await waitFor(() => expect(caminhada).toBeChecked());
+    const carro = await screen.findByLabelText(/^De carro/);
+    await waitFor(() => expect(carro).toBeChecked());
+    expect(screen.getByLabelText(/^A pé/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Pausada/)).toBeInTheDocument();
+    expect(screen.getByText("Como você vai pra academia")).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/Esteira ou bike/));
     await waitFor(async () => expect((await db.settings.get("modoCaminhada"))?.value).toBe("esteira"));
   });
@@ -26,7 +29,7 @@ describe("Configurações · caminhadas agora", () => {
 describe("Configurações · aparelhos que não tem na academia", () => {
   it("lista vazia não renderiza a seção", async () => {
     render(<MemoryRouter><Settings /></MemoryRouter>);
-    await screen.findByText(/Caminhadas agora/);
+    await screen.findByText(/Como você vai pra academia/);
     expect(screen.queryByText(/Aparelhos que não tem/)).toBeNull();
   });
 

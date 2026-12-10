@@ -34,13 +34,13 @@ export function MealsToday() {
   const feita = (type: Meal["mealType"]) =>
     Boolean(meals?.find((m) => m.mealType === type)?.checked) || feitaNoHoje(type);
 
-  async function toggleMeal(type: Meal["mealType"], foods: Meal["foods"]) {
+  async function toggleMeal(type: Meal["mealType"], foods: Meal["foods"], variantId?: string) {
     const novo = !feita(type);
     const existing = meals?.find((m) => m.mealType === type);
     if (existing && existing.id !== undefined) {
       await db.meals.update(existing.id, { checked: novo });
     } else {
-      await db.meals.add({ date: today, mealType: type, foods, checked: novo } as Meal);
+      await db.meals.add({ date: today, mealType: type, foods, checked: novo, ...(variantId ? { variantId } : {}) } as Meal);
     }
     await db.routineChecks.put({ date: today, itemId: ITEM_DO_HOJE[type], done: novo });
   }
@@ -102,7 +102,7 @@ export function MealsToday() {
               <div className="flex items-center gap-3 mb-2">
                 <button
                   type="button"
-                  onClick={() => void toggleMeal(type, foods)}
+                  onClick={() => void toggleMeal(type, foods, exibida?.id)}
                   className={`relative after:absolute after:-inset-3 after:content-[''] w-6 h-6 rounded-md flex-shrink-0 border ${
                     checked ? "bg-nude border-nude" : "bg-bg-deep border-bg-border"
                   }`}

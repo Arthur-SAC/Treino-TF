@@ -21,7 +21,7 @@ describe("itensDeAquecimento", () => {
   // alternativa se estiver ocupada.
   it("na segunda da Entrada, o aquecimento é na esteira", () => {
     const nomes = itensDeAquecimento(porId("e1-seg").exercises, nomeDe);
-    expect(nomes).toEqual(["Aquecimento · esteira ou bike (5 min)"]);
+    expect(nomes).toEqual(["Aquecimento · esteira ou bike"]);
   });
 
   it("nenhum template da Entrada prescreve a bike como aquecimento", () => {

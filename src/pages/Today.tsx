@@ -435,7 +435,7 @@ export function Today() {
     // Todo item que soma movimento (cães, caminhadas) abre com o total do dia
     // contra a meta — uma meta que não aparece na tela não existe.
     if (item.control === "walk") {
-      return [`${dailyLog?.walkMin ?? 0} / ${metaCaminhadaMin(walkGoalMin, modoCaminhada)} min`, item.subtitle].filter(Boolean).join(" · ");
+      return [`${dailyLog?.walkMin ?? 0} / ${metaCaminhadaMin(walkGoalMin, modoCaminhada, dayOfWeek)} min`, item.subtitle].filter(Boolean).join(" · ");
     }
     if (item.id === CREATINA_ITEM_ID) {
       return subtituloCreatina(item.subtitle ?? "", creatinaInicio || null, todayISO);
@@ -559,9 +559,9 @@ export function Today() {
 
   const ultimaMedida = measurementsAsc?.at(-1);
   // 14 dias de adesão pro treinador: a mesma janela do lembrete de medir.
-  const adesao14 = useAdesao(todayISO, 14, alvoSono);
+  const adesao14 = useAdesao(todayISO, 14, alvoSono, modoCaminhada);
   // Domingo fecha a semana de segunda a domingo: 7 dias terminando hoje.
-  const adesao7 = useAdesao(todayISO, 7, alvoSono);
+  const adesao7 = useAdesao(todayISO, 7, alvoSono, modoCaminhada);
   const cinturas = (measurementsAsc ?? []).filter((m) => !!m.waistCm).map((m) => m.waistCm!);
   // Só avalia com a lista de medidas resolvida: com `?? []` o card piscava
   // "cedo" antes de a consulta voltar.

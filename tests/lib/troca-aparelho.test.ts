@@ -115,3 +115,18 @@ describe("bloco do substituto pelo equipamento", () => {
     expect(aplicarAusentes(t(), ["hip-thrust-maquina"]).exercises[0].block).toBe("maquina");
   });
 });
+
+describe("aplicarAusentes e a preparação", () => {
+  it("o substituto herda preparacao e sobra exatamente 1 item com preparacao", () => {
+    const t: WorkoutTemplate = {
+      ...base(),
+      exercises: [
+        { exerciseId: "a", sets: 3, repsTarget: "10", restSec: 60, substitutoId: "b", preparacao: true },
+        { exerciseId: "c", sets: 3, repsTarget: "10", restSec: 60 },
+      ],
+    };
+    const r = aplicarAusentes(t, ["a"]);
+    expect(r.exercises[0]).toMatchObject({ exerciseId: "b", originalId: "a", preparacao: true });
+    expect(r.exercises.filter((e) => e.preparacao).length).toBe(1);
+  });
+});

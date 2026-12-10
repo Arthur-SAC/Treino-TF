@@ -41,7 +41,11 @@ describe("lista de compras da semana", () => {
     const itens = buildWeeklyShoppingList(plano).map((i) => i.item.toLowerCase());
     expect(itens.some((i) => i.includes("sardinha"))).toBe(true);
     expect(itens.some((i) => i.includes("carne moída de acém"))).toBe(true);
-    expect(itens.some((i) => i.includes("vitamina c"))).toBe(true);
+    // A fruta com vitamina C do almoço saiu no cardápio em porções (2026-12-10):
+    // o "Monte o seu" não tem fruta, e o limão da salada faz o papel dela pro
+    // ferro do feijão. A fruta do dia está no café e no lanche.
+    expect(itens.some((i) => i.includes("limão"))).toBe(true);
+    expect(itens.some((i) => i.includes("banana"))).toBe(true);
     expect(itens.some((i) => i.includes("feijão de corda"))).toBe(true);
   });
 
@@ -50,9 +54,12 @@ describe("lista de compras da semana", () => {
   it("conta cada opção pelos dias em que ela entra na semana", () => {
     const semana = buildWeeklyShoppingList(plano);
     const qtd = (nome: string) => semana.find((i) => i.item === nome)?.qtyExata;
-    expect(qtd("Carne moída de acém")).toBe(105 * 3); // seg, qua, sex
+    // Cardápio em porções (2026-12-10): 1 porção de acém = 112 g crus.
+    expect(qtd("Carne moída de acém")).toBe(112 * 3); // seg, qua, sex
     expect(qtd("Sardinha em óleo (lata)")).toBe(2); // 1 lata × ter, qui
-    expect(qtd("Ovos")).toBe(3 * 7 + 3 * 2); // café 1 todo dia + jantar de sardinha; omelete e café 2 são troca livre
+    // 3 ovos em todo café (5 de dia útil + 2 de fim de semana); o jantar de
+    // sardinha trocou o ovo por frango, e os jantares de ovo são troca livre.
+    expect(qtd("Ovos")).toBe(3 * 7);
     expect(semana.find((i) => /atum/i.test(i.item))).toBeUndefined();
   });
 

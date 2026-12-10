@@ -1,6 +1,6 @@
 # Continuar aqui
 
-**Última atualização:** 2026-11-24
+**Última atualização:** 2026-12-10
 
 > **Leia primeiro `docs/OBJETIVO.md`** — o norte (Chun-Li macia), os tetos, as fases e o roteiro da fase 2. Este arquivo é o estado do trabalho; aquele é para onde ele vai.
 **Para retomar, basta dizer:** *"Lê `docs/CONTINUAR-AQUI.md` e continua a reforma."*
@@ -35,6 +35,7 @@ Spec: `docs/superpowers/specs/2026-09-23-chun-li-macia-design.md`.
 | K · Estilo em degraus | spec `docs/superpowers/specs/2026-11-23-estilo-em-degraus-design.md`. Aba Estilo com a compra do mês (verba de R$ 100; "comprei" ou "pulei" fecha o mês), itens em degraus 1 a 3 com oferta Aceitar / Agora não pra subir de degrau, paleta dela, "Íntimo" virou "Só seu", e a linha "Estilo do mês" em "Esta semana" no Hoje (só quando há sugestão aberta; sem nome do item, sem caixinha, sem notificação) | ✅ no ar (`67312ed`, 2026-11-24) |
 | L · Glúteo esquerdo | ela joga o peso pra direita e o glúteo esquerdo é menor: série extra do lado fraco nos isolados de glúteo (coice, abdução) e "empurrar igual" no hip thrust e leg press (`src/lib/lado-fraco.ts`); rever com foto de costas ~2027-01-19 | ✅ no ar (`a749ba7`, 2026-11-24) |
 | M · Incongruências | auditoria de 2026-11-24: títulos "Trilha"/"Guia" e voltar das telas antigas de Estilo; foco da tarde na ordem lanche → treino → cães; voz "5 min no Hoje, 15 quando der"; lembrete das 22h sem "deitar às 22h30"; sutiã "pra depois" nas peças e fora dos looks (STYLE_SEED_VERSION 6); marco do busto sem bralette (marcos v11); rosa fora da maquiagem, do guia discreto e das unhas (MAKEUP_SEED_VERSION 2, antes era flag). Ficou: whey no plano de superávit (fase 2), sexta no modo esteira (decisão dela), postura 21:00 × 21:05, micro-pausa das 07:00 sem lembrete no APK, docs de horário em `OBJETIVO.md` | ver git log |
+| N · Treino de 5 dias e listas de troca | spec `docs/superpowers/specs/2026-12-10-treino-5-dias-e-listas-de-troca-design.md` · plano `docs/superpowers/plans/2026-12-10-treino-5-dias-e-listas-de-troca.md`. **Treino:** seg Inferior A, ter Superior A, qua Inferior B, qui Superior B, sex Inferior C; aquecimento específico (esteira 4 min + 5 min), 2 séries de preparação (não contam), alongamento 7 min; cardio pós-treino 10 min seg/qua/sex e 20 min ter/qui no carro e na pausa (a pé e esteira já são o cardio); miolo ≤ 60 min (C1); faixas quadríceps 14–18 e peito 10–14 (C3); "Hoje só o essencial" conta na sequência; fase 2 com a mesma moldura. **Modo carro** (padrão; migração "caminhada" → "carro"): lanche 16:00, treino 16:30, cães 18:15, −194 kcal/dia vs. a pé (C4 (b); usa o valor bruto da caminhada do app, 370 kcal; a estimativa líquida da spec era ~−100 a −200). **Comida:** receitas em porções, listas de troca em gramas ("Trocar" no card; página "Listas de troca" na Consulta), sem PTS/whey/iogurte (o whey do plano de superávit da fase 2 ficou: perguntar a ela), proteína 150–160 (dia-padrão 161–165), café 5 opções + fim de semana caprichado, lanche no carro, jantar rápido, frango ~2,9 kg/semana. **Estilo:** verba R$ 200/mês (`ORCAMENTO_MES`; nenhuma tela mostra a verba). `EXERCISE_SEED_VERSION` 20 · `TEMPLATE_SEED_VERSION` 19 · `MEAL_PLAN_VERSION` 19 | **na branch `feat/treino-5-dias-listas-de-troca`, NÃO publicado** — perguntar a ela antes do push |
 
 A reforma das seis frentes (agosto) está completa e no ar; o histórico dela está no git log.
 
@@ -89,7 +90,7 @@ ambos déficit agudo depois de esforço, não fraqueza.
 | 08-11 | Pornografia **e** masturbação automática quebram o streak. |
 | 08-11 | Streak **visível no Hoje** (contra minha recomendação). Mitigação: o rótulo é "Vitalidade" e nunca descreve o que conta. |
 | 08-11 | Explicitude do conteúdo íntimo: **técnico e direto**. Nomeia corpo, ângulo, pressão, ritmo. Sem narrar cena. |
-| 08-11 | Academia fica em **~60 min**. Nada é somado ao treino. |
+| 08-11 | ~~Academia fica em **~60 min**. Nada é somado ao treino.~~ **Superada em 2026-12-10** (C1): o teto de 60 min vale só pro miolo de força; o total anunciado é o pacote. |
 | 08-11 | Domingo de **~1h30** na cozinha carrega a semana; dia útil é montar e esquentar. |
 | 08-11 | Estilo: **três modos como eixo** da navegação. |
 | 08-11 | Público é **andrógino com calibragem de segurança**, **não masculino**. |
@@ -115,6 +116,14 @@ ambos déficit agudo depois de esforço, não fraqueza.
 | 11-09 | **Smartfit já na fase 1** (substitui a de 10-02). Unidade Jardins (Av. Dep. Pedro Valadares, 890); sai 16h do Anexo 1 da Funesa a pé, treina ~17h–18h, cães quando chega em casa. Entregue na branch `feat/smartfit-jardins` (falta publicar): **recomeço na Entrada** (migração única, sem herdar carga do prédio); **força 60 min na Smartfit e cardio fora** (caminhada de ida/volta e esteira só como variante); **"não tem aqui" por exercício** (troca pelo substituto, desfazível em Configurações). `tetoPredio`, card "Hora da Smartfit" e `no-low-pulley.test.ts` saíram. |
 | 11-09 | **Visual claro + progressão por desbloqueio.** Paleta A (ela achava escuro); sequência de dias úteis sem exceção, começando na chegada da versão; vitória ao salvar o treino, queda uma vez por quebra (só com `anterior ≥ 1`); o Hoje abre por níveis (5/10/15/20/25) e o desbloqueado nunca tranca de novo; "Seu tempo" e "Diário" saíram do Hoje. Critério dela: "o importante é que tenha essa progressão e que meu objetivo chegue logo" — por isso o núcleo nunca tranca. Vibração desligada; sem modo escuro. |
 | 11-09 | **Máquina primeiro, peso livre como plano B**; búlgaro, goblet, carregamento e farmer ficam livres; **vacuum em casa todo dia** (alongamento da manhã), fora da academia. Régua: `tests/data/maquina-primeiro.test.ts`. |
+| 12-10 | **C1:** o teto de 60 min vale só pro **miolo de força**; o número anunciado é o total (aquecimento + preparação + força + cardio + alongamento). Substitui a decisão de 08-11. |
+| 12-10 | **Treino de 5 dias** seg–sex (Inferior A, Superior A, Inferior B, Superior B, Inferior C), com aquecimento específico, 2 séries de preparação que não contam e alongamento de 7 min; "Hoje só o essencial" (aquecimento + 2 exercícios) conta na sequência. Fim de semana segue caminhada + dança. |
+| 12-10 | **C2, ajustada por C4:** cardio pós-treino de 10 min seg/qua/sex e 20 min ter/qui, só no modo carro. Substitui o "15–20 min em todo treino de déficit" de 11-04. |
+| 12-10 | **C3:** faixas de quadríceps 14–18 e peito 10–14 (semana-alvo 17 e 13); a fase 2 foi rebalanceada junto. |
+| 12-10 | **C4 (b):** de carro, −194 kcal/dia vs. a pé (valor bruto da caminhada do app, 370 kcal; a estimativa líquida da spec era ~−100 a −200); ela escolheu 10 min de esteira no fim do inferior ("quero chegar em menos tempo") em vez de só aceitar o prazo mais longo. O app não sugere cortar comida. |
+| 12-10 | **Modo carro é o padrão** (lanche no carro 16:00, treino 16:30, cães 18:15); "a pé" volta a ser o modo da caminhada. Quinta fica como está (~1h30 com o cardio). |
+| 12-10 | **Comida em listas de troca em gramas:** sem PTS, sem whey, sem iogurte; proteína **150–160 g** (tolerância 165; mais não rende); 2.200 kcal mantidas. Café com 5 opções seg–sex e café caprichado no fim de semana usando ~120–150 da verba de 250. |
+| 12-10 | **Estilo:** verba de **R$ 200 por mês** (antes R$ 100). |
 
 ---
 
@@ -125,7 +134,7 @@ ambos déficit agudo depois de esforço, não fraqueza.
   sobre todo o `src/` (`tests/data/sem-trh-agendada.test.ts`).
 - Quando algo é inalcançável sem hormônio, a palavra é **"impossível"**, não "difícil".
 - **Nada engrossa ombro nem trapézio.** Restrição mais antiga do programa.
-- **Sessão de academia ≤ 60 min pelo estimador** (`src/lib/session-duration.ts`). Desde 2026-09-23 a regra é o teto, não "não cresce".
+- **Miolo de força ≤ 60 min pelo estimador** (`estimarMioloMin`, `src/lib/session-duration.ts`). Desde 2026-12-10 o teto é só do miolo; aquecimento, preparação, cardio e alongamento ficam fora da régua.
 - Módulos em `src/lib/` declarados puros: **sem `db`, sem `new Date()`**.
 - Comentário de código explica o **porquê**, não o quê.
 - Faixas de resultado sempre **duplas** (provável × execução excelente).

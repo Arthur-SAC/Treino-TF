@@ -4,9 +4,9 @@ import { CYCLE_TEMPLATES } from "../../src/data/cycles-seed";
 import { ALL_TEMPLATES } from "../../src/data/all-templates";
 import { EXERCISES } from "../../src/data/exercises-seed";
 import { volumeSemanal, diasComExercicio, type GrupoMuscular } from "../../src/lib/volume-muscular";
-import { estimarDuracaoMin } from "../../src/lib/session-duration";
+import { estimarDuracaoMin, estimarMioloMin } from "../../src/lib/session-duration";
 import { ENTRADA_TEMPLATES } from "../../src/data/entrada-seed";
-import { FAIXA_VARIACAO } from "./faixas";
+import { FAIXA_VARIACAO, PROIBIDO } from "./faixas";
 
 const ADAPTACAO = WORKOUT_PLAN;
 const VARIACAO = CYCLE_TEMPLATES.filter((t) => t.cycle === "variacao");
@@ -40,10 +40,12 @@ describe("fase 1 — Chun-Li macia", () => {
     expect(diasComExercicio(VARIACAO, "abdutor-maquina")).toBe(3);
   });
 
-  it("toda sessão da fase 1 cabe em 60 min (40 na Entrada), e o número anunciado bate com o estimador", () => {
+  it("o miolo de força da fase 1 cabe em 60 min (40 na Entrada), e o número anunciado é o do estimador", () => {
+    // O teto de 60 min é o da força (decisão C1, 2026-12-10); o anunciado é o
+    // pacote inteiro: aquecimento, preparação, força e alongamento.
     const erradas = FASE1_COM_ENTRADA
-      .map((t) => ({ id: t.id, anunciado: t.durationMin, estimado: estimarDuracaoMin(t), teto: (t.cycle ?? "").startsWith("entrada") ? 40 : 60 }))
-      .filter((r) => r.anunciado > r.teto || r.anunciado !== r.estimado);
+      .map((t) => ({ id: t.id, miolo: estimarMioloMin(t), teto: (t.cycle ?? "").startsWith("entrada") ? 40 : 60, anunciado: t.durationMin, estimado: estimarDuracaoMin(t) }))
+      .filter((r) => r.miolo > r.teto || r.anunciado !== r.estimado);
     expect(erradas).toEqual([]);
   });
 
@@ -66,7 +68,6 @@ describe("fase 1 — Chun-Li macia", () => {
 
   it("nenhum template usa exercício que masculiniza o tronco", () => {
     const nome = new Map(EXERCISES.map((e) => [e.id, e.name.toLowerCase()]));
-    const PROIBIDO = /desenvolvimento|eleva[çc][ãa]o lateral|encolhimento|supino reto|declinado|obl[íi]quo com carga/;
     const achados = ALL_TEMPLATES.flatMap((t) =>
       t.exercises
         .filter((e) => e.exerciseId === "puxada-frente-maquina" || PROIBIDO.test(nome.get(e.exerciseId) ?? ""))

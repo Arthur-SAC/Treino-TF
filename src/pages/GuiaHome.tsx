@@ -19,6 +19,7 @@ export const BLOCOS_GUIA: { titulo: string; itens: { label: string; to: string }
       { label: "Cardápio", to: "/trilha/alimentacao" },
       { label: "Lista de compras", to: "/trilha/alimentacao/lista-compras" },
       { label: "Marmita de domingo", to: "/trilha/alimentacao/domingo" },
+      { label: "Listas de troca", to: "/trilha/alimentacao/listas-de-troca" },
     ],
   },
   {

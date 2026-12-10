@@ -13,6 +13,11 @@ describe("gasto pelo modo das caminhadas", () => {
     expect(gastoEstimado("pausada")).toEqual([base[0] - KCAL_CAMINHADA_DIA, base[1] - KCAL_CAMINHADA_DIA]);
   });
 
+  it("carro: sem a caminhada dos 5 dias úteis, com 70 min de cardio por semana", () => {
+    // 370*5/7 = 264,3 -> 264; 70 min * 7 kcal/min / 7 dias = 70
+    expect(gastoEstimado("carro")).toEqual([2700 - 264 + 70, 2900 - 264 + 70]);
+  });
+
   it("a projeção em pausada é mais lenta e termina depois", () => {
     const andando = projetar(P, 173, "caminhada")!;
     const parada = projetar(P, 173, "pausada")!;
@@ -25,7 +30,7 @@ describe("gasto pelo modo das caminhadas", () => {
     expect(projetar(P, 173)).toEqual(projetar(P, 173, "caminhada"));
   });
 
-  it("o padrão do setting é caminhada — quem nunca mexeu continua igual", () => {
-    expect(DEFAULTS.modoCaminhada).toBe("caminhada");
+  it("o padrão do setting é carro (ela dirige até a academia)", () => {
+    expect(DEFAULTS.modoCaminhada).toBe("carro");
   });
 });

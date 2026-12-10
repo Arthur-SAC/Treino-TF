@@ -281,3 +281,30 @@ describe("planejar — mecânica trancada não toca", () => {
     expect(noites(l).map((x) => `${hojeISO(x.quando)} ${hhmm(x.quando)} ${x.titulo}`)[0]).toBe("2026-09-24 21:30 Alongamento");
   });
 });
+
+describe("planejar — lanche no carro", () => {
+  it("no modo carro agenda o lanche às 16:00 nos dias úteis, com texto discreto", () => {
+    const l = planejar(QUINTA_5H, { ...cfg, lancheNoCarro: true }, vazio);
+    const lanches = l.filter((x) => x.titulo === "Lanche no carro");
+    expect(lanches.length).toBeGreaterThan(0);
+    for (const x of lanches) {
+      expect(hhmm(x.quando)).toBe("16:00");
+      expect([1, 2, 3, 4, 5]).toContain(x.quando.getDay());
+      expect(x.acao).toBe("feito");
+      expect(x.itemId).toBe("lanche-saida");
+      expect(EXPOE.test(`${x.titulo} ${x.corpo}`)).toBe(false);
+    }
+    expect(doDia(l, "2026-09-24").some((x) => x.titulo === "Lanche no carro")).toBe(true);
+  });
+  it("respeita o horário que ela ajustou pro lanche; sem ajuste, 16:00", () => {
+    const l = planejar(QUINTA_5H, { ...cfg, lancheNoCarro: true, lancheSaidaTime: "15:30" }, vazio);
+    const lanches = l.filter((x) => x.titulo === "Lanche no carro");
+    expect(lanches.length).toBeGreaterThan(0);
+    for (const x of lanches) expect(hhmm(x.quando)).toBe("15:30");
+  });
+  it("fora do modo carro não há lanche no carro; já marcado hoje, não toca de novo", () => {
+    expect(planejar(QUINTA_5H, cfg, vazio).some((x) => x.titulo === "Lanche no carro")).toBe(false);
+    const feito = { ...vazio, feitosHoje: new Set(["lanche-saida"]) };
+    expect(doDia(planejar(QUINTA_5H, { ...cfg, lancheNoCarro: true }, feito), "2026-09-24").some((x) => x.titulo === "Lanche no carro")).toBe(false);
+  });
+});

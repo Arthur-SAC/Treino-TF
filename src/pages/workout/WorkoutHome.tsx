@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../lib/db";
 import { useSetting } from "../../hooks/useSetting";
+import { duracaoDoModoMin } from "../../lib/session-duration";
 
 export function WorkoutHome() {
   // A aba abre pelo treino de hoje (auditoria 2026-09-23: eram seis cartões e
@@ -19,12 +20,12 @@ export function WorkoutHome() {
       {deHoje === undefined ? null : deHoje ? (
         <Link to={`/treino/sessao/${deHoje.id}`} className="card block bg-wine/40 border-wine-light">
           <h3 className="text-nude-warm font-medium">Treino de hoje · {deHoje.name}</h3>
-          <p className="text-muted text-sm mt-1">~{deHoje.durationMin} min{deHoje.purpose ? ` · ${deHoje.purpose}` : ""}</p>
+          <p className="text-muted text-sm mt-1">~{duracaoDoModoMin(deHoje, modoCaminhada)} min{deHoje.purpose ? ` · ${deHoje.purpose}` : ""}</p>
         </Link>
       ) : (
         <div className="card">
           <h3 className="text-nude-warm font-medium">Hoje é descanso da academia</h3>
-          <p className="text-muted text-sm mt-1">{modoCaminhada === "pausada" ? "A mobilidade do Hoje continua." : modoCaminhada === "esteira" ? "A esteira e a mobilidade do Hoje continuam." : "A caminhada e a mobilidade do Hoje continuam."}</p>
+          <p className="text-muted text-sm mt-1">{modoCaminhada === "pausada" ? "A mobilidade do Hoje continua." : modoCaminhada === "esteira" ? "A esteira e a mobilidade do Hoje continuam." : modoCaminhada === "carro" ? "Os cães e a mobilidade do Hoje continuam." : "A caminhada e a mobilidade do Hoje continuam."}</p>
         </div>
       )}
       <Link to="/treino/horizontes" className="card block hover:border-nude/40 transition border-nude/40">

@@ -1,4 +1,5 @@
 // src/lib/objetivo.ts
+import { CARDIO_MIN_POR_DIA } from "./session-order";
 // Fonte única dos números do objetivo. Módulo puro — sem I/O, sem Date.
 //
 // Antes deste módulo, cada número de objetivo era prosa dentro de um seed. Foi
@@ -197,17 +198,31 @@ export const CONSUMO = {
 /** Como as caminhadas estão agora. Em 2026-09-28 ela parou os 5 km "por
  *  agora", e o gasto acima continuava contando a caminhada todo dia — a
  *  projeção prometia um ritmo que ela já sabia que não ia bater. */
-export type ModoCaminhada = "caminhada" | "esteira" | "pausada";
+export type ModoCaminhada = "carro" | "caminhada" | "esteira" | "pausada";
 
 /** Os 5 km do trabalho para casa (~1h em zona 2) para o corpo dela. É o mesmo
  *  número que `CAMINHADA_TRABALHO` em today-routine.ts sempre citou. */
 export const KCAL_CAMINHADA_DIA = 370;
 
+/** Gasto do cardio leve pós-treino por minuto (zona 2 em esteira inclinada,
+ *  ~6% de inclinação, para o corpo dela). */
+export const KCAL_CARDIO_POR_MIN = 7;
+
+/** Minutos de cardio pós-treino por semana: a soma de CARDIO_MIN_POR_DIA
+ *  (10+20+10+20+10 = 70). Derivado, não copiado, para os dois nunca divergirem. */
+const CARDIO_MIN_SEMANA = Object.values(CARDIO_MIN_POR_DIA).reduce((a, b) => a + b, 0);
+
 /** Gasto diário estimado [mínimo, máximo] no modo atual. Esteira inclinada no
- *  mesmo tempo e ritmo gasta o mesmo que a rua — só a pausa muda a conta. */
+ *  mesmo tempo e ritmo gasta o mesmo que a rua — só a pausa muda a conta.
+ *  O modo "carro" (spec §2.1) troca a caminhada de 5 km dos 5 dias úteis pelo
+ *  cardio pós-treino: perde 370 * 5 / 7 = 264 kcal/dia em média (o fim de
+ *  semana não tinha a caminhada do trabalho) e ganha 70 min * 7 kcal/min / 7
+ *  dias = 70 kcal/dia. Saldo: -194 kcal/dia, ou seja, dirigir custa. */
 export function gastoEstimado(modo: ModoCaminhada): [number, number] {
-  const tira = modo === "pausada" ? KCAL_CAMINHADA_DIA : 0;
-  return [CONSUMO.gastoEstimadoKcalMin - tira, CONSUMO.gastoEstimadoKcalMax - tira];
+  let ajuste = 0;
+  if (modo === "pausada") ajuste = -KCAL_CAMINHADA_DIA;
+  else if (modo === "carro") ajuste = -Math.round((KCAL_CAMINHADA_DIA * 5) / 7) + Math.round((CARDIO_MIN_SEMANA * KCAL_CARDIO_POR_MIN) / 7);
+  return [CONSUMO.gastoEstimadoKcalMin + ajuste, CONSUMO.gastoEstimadoKcalMax + ajuste];
 }
 
 export interface MarcoCintura {

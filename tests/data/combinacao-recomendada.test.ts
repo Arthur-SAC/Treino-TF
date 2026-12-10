@@ -91,22 +91,19 @@ describe("a combinação recomendada", () => {
     expect(semBeterraba).toEqual([]);
   });
 
-  // A combinação recomendada precisa ser boa DE VERDADE, não só válida: entre
-  // todas as combinações que cumprem os pisos, ela tem que estar no topo em
-  // proteína. A folga de 5 g existe por um motivo concreto e único — a opção 2
-  // do lanche (patê de atum) entrega 3 g a mais, mas dura só 3 dias na
-  // geladeira, e a recomendação é pra repetir a semana inteira.
-  it("está no topo em proteína entre as combinações que cumprem os pisos", () => {
+  // Até 2026-12-10 este teste cobrava que a recomendada estivesse no TOPO em
+  // proteína (folga de 5 g). A resposta 5 dela (spec treino-5-dias-e-listas-de
+  // -troca §6) mudou o critério de propósito: o alvo é 150-160 g, porque acima
+  // de ~160 não acelera nada que se veja e custa mais caro. "Mais proteína" deixou
+  // de ser "melhor"; a recomendada agora tem que cair na faixa, com a mesma
+  // folga de 165 do dia-padrão (tests/data/cardapio-em-porcoes.test.ts).
+  it("fica na faixa de proteína do plano, sem passar do teto de 165 g", () => {
     const deficit = ALL_MEAL_PLANS.find((p) => p.goal === "deficit")!;
-    const validas = todasAsCombinacoes(deficit)
-      .map(soma)
-      .filter((d) => d.gorduraPct >= GORDURA_PISO_PCT && d.proteinG >= CONSUMO.proteinaGMin);
-    const melhorProteina = Math.max(...validas.map((d) => d.proteinG));
-    const escolhida = soma(diaRecomendado(deficit));
-    expect({
-      escolhida: escolhida.proteinG,
-      melhorPossivel: melhorProteina,
-      dentroDaFolga: melhorProteina - escolhida.proteinG <= 5,
-    }).toEqual({ escolhida: escolhida.proteinG, melhorPossivel: melhorProteina, dentroDaFolga: true });
+    const { proteinG } = soma(diaRecomendado(deficit));
+    // O piso da faixa é o 150 da resposta dela; CONSUMO.proteinaGMin é esse
+    // mesmo 150 (objetivo.ts), referenciado pra não ter o número em dois lugares.
+    expect(CONSUMO.proteinaGMin).toBe(150);
+    expect({ proteinG, naFaixa: proteinG >= CONSUMO.proteinaGMin && proteinG <= 165 })
+      .toEqual({ proteinG, naFaixa: true });
   });
 });

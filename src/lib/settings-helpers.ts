@@ -130,7 +130,7 @@ export const DEFAULTS: Settings = {
   // 2026-09-23): eram 8h e 22h, e o silêncio 22h-8h engolia os dois.
   morningReminderTime: "06:25",
   eveningReminderTime: "20:45",
-  // 15:50: dez minutos antes de ela sair do trabalho a pé pra Smart Fit (16h).
+  // 15:50: dez minutos antes de ela sair do trabalho (16h) pra Smart Fit.
   workoutReminderTime: "15:50",
   activeBreakIntervalMin: 90,
   // Expediente real dela: 7h-16h. Vinha 9h-18h, um padrão genérico que punha a
@@ -170,9 +170,9 @@ export const DEFAULTS: Settings = {
   // fim de semana, desde 2026-09-23, também são duas: os 5 km da manhã e o
   // passeio, e as duas juntas fecham os 120.
   walkGoalMin: 120,
-  // Padrão = a rotina que o app sempre supôs. Ela troca em Configurações quando
-  // a caminhada muda; o gasto, a projeção e o Hoje acompanham.
-  modoCaminhada: "caminhada",
+  // Padrão = de carro (ela dirige até a academia, 2026-12). Ela troca em
+  // Configurações nos dias a pé; o gasto, a projeção e o Hoje acompanham.
+  modoCaminhada: "carro",
   extrasRecolhidos: false,
   presencaReminderTime: "21:00",
   lastPresencaReminderAt: "",

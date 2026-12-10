@@ -9,11 +9,14 @@ export function deriveDefaultMeals(slots: MealSlot[]): Meal["foods"][] {
 }
 
 /** Qual variante do slot corresponde à refeição já gravada no dia. A refeição
- *  não guarda o id da variante, só o conteúdo — então a comparação é pelo
- *  conteúdo. (Dívida conhecida: o certo é `variantId` no schema; enquanto isso,
- *  pelo menos existe UM lugar que faz essa comparação, e não dois.) */
+ *  guarda `variantId`: é ele que decide (as linhas podem ter sido trocadas).
+ *  Registro antigo, sem `variantId`, cai na comparação exata do conteúdo. */
 export function variantEscolhida(variants: MealVariant[], meal: Meal | undefined): MealVariant | undefined {
   if (!meal) return undefined;
+  if (meal.variantId) {
+    const porId = variants.find((v) => v.id === meal.variantId);
+    if (porId) return porId;
+  }
   return variants.find((v) => JSON.stringify(v.foods) === JSON.stringify(meal.foods));
 }
 

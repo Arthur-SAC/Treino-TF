@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ordenarPorBloco } from "../../src/lib/session-order";
+import { ordenarPorBloco, soEssencial } from "../../src/lib/session-order";
 import { ENTRADA_TEMPLATES } from "../../src/data/entrada-seed";
 import type { WorkoutTemplate } from "../../src/lib/db";
 
@@ -97,5 +97,34 @@ describe("ordenarPorBloco", () => {
         if (primeiroFinal >= 0) expect(primeiroFinal).toBe(saida.length - 1);
       }
     }
+  });
+});
+
+describe("alongamento e só o essencial", () => {
+  const sessao: TplEx[] = [
+    ex("bike", "aquecimento"),
+    ex("leg-press", "maquina"),
+    ex("abdutora", "maquina"),
+    ex("ponte", "solo"),
+    ex("stiff", "solo"),
+    ex("cardio", "final"),
+    ex("alongar", "alongamento"),
+  ];
+
+  it("o alongamento fecha depois do final, com soloPrimeiro true e false", () => {
+    for (const soloPrimeiro of [false, true]) {
+      const saida = ids(ordenarPorBloco(sessao, soloPrimeiro));
+      expect(saida.slice(-2)).toEqual(["cardio", "alongar"]);
+    }
+  });
+
+  it("alongamento sem final também fica por último", () => {
+    const saida = ids(ordenarPorBloco(sessao.filter((e) => e.block !== "final"), true));
+    expect(saida.at(-1)).toBe("alongar");
+  });
+
+  it("soEssencial = aquecimento + 2 primeiros itens do miolo já reordenado", () => {
+    expect(ids(soEssencial(ordenarPorBloco(sessao, true)))).toEqual(["bike", "ponte", "stiff"]);
+    expect(ids(soEssencial(ordenarPorBloco(sessao, false)))).toEqual(["bike", "leg-press", "abdutora"]);
   });
 });

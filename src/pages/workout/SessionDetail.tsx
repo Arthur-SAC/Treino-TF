@@ -3,7 +3,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useNavigate, useParams } from "react-router-dom";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { db, type Exercise, type WorkoutSession } from "../../lib/db";
-import { ordenarPorBloco, semCardioPosTreinoNaEsteira } from "../../lib/session-order";
+import { ordenarPorBloco, soEssencial, cardioPosTreinoNoModo } from "../../lib/session-order";
+import { estimarDuracaoMin } from "../../lib/session-duration";
 import { textoDeAquecimento } from "../../lib/session-warmup";
 import { SessionRecorder } from "../../components/SessionRecorder";
 import { GuideAccordion } from "../../components/GuideAccordion";
@@ -33,8 +34,13 @@ function dicasZona2(modo: ModoCaminhada): string[] {
       "Leva água e não se segura no corrimão. A esteira acaba por volta das 19h, os cães vêm depois e o jantar é às 20:30 — deixa ele pronto de manhã.",
     ];
   }
+  // A pé o cardio pós-treino some do treino (cardioPosTreinoNoModo): a própria
+  // caminhada é a zona 2. Só no carro ele continua depois da força.
+  const cardioPos = modo === "carro"
+    ? "O cardio pós-treino (10 ou 20 min, logo depois da força, antes do alongamento) é leve e é o acelerador da fase 1: de carro, é ele que entrega a zona 2 do dia."
+    : "A zona 2 de verdade é a caminhada: ~4 km até a academia e ~1 km de volta pra casa depois do treino — não precisa de cardio nem de outra caminhada além dessa.";
   return [
-    "O cardio pós-treino (15-20 min, último item) é leve e é o acelerador da fase 1. A zona 2 de verdade continua sendo a caminhada: ~4 km até a academia e ~1 km de volta pra casa depois do treino — não precisa de outra caminhada além dessa.",
+    cardioPos,
     "O passeio lento com os cães, depois que você chega em casa, é movimento bônus (bom pra saúde) em cima disso.",
     "Bebe água — você sua mais no calor de Aracaju.",
   ];
@@ -66,6 +72,7 @@ export function SessionDetail() {
   const saveChain = useRef<Promise<void>>(Promise.resolve());
   const todayISO = hojeISO();
   const [soloPrimeiro, setSoloPrimeiro] = useState(false);
+  const [essencial, setEssencial] = useState(false);
 
   // Templates antigos (de outros ciclos) não têm `block` — a UI segue igual pra
   // eles: sem card explicativo, sem botão, ordem original do template. E dias
@@ -81,8 +88,12 @@ export function SessionDetail() {
     return aplicarAusentes(template, [...ausentes, ...Object.keys(ocupados)], (id) => equipPorId.get(id));
   }, [template, exercises, ausentes, ocupados]);
   const ordenados = useMemo(
-    () => (efetivo ? ordenarPorBloco(semCardioPosTreinoNaEsteira(efetivo.exercises, modoCaminhada), soloPrimeiro) as ItemTemplate[] : []),
-    [efetivo, soloPrimeiro, modoCaminhada],
+    () => {
+      if (!efetivo) return [];
+      const ordenada = ordenarPorBloco(cardioPosTreinoNoModo(efetivo.exercises, modoCaminhada), soloPrimeiro) as ItemTemplate[];
+      return essencial ? (soEssencial(ordenada) as ItemTemplate[]) : ordenada;
+    },
+    [efetivo, soloPrimeiro, modoCaminhada, essencial],
   );
 
   // Carrega o treino em andamento de hoje (se a usuária saiu e voltou): mostra o
@@ -140,7 +151,9 @@ export function SessionDetail() {
   ): Promise<void> {
     if (!template) return saveChain.current;
     const tplId = template.id;
-    const durationMin = template.durationMin;
+    // A duração da lista que ela de fato recebeu (modo e "só o essencial"), não
+    // a do template inteiro: o histórico não pode guardar minutos que não houve.
+    const durationMin = estimarDuracaoMin({ exercises: ordenados });
     saveChain.current = saveChain.current.then(async () => {
       // Sem nenhum exercício (o "Corrigir" tirou o único), a sessão some: vazia,
       // ela contava como treino feito na semana.
@@ -223,7 +236,7 @@ export function SessionDetail() {
           {
             id: "ao-terminar",
             title: "Ao terminar",
-            intro: "Ao fechar (o alongamento fica pro da noite):",
+            intro: "Ao fechar (o alongamento fecha toda sessão):",
             tips: [
               ...dicasZona2(modoCaminhada),
             ],
@@ -231,10 +244,22 @@ export function SessionDetail() {
         ]}
       />
 
+      <div className="mb-4">
+        <button
+          type="button"
+          onClick={() => setEssencial((v) => !v)}
+          aria-pressed={essencial}
+          className={`w-full py-2 rounded-md text-sm border bg-bg-deep ${essencial ? "border-wine-light text-nude-warm font-medium" : "border-bg-border text-muted"}`}
+        >
+          {essencial ? "Hoje só o essencial · ligado" : "Hoje só o essencial"}
+        </button>
+        <p className="text-muted text-xs mt-1">Aquecimento + os 2 primeiros exercícios. Conta como dia de treino.</p>
+      </div>
+
       {temBlocos && (
         <div className="card mb-4">
           <p className="text-sm text-nude-warm">
-            O miolo desta sessão tem dois blocos independentes — área de aparelhos e área livre. Se um dos dois estiver ocupado, troca a ordem e faz o outro primeiro. O aquecimento e o cardio do fim ficam no lugar.
+            O miolo desta sessão tem dois blocos independentes — área de aparelhos e área livre. Se um dos dois estiver ocupado, troca a ordem e faz o outro primeiro. O aquecimento, o cardio e o alongamento ficam no lugar.
           </p>
           <button
             type="button"
@@ -287,29 +312,36 @@ export function SessionDetail() {
                 </div>
               </div>
             ) : (
-              <SessionRecorder
-                exercise={ex}
-                setsTarget={tplEx.sets}
-                repsTarget={tplEx.repsTarget}
-                restSec={tplEx.restSec}
-                // As notas descrevem o aparelho ORIGINAL ("polia no chão, tornozeleira…");
-                // no substituto seriam instrução errada.
-                notes={tplEx.originalId ? undefined : tplEx.notes}
-                onSave={handleSave}
-                onOcupado={tplEx.substitutoId && !tplEx.originalId
-                  ? () => setOcupados((o) => ({ ...o, [tplEx.exerciseId]: tplEx.substitutoId as string }))
-                  : undefined}
-                onNaoTemAqui={podeMarcarAusente(tplEx)
-                  ? () => void setSetting("aparelhosAusentes", [...ausentes, tplEx.exerciseId])
-                  : undefined}
-                onVoltarAoOriginal={voltavel
-                  ? () => setOcupados((o) => {
-                      const { [tplEx.originalId as string]: _, ...resto } = o;
-                      return resto;
-                    })
-                  : undefined}
-                nomeOriginal={original?.name}
-              />
+              <>
+                {tplEx.preparacao && (
+                  <p className="text-muted text-xs mb-1">
+                    Antes: 2 séries de preparação — 12 repetições com metade da carga e 6 com uns 70%. Não entram no registro.
+                  </p>
+                )}
+                <SessionRecorder
+                  exercise={ex}
+                  setsTarget={tplEx.sets}
+                  repsTarget={tplEx.repsTarget}
+                  restSec={tplEx.restSec}
+                  // As notas descrevem o aparelho ORIGINAL ("polia no chão, tornozeleira…");
+                  // no substituto seriam instrução errada.
+                  notes={tplEx.originalId ? undefined : tplEx.notes}
+                  onSave={handleSave}
+                  onOcupado={tplEx.substitutoId && !tplEx.originalId
+                    ? () => setOcupados((o) => ({ ...o, [tplEx.exerciseId]: tplEx.substitutoId as string }))
+                    : undefined}
+                  onNaoTemAqui={podeMarcarAusente(tplEx)
+                    ? () => void setSetting("aparelhosAusentes", [...ausentes, tplEx.exerciseId])
+                    : undefined}
+                  onVoltarAoOriginal={voltavel
+                    ? () => setOcupados((o) => {
+                        const { [tplEx.originalId as string]: _, ...resto } = o;
+                        return resto;
+                      })
+                    : undefined}
+                  nomeOriginal={original?.name}
+                />
+              </>
             )}
           </Fragment>
         );

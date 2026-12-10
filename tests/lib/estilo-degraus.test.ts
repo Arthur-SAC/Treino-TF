@@ -1,12 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
-  mesDe, sugestaoDoMes, ofertaDeDegrau, tamanhoPorQuadril, medidaAtual,
+  ORCAMENTO_MES, mesDe, sugestaoDoMes, ofertaDeDegrau, tamanhoPorQuadril, medidaAtual,
   precisaConferir, unirComprasEstilo, type ComprasEstilo,
 } from "../../src/lib/estilo-degraus";
 
 const c = (...ids: string[]): ComprasEstilo =>
   Object.fromEntries(ids.map((id) => [id, { data: "2026-10-01" }]));
 const todos1 = ["casa-short-camiseta","calcinhas-algodao","hidratante-doce","calca-cintura-alta","body-splash","blusa-que-cai","acessorios-pequenos"];
+
+// Decisão dela, 2026-12-10: a verba mensal do Estilo passou de R$ 100 para R$ 200 fixos.
+describe("ORCAMENTO_MES", () => it("é R$ 200", () => expect(ORCAMENTO_MES).toBe(200)));
 
 describe("mesDe", () => it("corta o mês", () => expect(mesDe("2026-11-24")).toBe("2026-11")));
 

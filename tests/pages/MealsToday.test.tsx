@@ -14,20 +14,29 @@ beforeEach(async () => {
   await db.mealPlans.add({ ...INITIAL_PLAN });
 });
 
+// Desde 2026-12-10 cada dia útil tem o seu café (cardápio em porções), então a
+// receita esperada é a do café de HOJE — antes era "Bate os ovos" fixo, porque
+// o mesmo café valia todo dia.
+const escapa = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const receitaDoCafeDeHoje = () => {
+  const cafe = variantDoDia(INITIAL_PLAN.slots[0].variants, new Date(`${hojeISO()}T12:00:00`).getDay())!;
+  return new RegExp(escapa(cafe.foods[0].preparation!.slice(0, 30)));
+};
+
 describe("MealsToday", () => {
   it("abre o modo de preparo num card por cima com a receita", async () => {
     render(<MemoryRouter><MealsToday /></MemoryRouter>);
     // a receita não aparece até abrir o card
     const botoes = await screen.findAllByRole("button", { name: /modo de preparo/i });
     fireEvent.click(botoes[0]); // café é a primeira refeição
-    // a receita da variante padrão do café contém "Bate os ovos"
-    expect(await screen.findByText(/Bate os ovos/i)).toBeInTheDocument();
+    // a receita da opção do dia do café aparece
+    expect(await screen.findByText(receitaDoCafeDeHoje())).toBeInTheDocument();
   });
 
   it("não mostra a receita antes de abrir o card", async () => {
     render(<MemoryRouter><MealsToday /></MemoryRouter>);
     await screen.findAllByRole("button", { name: /modo de preparo/i });
-    expect(screen.queryByText(/Bate os ovos/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(receitaDoCafeDeHoje())).not.toBeInTheDocument();
   });
 
   // A queixa original era um item que promete uma coisa e grava outra: marcar
@@ -99,5 +108,14 @@ describe("MealsToday", () => {
       await screen.findAllByRole("button", { name: /modo de preparo/i });
       expect(screen.getAllByText(/\d+ g$/).length).toBeGreaterThan(4);
     });
+  });
+
+  it("depois de trocar uma linha, o card ainda nomeia a opção escolhida (não 'a de hoje')", async () => {
+    const jantar = INITIAL_PLAN.slots.find((x) => x.mealType === "jantar")!.variants[0];
+    const foods = jantar.foods.map((f, i) => (i === 0 ? { ...f, name: "Atum em água (lata) (180g)", qtyG: 180 } : f));
+    await db.meals.add({ date: hojeISO(), mealType: "jantar", foods, checked: false, variantId: jantar.id });
+    render(<MemoryRouter><MealsToday /></MemoryRouter>);
+    expect(await screen.findByText(jantar.label)).toBeInTheDocument();
+    expect(screen.queryByText(`${jantar.label} · a de hoje`)).not.toBeInTheDocument();
   });
 });

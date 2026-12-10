@@ -27,13 +27,13 @@ describe("Workout session smoke", () => {
     const marcarFeito = await screen.findAllByRole("button", { name: /marcar feito/i });
     fireEvent.click(marcarFeito[0]);
 
-    await waitFor(() => expect(screen.getByText(/Aquecimento . esteira ou bike \(5 min\) ✓/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Aquecimento . esteira ou bike ✓/)).toBeInTheDocument());
 
     // Registrou errado? "Corrigir" reabre o exercício (auditoria 2026-09-23).
     fireEvent.click(screen.getByRole("button", { name: /corrigir aquecimento/i }));
-    await waitFor(() => expect(screen.queryByText(/Aquecimento . esteira ou bike \(5 min\) ✓/)).toBeNull());
+    await waitFor(() => expect(screen.queryByText(/Aquecimento . esteira ou bike ✓/)).toBeNull());
     fireEvent.click((await screen.findAllByRole("button", { name: /marcar feito/i }))[0]);
-    await waitFor(() => expect(screen.getByText(/Aquecimento . esteira ou bike \(5 min\) ✓/)).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Aquecimento . esteira ou bike ✓/)).toBeInTheDocument());
 
     // Finaliza a sessão — e volta pro Hoje, que é de onde ela veio
     fireEvent.click(screen.getByRole("button", { name: /finalizar treino/i }));

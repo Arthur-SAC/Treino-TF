@@ -14,9 +14,10 @@ describe("INITIAL_PLAN", () => {
     expect(INITIAL_PLAN.slots).toHaveLength(4);
     const types = INITIAL_PLAN.slots.map((s) => s.mealType);
     expect(types).toEqual(["cafe", "almoco", "lanche", "jantar"]);
-    // Cardápio refeito em 2026-11-10: a opção do dia + uma troca em cada
-    // refeição; o jantar tem a sardinha de terça e quinta como terceira.
-    const expectedVariants: Record<string, number> = { cafe: 2, almoco: 2, lanche: 2, jantar: 3 };
+    // Cardápio em porções (2026-12-10, spec §4.3): 5 cafés de dia útil + 2 de
+    // fim de semana, almoço "Monte o seu" em 2, lanche no carro em 3 e as 5
+    // opções de jantar rápido. Era { cafe: 2, almoco: 2, lanche: 2, jantar: 3 }.
+    const expectedVariants: Record<string, number> = { cafe: 7, almoco: 2, lanche: 3, jantar: 5 };
     for (const slot of INITIAL_PLAN.slots) {
       expect(slot.variants.length).toBe(expectedVariants[slot.mealType]);
       for (const v of slot.variants) {
@@ -66,14 +67,16 @@ describe("INITIAL_PLAN", () => {
       for (const slot of plano.slots) {
         for (const v of slot.variants) {
           const kcal = v.foods.reduce((s, f) => s + f.kcal, 0);
-          const desvio = Math.abs(kcal - slot.targetKcal) / slot.targetKcal;
+          // Café de fim de semana: alvo do slot + a verba do dia (2026-12-10).
+          const alvo = slot.targetKcal + (v.verbaKcal ?? 0);
+          const desvio = Math.abs(kcal - alvo) / alvo;
           if (desvio > 0.15) {
             violacoes.push({
               plano: plano.name,
               refeicao: slot.mealType,
               opcao: v.label,
               kcal,
-              alvo: slot.targetKcal,
+              alvo,
               desvio: `${(desvio * 100).toFixed(1)}%`,
             });
           }
@@ -92,7 +95,9 @@ describe("INITIAL_PLAN", () => {
     for (const v of cafe.variants) {
       const kcal = v.foods.reduce((s, f) => s + f.kcal, 0);
       const protein = v.foods.reduce((s, f) => s + (f.proteinG ?? 0), 0);
-      expect({ opcao: v.label, dentroDoAlvo: Math.abs(kcal - cafe.targetKcal) / cafe.targetKcal <= 0.15, kcal })
+      // O café de fim de semana conta a verba do dia no alvo (2026-12-10).
+      const alvo = cafe.targetKcal + (v.verbaKcal ?? 0);
+      expect({ opcao: v.label, dentroDoAlvo: Math.abs(kcal - alvo) / alvo <= 0.15, kcal })
         .toEqual({ opcao: v.label, dentroDoAlvo: true, kcal });
       expect({ opcao: v.label, proteinaOk: protein >= 20, protein }).toEqual({ opcao: v.label, proteinaOk: true, protein });
     }
@@ -125,7 +130,8 @@ describe("INITIAL_PLAN", () => {
     expect(dias(/atum/i)).toBe(0);
   });
 
-  it("carne moída com soja nos dias de perna (seg, qua, sex)", () => {
+  // Sem a soja desde 2026-12-10 (decisão dela); o frango desfiado faz o papel.
+  it("carne moída de acém nos dias de perna (seg, qua, sex)", () => {
     const almoco = INITIAL_PLAN.slots.find((s) => s.mealType === "almoco")!;
     expect(almoco.variants.find((v) => /carne mo[íi]da/i.test(v.label))?.dias).toEqual([1, 3, 5]);
   });

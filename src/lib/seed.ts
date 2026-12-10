@@ -33,7 +33,7 @@ import { contarPraticasDaProgressao, contarPraticasFlex, contarPraticasPostura, 
 // v16: catálogo da Smartfit Jardins (aparelhos novos, incrementos de polia e máquina; a flexora em pé é com caneleira, sem aparelho).
 // v17: explicação no formato fixo (execucao) em todo exercício e substituto do treino (2026-11-09).
 // v18: hip thrust na máquina descrito recostada (dizia "Sentada") e vídeos dos aparelhos da Smartfit (2026-11-10).
-export const EXERCISE_SEED_VERSION = 18;
+export const EXERCISE_SEED_VERSION = 20;
 
 // v10: os ciclos e a Fase de Entrada perderam o bloco de cardio final (ele
 // virou a caminhada do trabalho) e as orientações foram reescritas.
@@ -50,12 +50,16 @@ export const EXERCISE_SEED_VERSION = 18;
 // v17: todo treino de déficit fecha com 15-20 min de cardio leve (2026-11-04).
 // v18: Smartfit Jardins em todos os ciclos — Entrada, adaptação, variação,
 // hipertrofia, refinamento e manutenção com os aparelhos dela e substituto por item.
-export const TEMPLATE_SEED_VERSION = 18;
+// v19: a fase 1 vira a semana de 5 dias com aquecimento, preparação e alongamento
+// (variação e adaptação; quadríceps 17 e peito 13 por semana).
+export const TEMPLATE_SEED_VERSION = 19;
 
 /** Migração única da Smartfit (recomeço na Entrada). */
 export const SMARTFIT_MIGRATION = 1;
 export const SEQUENCIA_MIGRATION = 1;
 export const ROTINA_LINHA_MIGRACAO = 1;
+/** Ela dirige até a academia (2026-12): quem estava em "caminhada" passa pra "carro". */
+export const MODO_CARRO_MIGRACAO = 1;
 
 export async function seedDatabase(): Promise<void> {
   const seeded = await db.settings.get("seeded");
@@ -205,6 +209,16 @@ export async function seedDatabase(): Promise<void> {
       await db.settings.put({ key: "desbloqueios", value: { ...abertos, "alongamento-noite": hojeISO() } });
     }
     await db.settings.put({ key: "rotinaLinhaMigracao", value: ROTINA_LINHA_MIGRACAO });
+  }
+
+  // Modo carro (2026-12-10): o padrão virou "carro". Quem tem "caminhada"
+  // gravado (o padrão antigo) passa pra "carro" uma vez só; esteira e pausada
+  // são escolha dela e ficam. Depois da marca, "A pé" escolhido à mão vale.
+  const modoCarroFeito = await db.settings.get("modoCarroMigracao");
+  if (((modoCarroFeito?.value as number) ?? 0) < MODO_CARRO_MIGRACAO) {
+    const modoAtual = await db.settings.get("modoCaminhada");
+    if (modoAtual?.value === "caminhada") await db.settings.put({ key: "modoCaminhada", value: "carro" });
+    await db.settings.put({ key: "modoCarroMigracao", value: MODO_CARRO_MIGRACAO });
   }
 
   // Lembretes que ainda estão no padrão antigo passam pros horários da rotina

@@ -54,7 +54,7 @@ describe("revisão de domingo: noites livres fora do alongamento", () => {
   const pratica = (date: string) => ({ date, sequenceId: SEQUENCIAS_FLEX.noite[0], completed: true });
   const dados = (datas: string[]) => ({ sessoes: [], checks: [], logs: [], praticas: datas.map(pratica) as never });
   const linhaAlong = (datas: string[]) =>
-    revisarSemana(contarAdesao(JANELA, dados(datas), "22:30"), "caminhada").linhas.find((l) => l.startsWith("Alongamento"));
+    revisarSemana(contarAdesao(JANELA, dados(datas), "22:30", "caminhada"), "caminhada").linhas.find((l) => l.startsWith("Alongamento"));
 
   it("todas as noites com bloco feitas: 5 de 5, não 5 de 7", () => {
     expect(linhaAlong(["2026-11-16", "2026-11-17", "2026-11-18", "2026-11-19", "2026-11-22"])).toBe("Alongamento da noite: 5 de 5");

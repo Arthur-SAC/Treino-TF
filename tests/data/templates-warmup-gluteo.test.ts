@@ -7,12 +7,15 @@ import { GRUPO_DO_EXERCICIO } from "../../src/lib/volume-muscular";
 const ALL: WorkoutTemplate[] = [...WORKOUT_PLAN, ...CYCLE_TEMPLATES];
 
 describe("aquecimento e glúteo nos templates", () => {
-  it("todo dia de força começa com cardio leve + articular", () => {
+  // Desde 2026-12-10 a fase 1 abre com o aquecimento específico (inferior ou
+  // superior); a fase 2 ainda abre com o articular até a Task 4 do plano.
+  const AQUECIMENTOS = ["aquecimento-articular", "aquecimento-inferior", "aquecimento-superior"];
+  it("todo dia de força começa com cardio leve + aquecimento", () => {
     const force = ALL.filter((t) => [1, 2, 4, 5].includes(t.dayOfWeek));
     expect(force.length).toBeGreaterThan(0);
     for (const t of force) {
       expect(t.exercises[0].exerciseId).toBe("cardio-leve-esteira");
-      expect(t.exercises[1].exerciseId).toBe("aquecimento-articular");
+      expect({ id: t.id, aq: AQUECIMENTOS.includes(t.exercises[1].exerciseId) }).toEqual({ id: t.id, aq: true });
     }
   });
   it("a Quarta tem aquecimento articular e bloco de glúteo", () => {
@@ -20,7 +23,7 @@ describe("aquecimento e glúteo nos templates", () => {
     expect(quartas.length).toBeGreaterThan(0);
     for (const t of quartas) {
       const ids = t.exercises.map((e) => e.exerciseId);
-      expect(ids[0]).toBe("aquecimento-articular");
+      expect({ id: t.id, aq: ids.slice(0, 2).some((id) => AQUECIMENTOS.includes(id)) }).toEqual({ id: t.id, aq: true });
       // Máquina primeiro (2026-11-09): o fecho de glúteo da quarta é o hip
       // thrust na máquina, leve, com a ponte como plano B dele.
       const subs = t.exercises.map((e) => e.substitutoId);

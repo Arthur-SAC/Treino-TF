@@ -1,12 +1,15 @@
 import type { MealPlan, MealSlot, MealVariant, Ingredient } from "../lib/db";
 import { deriveDefaultMeals } from "../lib/meal-plan";
+import { LISTAS_DE_TROCA, trocarLinha, ingredienteDaLinha, type ItemDeTroca } from "../lib/listas-de-troca";
 
 // 2200 kcal pra déficit moderado — 96kg, 27 anos, 1,73m (spec Chun-Li macia,
 // 2026-09-23). Contra o gasto real de 2.700-2.900 (CONSUMO em objetivo.ts) dá
 // ~500-700 de déficit: ela escolheu 2.200 e não 2.000 porque déficit maior
 // derruba testosterona, e firmeza, libido e força são metade dos objetivos.
-// Proteína ~169g · Gordura ~56g · Carbo ~253g · ~0,45-0,6 kg/semana (econômico, 2026-11-11)
-// Comida barata e local de Aracaju/Nordeste (feira, não academia). Variante 0 = base do dia.
+// Proteína: alvo dela 150-160 g; o dia-padrão de cada dia fica até 165 g, que é
+// a tolerância, não o alvo (cardápio em porções, 2026-12-10)
+// · ~0,45-0,6 kg/semana. Comida barata e local de Aracaju/Nordeste (feira, não
+// academia). Variante 0 = segunda-feira.
 /** Piso de proteína de CADA opção, por refeição. A soma dos quatro é
  *  CONSUMO.proteinaGMin — é isso que faz o piso do dia valer para qualquer
  *  combinação de opções, e não só para a combinação que o app já mostra.
@@ -48,691 +51,495 @@ export const PROTEINA_PISO_POR_REFEICAO: Record<MealSlot["mealType"], number> = 
  *  próprio de 5 g (é pré-treino) e nunca poderia cumprir um piso. */
 export const GORDURA_PISO_PCT = 20;
 
-// Cardápio econômico (2026-11-11). Ela pediu pra caber em ~R$ 500-600 por mês:
-// "ganho pouco dinheiro". As 2.200 kcal ficam (decisão dela, pela
-// testosterona) e nenhuma refeição encolheu — o que mudou foi DE ONDE vem a
-// comida:
+// Cardápio em porções (2026-12-10, spec treino-5-dias-e-listas-de-troca §4).
+// O que mudou e por quê:
 //
-// 1. Sem whey e sem iogurte. Proteína vem de frango (a mais barata por grama),
-//    ovo, feijão e soja texturizada (PTS) misturada no frango e na carne moída —
-//    a PTS é a proteína mais barata do mercado (~R$ 0,03/g).
-// 2. Patinho virou acém moído com soja, nos mesmos 3 almoços (seg/qua/sex).
-// 3. Sardinha de lata continua ter/qui (decisão dela: sempre a enlatada), mas
-//    1 lata por jantar, completada com ovo. Ainda é o ômega-3 da semana.
-// 4. Óleo de soja/canola no lugar do azeite. Azeite fica opcional na salada.
-// 5. Fruta com vitamina C da feira (goiaba, caju, acerola, laranja — a que
-//    estiver barata) no lugar da polpa de acerola fixa.
-// 6. Proteína do dia ~169 g: menos que os ~190 de antes, ainda acima do alvo de
-//    150-160. Frango é barato, então a folga custa pouco.
-// 7. Cada opção diz os DIAS em que entra (`dias`): o Hoje mostra a do dia e a
-//    lista de compras conta a semana montada.
-const TODOS_OS_DIAS = [0, 1, 2, 3, 4, 5, 6];
+// 1. Cada refeição virou RECEITA EM PORÇÕES ("1¾ de proteína + 1½ de carbo +
+//    feijão + salada + 1 de gordura"), e a linha que tem `troca` pode virar
+//    qualquer item do mesmo grupo das listas de troca, cada um com a grama certa.
+//    Ela monta o prato com o que tem em casa; os testes garantem que QUALQUER
+//    montagem fica a ±10% do alvo e no piso de proteína da refeição
+//    (tests/data/cardapio-em-porcoes.test.ts).
+// 2. A linha-padrão de cada `troca` sai do item da lista (trocarLinha /
+//    ingredienteDaLinha): grama, macros e ingrediente da lista de compras vêm de
+//    UMA fonte só. Linha sem `troca` é fixa de propósito — o motivo está nela.
+// 3. Sem soja texturizada (PTS) e sem whey, decisão dela. O piso de proteína
+//    fecha com comida normal: frango, ovo, sardinha, acém. Sem iogurte continua.
+// 4. Proteína recalibrada pela resposta 5 dela: 150–160 g. Acima disso não
+//    acelera nada que se veja e custa mais caro. O dia-padrão de cada dia da
+//    semana fica entre 150 e 165 g (165 é tolerância das montagens, não o
+//    alvo); o que sobrou virou carboidrato, nas mesmas
+//    2.200 kcal.
+// 5. Café em 5 opções, uma por dia útil, e um café caprichado no fim de semana
+//    pago com a verba de comer fora (`verbaKcal`). Almoço "Monte o seu". Lanche
+//    frio, no carro. Jantar rápido, de até 10 min, em cima da marmita de domingo.
+//
+// As porções às vezes não são as redondas do spec (1¾ de frango no almoço, ¾ no
+// almoço de acém, 1 de carbo no café). Não é capricho: com 2 porções cheias o
+// dia passava de 165 g de proteína, e com 1½ de carbo no café qualquer troca
+// pro pão estourava o alvo. Cada desvio está explicado na linha dele.
+const ITEM = (id: string): ItemDeTroca => {
+  const item = LISTAS_DE_TROCA.find((i) => i.id === id);
+  if (!item) throw new Error(`Item de troca inexistente: ${id}`);
+  return item;
+};
 
-const FRUTA_C = {
-  // Não é enfeite: vitamina C junto da refeição multiplica a absorção do ferro
-  // do feijão (não-heme), que é a fonte de ferro dos dias sem carne vermelha.
-  name: "Fruta com vitamina C (100 g) — goiaba, caju, acerola ou 1 laranja",
-  qtyG: 100,
-  kcal: 50,
-  proteinG: 1,
-  carbG: 12,
-  fatG: 0,
+type Linha = MealVariant["foods"][number];
+type Parte = { food: Linha; ingredientes: Ingredient[] };
+
+/** Linha com troca: o item da lista nas porções pedidas. `preparation` só
+ *  troca o texto pro contexto do prato; grama e macros não se mexem. */
+function porcao(id: string, porcoes: number, preparation?: string): Parte {
+  const item = ITEM(id);
+  const base: Linha = { name: item.nome, qtyG: 0, kcal: 0, troca: { grupo: item.grupo, porcoes } };
+  const food = trocarLinha(base, item);
+  return { food: preparation ? { ...food, preparation } : food, ingredientes: [ingredienteDaLinha(item, porcoes)] };
+}
+
+/** Linha FIXA a partir de um item: mesma conta da lista, sem `troca`. Usada
+ *  quando a troca quebraria uma régua (o motivo fica comentado na chamada). */
+function fixa(id: string, porcoes: number, extra: { name?: string; preparation?: string } = {}): Parte {
+  const { food, ingredientes } = porcao(id, porcoes);
+  const { troca: _semTroca, ...semTroca } = food;
+  return { food: { ...semTroca, ...extra }, ingredientes };
+}
+
+/** Tempero do preparo na lista de compras, preso à linha que o usa. Não vira
+ *  linha própria: alho e cebola não mudam a conta, mas faltam na quinta. */
+const comTempero = (parte: Parte, temperos: Ingredient[]): Parte => ({ ...parte, ingredientes: [...parte.ingredientes, ...temperos] });
+
+/** Linha fixa que não está nas listas (feijão, salada, legumes, coalho). */
+const livre = (food: Linha, ingredientes: Ingredient[]): Parte => ({ food, ingredientes });
+
+/** Junta as partes numa opção. Ingrediente repetido (frango em duas linhas)
+ *  vira um só, somado — é como a lista de compras vai mostrar. */
+function opcao(meta: Omit<MealVariant, "foods" | "ingredients">, partes: Parte[]): MealVariant {
+  const ingredientes: Ingredient[] = [];
+  for (const ing of partes.flatMap((p) => p.ingredientes)) {
+    const igual = ingredientes.find((i) => i.item === ing.item && i.unit === ing.unit);
+    if (igual) igual.qty = ing.unit === "un" ? Math.round((igual.qty + ing.qty) * 10) / 10 : igual.qty + ing.qty;
+    else ingredientes.push({ ...ing });
+  }
+  return { ...meta, foods: partes.map((p) => p.food), ingredients: ingredientes };
+}
+
+// ── Linhas fixas que se repetem ────────────────────────────────────────────
+const CAFE_PRETO = livre(
+  { name: "Café preto sem açúcar (200ml)", qtyG: 200, kcal: 2, proteinG: 0, carbG: 0, fatG: 0, preparation: "Coa normal, sem açúcar." },
+  [{ item: "Café", qty: 10, unit: "g", category: "mercearia" }],
+);
+
+// Feijão fixo: 1 concha todo almoço. É a fonte de ferro dos dias sem carne
+// vermelha, e não tem equivalente na lista de carbo (tem proteína e fibra que
+// arroz e macaxeira não têm).
+const FEIJAO = livre(
+  {
+    name: "Feijão de corda / macassar (1 concha, 100g cozido)",
+    qtyG: 100, kcal: 95, proteinG: 7, carbG: 16, fatG: 1,
+    preparation: "Do lote de domingo, esquenta junto com o resto.",
+  },
+  [{ item: "Feijão de corda (macassar)", qty: 50, unit: "g", category: "carboidrato" }],
+);
+
+const SALADA = livre(
+  {
+    name: "Salada de folhas, tomate e cebola",
+    qtyG: 150, kcal: 27, proteinG: 2, carbG: 6, fatG: 0,
+    preparation:
+      "Folhas lavadas (molho de vinagre 10 min), tomate e cebola. Limão espremido na hora: a vitamina C do limão e do tomate ajuda a absorver o ferro do feijão.",
+  },
+  [
+    { item: "Alface", qty: 50, unit: "g", category: "hortifruti" },
+    { item: "Tomate", qty: 80, unit: "g", category: "hortifruti" },
+    { item: "Cebola", qty: 20, unit: "g", category: "hortifruti" },
+    { item: "Limão", qty: 1, unit: "un", category: "hortifruti" },
+  ],
+);
+
+// Óleo do preparo, fixo, em cima da porção de gordura que pode ser trocada. É
+// o óleo da frigideira e do refogado — não dá pra trocar por amendoim. Existe
+// pela régua da gordura do dia: com frango magro (ou atum, na troca) no almoço
+// e no jantar, sem estes 10 ml a montagem mais magra do dia caía pra ~15% de
+// gordura, e abaixo de 20% a produção hormonal cai.
+const OLEO_DO_PREPARO = fixa("oleo", 2, {
+  name: "Óleo do preparo (10ml)",
   preparation:
-    "A que estiver mais barata na feira na semana. Inteira, ou suco batido na hora sem açúcar e sem coar. Café ou chá preto ficam 1 h longe do almoço: atrapalham o ferro.",
-};
-const FRUTA_C_INGREDIENTE: Ingredient = {
-  item: "Fruta com vitamina C (goiaba, caju, acerola ou laranja)",
-  qty: 100,
-  unit: "g",
-  category: "hortifruti",
-};
+    "Vai na frigideira ou no refogado, não no prato. Não é enfeite: com carne magra, é este óleo que segura o piso de gordura do dia.",
+});
+
+const TOMATE_DO_LANCHE = livre(
+  { name: "Tomate em rodelas (40g)", qtyG: 40, kcal: 6, proteinG: 0, carbG: 1, fatG: 0, preparation: "Em rodelas, junto com o frango." },
+  [{ item: "Tomate", qty: 40, unit: "g", category: "hortifruti" }],
+);
+
+// Ovos FIXOS no café (e nos jantares de ovo). Os ovos são o prato, e trocar
+// por sardinha ou acém (o resto do grupo) tira 5 g de gordura da refeição — é
+// essa troca que derrubava a gordura do pior dia possível pra baixo de 20%.
+// A troca do café fica na linha do frango, no carbo e na gordura.
+const ovos = (porcoes: number, name: string, preparation: string): Parte => fixa("ovos", porcoes, { name, preparation });
+
+// Lanche no carro: frio, em pote com gelo reutilizável. O carro parado no sol de
+// Aracaju passa de 50 °C, e frango morno da manhã até as 16h é intoxicação.
+const NO_POTE_COM_GELO =
+  "Monta de manhã e leva no pote com gelo reutilizável, na bolsa térmica ou na sombra do banco: o carro no sol passa de 50 °C. Come frio, no carro, às 16h.";
+
+// No fim de semana não há carro parado no sol: o mesmo lanche é comido em casa.
+const EM_CASA_NO_FDS = "Fim de semana: monta e come em casa, às 16h; o frango do lote fica na geladeira até a hora.";
 
 const SLOTS: MealSlot[] = [
   // ─── CAFÉ DA MANHÃ (~450 kcal) ────────────────────────────────────────────
+  // 1 porção fixa de ovos (3 un) + ½ de proteína magra + 1 de carbo + 1 de
+  // gordura ou 1 de fruta. O spec pedia 1½ de carbo e 1 de gordura; com os 3
+  // ovos já carregando 15 g de gordura, 1½ de carbo fazia a troca pro pão
+  // passar de 495 kcal (+10%). Uma opção por dia útil.
   {
     mealType: "cafe",
     targetKcal: 450,
     variants: [
-      {
-        id: "cafe-1",
-        recomendada: true,
-        dias: TODOS_OS_DIAS,
-        label: "Opção 1 · Cuscuz com ovo mexido & frango desfiado",
-        effort: "5-min",
-        foods: [
-          {
-            name: "Ovos mexidos (3 un) com fio de óleo",
-            qtyG: 150,
-            kcal: 243,
-            proteinG: 19,
-            carbG: 1,
-            fatG: 18,
-            preparation:
-              "Bate os ovos (3) com uma pitada de sal. Frigideira antiaderente em fogo médio-baixo com um fio de óleo (uma colher de chá rasa). Mexe sem parar por 2-3 min, até ficar cremoso.",
-          },
-          {
-            name: "Cuscuz de milho (100g cozido, sem manteiga)",
-            qtyG: 100,
-            kcal: 154,
-            proteinG: 4,
-            carbG: 32,
-            fatG: 1,
-            preparation:
-              "Hidrata 34 g de flocão com água morna e uma pitada de sal, descansa 5 min. Cuscuzeira por 10 min, ou micro-ondas por 3-4 min.",
-          },
-          {
-            name: "Frango desfiado do lote (40g)",
-            qtyG: 40,
-            kcal: 66,
-            proteinG: 12,
-            carbG: 0,
-            fatG: 2,
-            preparation: "Do pote do lote de domingo. Esquenta junto com o ovo no fim, ou vai frio por cima do cuscuz.",
-          },
-          {
-            name: "Café preto sem açúcar",
-            qtyG: 200,
-            kcal: 2,
-            proteinG: 0,
-            carbG: 0,
-            fatG: 0,
-            preparation: "Coa normal, sem açúcar.",
-          },
+      opcao(
+        { id: "cafe-1", recomendada: true, dias: [1], label: "Opção 1 · Cuscuz com 3 ovos mexidos e frango desfiado", effort: "5-min" },
+        [
+          ovos(1, "Ovos mexidos (3 un, 150g)", "Bate os 3 ovos com uma pitada de sal. Frigideira antiaderente em fogo médio-baixo, mexe 2-3 min até ficar cremoso."),
+          porcao("frango", 0.5, "Do pote do lote de domingo. Esquenta junto com o ovo no fim, ou vai frio por cima do cuscuz."),
+          porcao("cuscuz", 1),
+          porcao("manteiga", 1, "Por cima do cuscuz quente, pra derreter."),
+          CAFE_PRETO,
         ],
-        ingredients: [
-          { item: "Ovos", qty: 3, unit: "un", category: "proteina" },
-          { item: "Flocão de milho (cuscuz)", qty: 34, unit: "g", category: "carboidrato" },
-          // 54 crus rendem os 40 desfiados.
-          { item: "Peito de frango", qty: 54, unit: "g", category: "proteina" },
-          { item: "Óleo de soja (ou canola)", qty: 3, unit: "ml", category: "gordura" },
-          { item: "Café", qty: 10, unit: "g", category: "mercearia" },
+      ),
+      opcao(
+        { id: "cafe-2", dias: [2], label: "Opção 2 · Tapioca recheada com ovos mexidos e frango", effort: "5-min" },
+        [
+          ovos(1, "Ovos mexidos (3 un, 150g)", "Mexidos em frigideira antiaderente, sem óleo extra. Vão de recheio da tapioca junto com o frango."),
+          porcao("frango", 0.5, "Do pote do lote de domingo, dentro da tapioca."),
+          porcao("tapioca", 1),
+          // Selênio: as 2 castanhas do dia moram aqui, e só aqui. É o teto seguro.
+          porcao("castanha-para", 1, "Ao natural, ao lado. No máximo 2 por dia: é o teto seguro de selênio."),
+          CAFE_PRETO,
         ],
-      },
-      {
-        id: "cafe-2",
-        label: "Opção 2 · Ovos cozidos & pão com frango",
-        // Ovo cozido é o prato mais loteável que existe: 10 min de fervura de
-        // uma vez, na véspera ou no domingo, e de manhã é só descascar.
-        effort: "lote-domingo",
-        foods: [
-          {
-            name: "Ovos cozidos (3 un)",
-            qtyG: 150,
-            kcal: 216,
-            proteinG: 19,
-            carbG: 1,
-            fatG: 15,
-            preparation:
-              "Água fervendo, coloca os ovos, 10 min para gema dura. Esfria em água fria. Com casca, duram 5 dias na geladeira — dá pra cozinhar vários de uma vez.",
-          },
-          {
-            name: "Pão francês (1 un)",
-            qtyG: 50,
-            kcal: 150,
-            proteinG: 5,
-            carbG: 29,
-            fatG: 2,
-            preparation: "Abre e recheia com o frango. Na chapa 1 min, se quiser quente.",
-          },
-          {
-            name: "Frango desfiado do lote (30g)",
-            qtyG: 30,
-            kcal: 50,
-            proteinG: 9,
-            carbG: 0,
-            fatG: 1,
-            preparation: "Do pote do lote de domingo, dentro do pão.",
-          },
-          {
-            // Selênio. Duas unidades bastam e são o teto — em excesso faz mal.
-            name: "Castanha-do-pará (2 unidades)",
-            qtyG: 8,
-            kcal: 53,
-            proteinG: 1,
-            carbG: 1,
-            fatG: 5,
-            preparation: "Ao natural. Duas e só duas por dia — é o teto seguro.",
-          },
-          {
-            name: "Café preto sem açúcar",
-            qtyG: 200,
-            kcal: 2,
-            proteinG: 0,
-            carbG: 0,
-            fatG: 0,
-            preparation: "Coa normal, sem açúcar.",
-          },
+      ),
+      opcao(
+        { id: "cafe-3", dias: [3], label: "Opção 3 · Pão francês com 3 ovos cozidos, frango e fruta", effort: "5-min" },
+        [
+          ovos(1, "Ovos cozidos (3 un, 150g)", "Água fervendo, 10 min pra gema dura, esfria em água fria. Com casca duram 5 dias na geladeira: dá pra cozinhar os da semana de uma vez."),
+          porcao("frango", 0.5, "Do pote do lote de domingo, dentro do pão."),
+          porcao("pao-frances", 1),
+          porcao("banana", 1),
+          CAFE_PRETO,
         ],
-        ingredients: [
-          { item: "Ovos", qty: 3, unit: "un", category: "proteina" },
-          { item: "Pão francês", qty: 1, unit: "un", category: "carboidrato" },
-          { item: "Peito de frango", qty: 40, unit: "g", category: "proteina" },
-          { item: "Castanha-do-pará", qty: 2, unit: "un", category: "mercearia" },
-          { item: "Café", qty: 10, unit: "g", category: "mercearia" },
+      ),
+      opcao(
+        { id: "cafe-4", dias: [4], label: "Opção 4 · Macaxeira com ovos mexidos e frango", effort: "5-min" },
+        [
+          ovos(1, "Ovos mexidos (3 un, 150g)", "Mexidos em frigideira antiaderente, 2-3 min. A macaxeira esquenta na mesma frigideira, antes."),
+          porcao("frango", 0.5),
+          porcao("macaxeira", 1, "Do lote de domingo. Esquenta 1 min na frigideira ou no micro-ondas."),
+          porcao("manteiga", 1, "Na macaxeira quente, pra derreter."),
+          CAFE_PRETO,
         ],
-      },
+      ),
+      opcao(
+        { id: "cafe-5", dias: [5], label: "Opção 5 · Mingau de aveia na água, 3 ovos cozidos, frango e banana", effort: "5-min" },
+        [
+          // O mingau com 3 ovos e banana do spec dava ~25 g de proteína. A ½
+          // porção de frango ao lado é o que fecha os 30 g do piso, sem leite.
+          ovos(1, "Ovos cozidos (3 un, 150g)", "Cozidos na véspera ou no domingo, 10 min na água fervendo. De manhã é só descascar."),
+          porcao("frango", 0.5, "Do pote do lote de domingo, ao lado. Frio mesmo."),
+          porcao("aveia", 1, "Na panela com 200 ml de água e uma pitada de sal, 3 min mexendo. Canela se quiser. A banana vai por cima."),
+          porcao("banana", 1),
+          CAFE_PRETO,
+        ],
+      ),
+      // Fim de semana: o café caprichado do spec, pago com a verba de comer
+      // fora do dia. A fruta é FIXA: com coalho e ovos, a troca pra manga (0 g
+      // de proteína) deixava a montagem em 29 g, abaixo do piso de 30.
+      opcao(
+        { id: "cafe-fds-domingo", dias: [0], verbaKcal: 150, label: "Domingo · Cuscuz caprichado com 3 ovos, queijo coalho, manteiga e mamão (usa ~150 kcal da verba do dia)", effort: "5-min" },
+        [
+          ovos(1, "Ovos mexidos (3 un, 150g)", "Mexidos em frigideira antiaderente, 2-3 min."),
+          porcao("cuscuz", 1),
+          livre(
+            { name: "Queijo coalho na chapa (30g)", qtyG: 30, kcal: 99, proteinG: 7, carbG: 1, fatG: 8, preparation: "Frigideira quente sem óleo, 1 min de cada lado até dourar." },
+            [{ item: "Queijo coalho", qty: 30, unit: "g", category: "laticinio" }],
+          ),
+          porcao("manteiga", 1, "No cuscuz quente."),
+          fixa("mamao", 1),
+          livre(
+            { name: "Café com leite (100ml de leite)", qtyG: 300, kcal: 63, proteinG: 3, carbG: 5, fatG: 3, preparation: "Café coado com 100 ml de leite integral quente, sem açúcar." },
+            [
+              { item: "Café", qty: 10, unit: "g", category: "mercearia" },
+              { item: "Leite", qty: 100, unit: "ml", category: "laticinio" },
+            ],
+          ),
+        ],
+      ),
+      opcao(
+        { id: "cafe-fds-sabado", dias: [6], verbaKcal: 120, label: "Sábado · Tapioca com queijo coalho e ovos, e mamão (usa ~120 kcal da verba do dia)", effort: "5-min" },
+        [
+          ovos(1, "Ovos mexidos (3 un, 150g)", "Mexidos em frigideira antiaderente. Vão dentro da tapioca com o coalho."),
+          porcao("tapioca", 1),
+          livre(
+            { name: "Queijo coalho (30g)", qtyG: 30, kcal: 99, proteinG: 7, carbG: 1, fatG: 8, preparation: "Em cubos ou ralado, dentro da tapioca quente pra derreter." },
+            [{ item: "Queijo coalho", qty: 30, unit: "g", category: "laticinio" }],
+          ),
+          fixa("mamao", 1),
+          livre(
+            { name: "Café com leite (100ml de leite)", qtyG: 300, kcal: 63, proteinG: 3, carbG: 5, fatG: 3, preparation: "Café coado com 100 ml de leite integral quente, sem açúcar." },
+            [
+              { item: "Café", qty: 10, unit: "g", category: "mercearia" },
+              { item: "Leite", qty: 100, unit: "ml", category: "laticinio" },
+            ],
+          ),
+        ],
+      ),
     ],
   },
 
-  // ─── ALMOÇO (~630 kcal) ───────────────────────────────────────────────────
+  // ─── ALMOÇO (~630 kcal): Monte o seu ──────────────────────────────────────
+  // Proteína + carbo + feijão + salada/legume + gordura, cada linha com a lista
+  // dela. Frango nos dias de braço/costas e no fim de semana, acém nos dias de
+  // perna (o ferro da carne vermelha junto da beterraba).
   {
     mealType: "almoco",
     targetKcal: 630,
     variants: [
-      {
-        id: "almoco-1",
-        recomendada: true,
-        // Dias de braço e costas (ter/qui) e o fim de semana.
-        dias: [0, 2, 4, 6],
-        label: "Opção 1 · Frango grelhado, arroz & feijão de corda",
-        effort: "lote-domingo",
-        foods: [
-          {
-            name: "Frango grelhado (130g já grelhado)",
-            qtyG: 130,
-            kcal: 215,
-            proteinG: 41,
-            carbG: 0,
-            fatG: 5,
-            preparation:
-              "A grama é DEPOIS de grelhar: 175 g crus viram os 130 g do prato. Tempera com sal, alho amassado e limão, 10 min. Frigideira em fogo alto com fio de óleo, 4-5 min de cada lado. Números de PEITO — coxa tem bem mais gordura na mesma porção.",
-          },
-          {
-            name: "Arroz cozido (110g)",
-            qtyG: 110,
-            kcal: 120,
-            proteinG: 2,
-            carbG: 25,
-            fatG: 0,
-            preparation:
-              "Do lote de domingo. Refoga alho, adiciona o arroz, cobre com água (2:1). Fogo baixo tampado ~18 min.",
-          },
-          {
-            name: "Feijão de corda / macassar (1 concha, 100g cozido)",
-            qtyG: 100,
-            kcal: 95,
-            proteinG: 7,
-            carbG: 16,
-            fatG: 1,
-            preparation: "Do lote de domingo — esquenta junto com o arroz.",
-          },
-          {
-            name: "Salada de folhas e tomate",
-            qtyG: 150,
-            kcal: 40,
-            proteinG: 2,
-            carbG: 7,
-            fatG: 0,
-            preparation:
-              "Folhas lavadas (molho de vinagre 10 min), tomate em cubos e cebola em rodelas finas. Em pote separado, tempera na hora.",
-          },
-          {
-            // 1 cs inteira: é o óleo que segura o piso de gordura do dia
-            // (hormônio) num cardápio de carne magra.
-            name: "Óleo de soja ou azeite (1 cs)",
-            qtyG: 12,
-            kcal: 100,
-            proteinG: 0,
-            carbG: 0,
-            fatG: 11,
-            preparation: "Rega a salada e o arroz na hora, com limão. Azeite é melhor no cru, se couber no mês; óleo serve.",
-          },
-          FRUTA_C,
+      opcao(
+        { id: "almoco-1", recomendada: true, dias: [0, 2, 4, 6], label: "Monte o seu · Frango, arroz, feijão e salada", effort: "lote-domingo" },
+        [
+          // 1¾ porção, não 2: com 2 o almoço dava 55 g e o dia passava de 165 g.
+          comTempero(
+            porcao(
+              "frango",
+              1.75,
+              "A grama é depois de grelhar. Do lote de domingo: tempera com sal, alho e limão, frigideira em fogo alto 4-5 min de cada lado. Números de PEITO: coxa tem bem mais gordura na mesma porção.",
+            ),
+            [{ item: "Alho", qty: 5, unit: "g", category: "hortifruti" }],
+          ),
+          porcao("arroz", 1.5),
+          FEIJAO,
+          SALADA,
+          porcao("oleo", 1, "Um fio na salada e no arroz, com limão. Azeite é melhor no cru, se couber no mês; óleo serve."),
+          OLEO_DO_PREPARO,
         ],
-        ingredients: [
-          // 175 crus rendem os 130 grelhados: carne perde ~25% de água no fogo.
-          { item: "Peito de frango", qty: 175, unit: "g", category: "proteina" },
-          { item: "Arroz", qty: 60, unit: "g", category: "carboidrato" },
-          { item: "Feijão de corda (macassar)", qty: 50, unit: "g", category: "carboidrato" },
-          { item: "Alface", qty: 50, unit: "g", category: "hortifruti" },
-          { item: "Tomate", qty: 80, unit: "g", category: "hortifruti" },
-          { item: "Cebola", qty: 30, unit: "g", category: "hortifruti" },
-          { item: "Óleo de soja (ou canola)", qty: 12, unit: "ml", category: "gordura" },
-          { item: "Limão", qty: 1, unit: "un", category: "hortifruti" },
-          FRUTA_C_INGREDIENTE,
+      ),
+      opcao(
+        { id: "almoco-2", dias: [1, 3, 5], label: "Monte o seu · Carne moída de acém com frango, macaxeira, feijão e beterraba", effort: "lote-domingo" },
+        [
+          // 1 porção de acém + ¾ de frango no lugar das 2 de proteína: 2 de acém
+          // (gorda) passavam de 690 kcal. O frango desfiado faz o papel que a
+          // soja fazia — rende a carne sem pesar na gordura.
+          comTempero(porcao("acem", 1, "Do lote de domingo, já refogada com cebola, alho e molho de tomate. Pede pro açougue moer o acém na hora."), [
+            { item: "Cebola", qty: 30, unit: "g", category: "hortifruti" },
+            { item: "Alho", qty: 5, unit: "g", category: "hortifruti" },
+            { item: "Molho de tomate", qty: 15, unit: "g", category: "mercearia" },
+          ]),
+          porcao("frango", 0.75, "Desfiado do lote, misturado na carne moída na hora de esquentar: no prato vira uma coisa só."),
+          // 1¼ de carbo, não 1½: com o acém, 1½ fazia a troca pros ovos passar
+          // de 690 kcal.
+          porcao("macaxeira", 1.25, "Do lote de domingo. Esquenta 2 min."),
+          FEIJAO,
+          livre(
+            {
+              name: "Beterraba cozida (100g) com folhas (50g)",
+              qtyG: 150, kcal: 52, proteinG: 2, carbG: 12, fatG: 0,
+              preparation: "Beterraba do lote de domingo, em cubos, em pote SEPARADO (tinge tudo de rosa). Vem nos dias de perna de propósito.",
+            },
+            [
+              { item: "Beterraba", qty: 100, unit: "g", category: "hortifruti" },
+              { item: "Alface", qty: 50, unit: "g", category: "hortifruti" },
+            ],
+          ),
+          // Sem óleo do preparo: o acém já traz a gordura do refogado.
+          porcao("oleo", 1, "Um fio nas folhas, com limão."),
         ],
-      },
-      {
-        id: "almoco-2",
-        // Dias de perna: o almoço com mais carboidrato e ferro, e a beterraba.
-        dias: [1, 3, 5],
-        label: "Opção 2 · Carne moída com soja, macaxeira & beterraba",
-        effort: "lote-domingo",
-        foods: [
-          {
-            name: "Carne moída de acém (80g já refogada)",
-            qtyG: 80,
-            kcal: 172,
-            proteinG: 21,
-            carbG: 0,
-            fatG: 10,
-            preparation:
-              "Do lote de domingo: 105 g crus viram os 80 g. Refoga 1/2 cebola + 2 dentes de alho, junta a carne, sal, pimenta e 1 cs de molho de tomate. Fogo alto ~8-10 min, até a água secar. Pede pro açougue moer o acém na hora.",
-          },
-          {
-            name: "Soja texturizada hidratada (90g — 30 g seca), refogada junto",
-            qtyG: 90,
-            kcal: 99,
-            proteinG: 15,
-            carbG: 9,
-            fatG: 0,
-            preparation:
-              "Hidrata a soja seca em água quente com sal por 10 min, espreme bem com a mão e junta na panela da carne. Pega o gosto do tempero e ninguém percebe a diferença no prato.",
-          },
-          {
-            name: "Macaxeira cozida (100g)",
-            qtyG: 100,
-            kcal: 125,
-            proteinG: 1,
-            carbG: 30,
-            fatG: 0,
-            preparation:
-              "Do lote de domingo. Descasca, corta, cozinha em água com sal 20-25 min até o garfo entrar fácil. Tira o fio do meio.",
-          },
-          {
-            name: "Feijão de corda / macassar (1 concha, 100g cozido)",
-            qtyG: 100,
-            kcal: 95,
-            proteinG: 7,
-            carbG: 16,
-            fatG: 1,
-            preparation: "Do lote de domingo — esquenta junto com o resto.",
-          },
-          {
-            name: "Beterraba cozida (100g)",
-            qtyG: 100,
-            kcal: 45,
-            proteinG: 1,
-            carbG: 11,
-            fatG: 0,
-            preparation:
-              "Do lote de domingo, em cubos. Pote SEPARADO: beterraba tinge tudo de rosa. Vem nos dias de treino de perna de propósito.",
-          },
-          {
-            name: "Salada de folhas com óleo (1/2 cs)",
-            qtyG: 106,
-            kcal: 78,
-            proteinG: 1,
-            carbG: 5,
-            fatG: 6,
-            preparation: "Folhas lavadas com limão, sal e o fio de óleo ou azeite.",
-          },
-          FRUTA_C,
-        ],
-        ingredients: [
-          { item: "Carne moída de acém", qty: 105, unit: "g", category: "proteina" },
-          { item: "Soja texturizada (PTS)", qty: 30, unit: "g", category: "proteina" },
-          { item: "Macaxeira (aipim)", qty: 100, unit: "g", category: "carboidrato" },
-          { item: "Feijão de corda (macassar)", qty: 50, unit: "g", category: "carboidrato" },
-          { item: "Beterraba", qty: 120, unit: "g", category: "hortifruti" },
-          { item: "Alface", qty: 50, unit: "g", category: "hortifruti" },
-          { item: "Cebola", qty: 50, unit: "g", category: "hortifruti" },
-          { item: "Alho", qty: 10, unit: "g", category: "hortifruti" },
-          { item: "Molho de tomate", qty: 15, unit: "g", category: "mercearia" },
-          { item: "Óleo de soja (ou canola)", qty: 6, unit: "ml", category: "gordura" },
-          FRUTA_C_INGREDIENTE,
-        ],
-      },
+      ),
     ],
   },
 
-  // ─── LANCHE (~500 kcal) ───────────────────────────────────────────────────
-  // Ela come às 15h30, caminha ~4 km até a Smart Fit, treina às 17h, volta a pé
-  // e passeia com os cães — tudo depois deste lanche e antes do jantar. Duas
-  // regras saem daí, e nenhuma é preferência:
+  // ─── LANCHE NO CARRO (~500 kcal) ──────────────────────────────────────────
+  // Ela tem vergonha de comer no trabalho, então o lanche é às 16h, no carro
+  // parado, antes de dirigir pra academia e treinar às 17h. Duas regras saem
+  // daí, e nenhuma é preferência:
   //
-  // 1. ≤5g de gordura em toda opção: gordura atrasa o esvaziamento gástrico e
-  //    pesa exatamente nessa janela.
-  // 2. ≥30g de proteína em toda opção (PROTEINA_PISO_POR_REFEICAO): lanche
-  //    fraco em proteína descontrola o jantar, o ponto de falha real dela.
+  // 1. ≤5 g de gordura em QUALQUER montagem: gordura atrasa o esvaziamento
+  //    gástrico e pesa exatamente na hora do treino. Por isso o pão, o cuscuz e
+  //    a tapioca são FIXOS (a troca pra aveia, com 3 g por porção, estourava o
+  //    teto), e a troca fica no frango e na fruta.
+  // 2. ≥30 g de proteína (PROTEINA_PISO_POR_REFEICAO): lanche fraco em proteína
+  //    descontrola o jantar, o ponto de falha real dela.
   //
-  // É a maior refeição de carboidrato do dia: é ela que sustenta a caminhada e
-  // o treino. Desde 2026-11-11 é comida de marmita, sem whey nem iogurte.
+  // É a maior refeição de carboidrato do dia: é ela que sustenta o treino.
   {
     mealType: "lanche",
     targetKcal: 500,
     variants: [
-      {
-        id: "lanche-1",
-        recomendada: true,
-        dias: TODOS_OS_DIAS,
-        label: "Opção 1 · Cuscuz recheado com frango, banana & melancia",
-        effort: "lote-domingo",
-        foods: [
-          {
-            name: "Cuscuz de milho (130g cozido)",
-            qtyG: 130,
-            kcal: 200,
-            proteinG: 5,
-            carbG: 42,
-            fatG: 1,
+      opcao(
+        { id: "lanche-1", recomendada: true, dias: [1, 2, 3, 4, 5], label: "Opção 1 · Sanduíche de frango com tomate, e banana", effort: "5-min" },
+        [
+          // Pão fixo e pelos 100 g da TACO (3,1 g de gordura), não 2× o pão
+          // arredondado da lista (2 g cada): o arredondamento por unidade somava
+          // 1 g que não existe, e era esse grama que estourava o teto de 5 g.
+          livre(
+            { name: "Pão francês (2 un, 100g)", qtyG: 100, kcal: 300, proteinG: 8, carbG: 59, fatG: 3, preparation: "Da padaria, ou congelado e 2 min na chapa de manhã. Abre e recheia com o frango e o tomate." },
+            [{ item: "Pão francês", qty: 2, unit: "un", category: "carboidrato" }],
+          ),
+          porcao("frango", 1, `Desfiado do lote, dividido entre os dois pães. ${NO_POTE_COM_GELO}`),
+          TOMATE_DO_LANCHE,
+          porcao("banana", 1, "Ao natural. Fruta não precisa do gelo."),
+        ],
+      ),
+      opcao(
+        { id: "lanche-2", dias: [0, 6], label: "Opção 2 · Cuscuz úmido com frango desfiado e tomate, e banana", effort: "5-min" },
+        [
+          // Úmido, nunca seco: cuscuz seco frio no pote vira farofa e não desce.
+          fixa("cuscuz", 2, {
+            name: "Cuscuz de milho úmido (180g cozido)",
             preparation:
-              "Hidrata 44 g de flocão com água morna e sal, 5 min; cuscuzeira 10 min ou micro-ondas 4 min. Faz de manhã junto com o do café e leva no pote.",
-          },
-          {
-            name: "Frango desfiado do lote (50g)",
-            qtyG: 50,
-            kcal: 83,
-            proteinG: 16,
-            carbG: 0,
-            fatG: 2,
-            preparation:
-              "Sai pronto do lote de domingo, já refogado junto com a soja. Por cima do cuscuz, no mesmo pote. Come frio ou 1 min no micro-ondas do trabalho.",
-          },
-          {
-            name: "Soja texturizada hidratada (60g — 20 g seca), refogada junto",
-            qtyG: 60,
-            kcal: 66,
-            proteinG: 10,
-            carbG: 6,
-            fatG: 0,
-            preparation: "Vem misturada no frango desfiado do lote — no pote é uma coisa só.",
-          },
-          {
-            name: "Banana média",
-            qtyG: 120,
-            kcal: 100,
-            proteinG: 1,
-            carbG: 24,
-            fatG: 0,
-            preparation: "Ao natural.",
-          },
-          {
-            // Barata em Aracaju e na mesma direção da beterraba, com efeito
-            // pequeno (ver o guia de vitalidade). Água junto, no calor.
-            name: "Melancia (250g, sem casca)",
-            qtyG: 250,
-            kcal: 75,
-            proteinG: 1,
-            carbG: 19,
-            fatG: 0,
-            preparation: "Cortada em cubos num pote fechado — dura uns 4 dias na geladeira, então corta duas vezes na semana. Come gelada.",
-          },
+              "Hidrata 62 g de flocão com um pouco mais de água que o normal (fica úmido) e sal, 5 min; cuscuzeira 10 min ou micro-ondas 4 min. Mistura o frango e o tomate ainda quente, pra pegar o caldo.",
+          }),
+          porcao("frango", 1, `Desfiado do lote, misturado no cuscuz. ${EM_CASA_NO_FDS}`),
+          TOMATE_DO_LANCHE,
+          porcao("banana", 1.5, "Ao natural."),
         ],
-        ingredients: [
-          { item: "Flocão de milho (cuscuz)", qty: 44, unit: "g", category: "carboidrato" },
-          // 68 crus rendem os 50 desfiados.
-          { item: "Peito de frango", qty: 68, unit: "g", category: "proteina" },
-          { item: "Soja texturizada (PTS)", qty: 20, unit: "g", category: "proteina" },
-          { item: "Banana", qty: 1, unit: "un", category: "hortifruti" },
-          { item: "Melancia", qty: 250, unit: "g", category: "hortifruti" },
+      ),
+      opcao(
+        { id: "lanche-3", label: "Opção 3 · Tapioca dupla com frango, e fruta", effort: "5-min" },
+        [
+          fixa("tapioca", 2, {
+            name: "Tapioca dupla (120g de goma hidratada)",
+            preparation: "Duas tapiocas na frigideira quente sem óleo, 1 min de cada lado. Recheia com o frango e dobra.",
+          }),
+          porcao("frango", 1.5, `Desfiado do lote, de recheio. ${NO_POTE_COM_GELO}`),
+          // Melancia de padrão: barata em Aracaju, hidrata no calor, e é a mesma
+          // direção da beterraba (nitrato), com efeito pequeno.
+          porcao("melancia", 1, "Em cubos num pote fechado, junto do gelo. Cortada dura uns 4 dias na geladeira."),
         ],
-      },
-      {
-        id: "lanche-2",
-        label: "Opção 2 · Pão francês com frango & banana",
-        // Troca livre, quando enjoar do cuscuz.
-        effort: "5-min",
-        foods: [
-          {
-            name: "Pão francês (2 un)",
-            qtyG: 100,
-            kcal: 300,
-            proteinG: 9,
-            carbG: 58,
-            fatG: 3,
-            preparation: "Da padaria do dia, ou congelado e 2 min na chapa/forno.",
-          },
-          {
-            name: "Frango desfiado do lote (50g)",
-            qtyG: 50,
-            kcal: 83,
-            proteinG: 16,
-            carbG: 0,
-            fatG: 2,
-            preparation: "Do mesmo pote do lote de domingo. Divide entre os dois pães.",
-          },
-          {
-            name: "Soja texturizada hidratada (45g — 15 g seca), refogada junto",
-            qtyG: 45,
-            kcal: 50,
-            proteinG: 8,
-            carbG: 5,
-            fatG: 0,
-            preparation: "Vem misturada no frango desfiado do lote.",
-          },
-          {
-            name: "Banana pequena",
-            qtyG: 100,
-            kcal: 84,
-            proteinG: 1,
-            carbG: 20,
-            fatG: 0,
-            preparation: "Ao natural.",
-          },
-        ],
-        ingredients: [
-          { item: "Pão francês", qty: 2, unit: "un", category: "carboidrato" },
-          { item: "Peito de frango", qty: 68, unit: "g", category: "proteina" },
-          { item: "Soja texturizada (PTS)", qty: 15, unit: "g", category: "proteina" },
-          { item: "Banana", qty: 1, unit: "un", category: "hortifruti" },
-        ],
-      },
+      ),
     ],
   },
 
-  // ─── JANTAR (~620 kcal) ───────────────────────────────────────────────────
-  // Depois do treino, às 20h. Sexta e sábado ela costuma jantar fora; o
-  // cardápio ainda conta esses dias (sobra vai pro congelador da semana
-  // seguinte — faltar comida na quinta custa mais caro que sobrar).
+  // ─── JANTAR RÁPIDO (~620 kcal) ────────────────────────────────────────────
+  // Depois do treino. Até 10 min, em cima da marmita de domingo. Sexta e
+  // sábado ela costuma jantar fora; o cardápio ainda conta esses dias (sobra vai
+  // pro congelador da semana seguinte — faltar comida na quinta custa mais caro
+  // que sobrar).
   {
     mealType: "jantar",
     targetKcal: 620,
     variants: [
-      {
-        id: "jantar-1",
-        recomendada: true,
-        dias: [0, 1, 3, 5, 6],
-        label: "Opção 1 · Frango desfiado com soja, macaxeira & legumes",
-        effort: "lote-domingo",
-        foods: [
-          {
-            name: "Frango desfiado (110g)",
-            qtyG: 110,
-            kcal: 182,
-            proteinG: 34,
-            carbG: 0,
-            fatG: 4,
-            preparation:
-              "Do lote de domingo: 150 g crus viram 110 g. Cozinha em água com sal e alho ~20 min na pressão, desfia com dois garfos e refoga com cebola, alho e tomate.",
-          },
-          {
-            name: "Soja texturizada hidratada (60g — 20 g seca), refogada junto",
-            qtyG: 60,
-            kcal: 66,
-            proteinG: 10,
-            carbG: 6,
-            fatG: 0,
-            preparation: "Já vai misturada no refogado do frango no domingo — no prato vira uma coisa só.",
-          },
-          {
-            name: "Macaxeira cozida (170g)",
-            qtyG: 170,
-            kcal: 212,
-            proteinG: 2,
-            carbG: 51,
-            fatG: 0,
-            preparation: "Do lote de domingo. Esquenta 2 min e tempera com o óleo.",
-          },
-          {
-            name: "Legumes refogados — beterraba & quiabo (150g)",
-            qtyG: 150,
-            kcal: 55,
-            proteinG: 2,
-            carbG: 12,
-            fatG: 0,
-            preparation:
-              "A beterraba já sai cozida do lote: corta em cubos. O quiabo em rodelas, refogado em fogo médio com alho ~8 min. Junta a beterraba no fim, só pra aquecer.",
-          },
-          {
-            name: "Óleo ou azeite (1 cs)",
-            qtyG: 12,
-            kcal: 100,
-            proteinG: 0,
-            carbG: 0,
-            fatG: 11,
-            preparation: "Finaliza os legumes e a macaxeira. Fio generoso, não gota — é a gordura que segura o piso do dia.",
-          },
+      opcao(
+        // "lote-domingo", não "5-min": é o pote pronto do domingo, e é por essa
+        // etiqueta que a tela da marmita sabe que o jantar também vira pote.
+        { id: "jantar-1", recomendada: true, dias: [1, 3, 5, 6], label: "Opção 1 · Arroz e frango da marmita com legumes", effort: "lote-domingo" },
+        [
+          porcao("frango", 2, "Do pote do lote de domingo. 2 min no micro-ondas com uma colher de água por cima, pra não ressecar."),
+          porcao("arroz", 1.5),
+          livre(
+            {
+              name: "Legumes do lote — beterraba e quiabo (150g)",
+              qtyG: 150, kcal: 55, proteinG: 2, carbG: 12, fatG: 0,
+              preparation:
+                "A beterraba já sai cozida do lote; o quiabo em rodelas, refogado com alho. Serve legume congelado (cenoura, vagem, brócolis) se for o que tem.",
+            },
+            [
+              { item: "Beterraba", qty: 100, unit: "g", category: "hortifruti" },
+              { item: "Quiabo", qty: 50, unit: "g", category: "hortifruti" },
+            ],
+          ),
+          porcao("oleo", 1, "Um fio por cima dos legumes e do arroz."),
+          OLEO_DO_PREPARO,
         ],
-        ingredients: [
-          { item: "Peito de frango", qty: 150, unit: "g", category: "proteina" },
-          { item: "Soja texturizada (PTS)", qty: 20, unit: "g", category: "proteina" },
-          { item: "Macaxeira (aipim)", qty: 170, unit: "g", category: "carboidrato" },
-          { item: "Beterraba", qty: 120, unit: "g", category: "hortifruti" },
-          { item: "Quiabo", qty: 50, unit: "g", category: "hortifruti" },
-          { item: "Cebola", qty: 50, unit: "g", category: "hortifruti" },
-          { item: "Alho", qty: 10, unit: "g", category: "hortifruti" },
-          { item: "Tomate", qty: 50, unit: "g", category: "hortifruti" },
-          { item: "Óleo de soja (ou canola)", qty: 12, unit: "ml", category: "gordura" },
+      ),
+      opcao(
+        // Terça e quinta, decisão dela: sempre a sardinha de lata. Ômega-3
+        // barato e o cálcio da espinha. A ¾ de frango completa a proteína.
+        { id: "jantar-2", dias: [2, 4], label: "Opção 2 · Macarrão com sardinha, frango e tomate", effort: "5-min" },
+        [
+          porcao("sardinha-lata", 1),
+          porcao("frango", 0.75, "Desfiado do lote, junto na frigideira com a sardinha."),
+          // Macarrão FIXO: é o prato. A troca pra tapioca (0 g de proteína)
+          // tirava 9 g e deixava o jantar abaixo do piso de 45.
+          fixa("macarrao", 1.75, {
+            name: "Macarrão cozido (236g)",
+            preparation: "Do lote de domingo, já cozido al dente. Esquenta 1 min na frigideira com a sardinha e o molho.",
+          }),
+          livre(
+            { name: "Tomate e cebola acebolados (150g)", qtyG: 150, kcal: 40, proteinG: 1, carbG: 8, fatG: 0, preparation: "Na frigideira junto com a sardinha, 3 min. Limão e coentro no fim." },
+            [
+              { item: "Tomate", qty: 80, unit: "g", category: "hortifruti" },
+              { item: "Cebola", qty: 70, unit: "g", category: "hortifruti" },
+              { item: "Limão", qty: 1, unit: "un", category: "hortifruti" },
+              { item: "Coentro", qty: 5, unit: "g", category: "hortifruti" },
+            ],
+          ),
+          porcao("oleo", 1, "Um fio no fim, fora do fogo."),
         ],
-      },
-      {
-        id: "jantar-2",
-        // Terça e quinta, os dias de braço e costas. Decisão dela: sempre a
-        // sardinha de lata. Ômega-3 barato e o cálcio da espinha. Uma lata só
-        // desde 2026-11-11 (custo); o ovo completa a proteína.
-        dias: [2, 4],
-        label: "Opção 2 · Sardinha de lata com ovo, arroz & feijão",
-        effort: "5-min",
-        foods: [
-          {
-            // 1 lata em óleo, escorrida (~84 g drenados). Valores de sardinha
-            // em óleo drenada; variam um pouco por marca.
-            name: "Sardinha em óleo (1 lata escorrida, ~84g)",
-            qtyG: 84,
-            kcal: 177,
-            proteinG: 21,
-            carbG: 0,
-            fatG: 10,
-            preparation:
-              "Escorre BEM o óleo da lata. Frigideira quente sem óleo: cebola e tomate em rodelas por 3 min, junta a sardinha e deixa 2 min só pra aquecer. Limão e coentro no fim. Sem sal — a lata já tem. Os ~84 g são o peso depois de escorrer.",
-          },
-          {
-            name: "Ovos mexidos na mesma frigideira (3 un)",
-            qtyG: 150,
-            kcal: 216,
-            proteinG: 19,
-            carbG: 1,
-            fatG: 15,
-            preparation: "Depois da sardinha, quebra os ovos na mesma frigideira e mexe 2 min — sem óleo extra, o da sardinha basta.",
-          },
-          {
-            name: "Arroz cozido (120g)",
-            qtyG: 120,
-            kcal: 130,
-            proteinG: 2,
-            carbG: 28,
-            fatG: 0,
-            preparation: "Do lote de domingo — 2 min no micro-ondas.",
-          },
-          {
-            name: "Feijão de corda / macassar (1 concha, 100g cozido)",
-            qtyG: 100,
-            kcal: 95,
-            proteinG: 7,
-            carbG: 16,
-            fatG: 1,
-            preparation: "Do lote de domingo — esquenta junto com o arroz.",
-          },
-          {
-            name: "Tomate e cebola acebolados (150g)",
-            qtyG: 150,
-            kcal: 40,
-            proteinG: 1,
-            carbG: 8,
-            fatG: 0,
-            preparation: "Vão na frigideira junto com a sardinha, em rodelas.",
-          },
+      ),
+      opcao(
+        { id: "jantar-3", dias: [0], label: "Opção 3 · Caldo de domingo com frango e macaxeira", effort: "5-min" },
+        [
+          porcao("frango", 2, "Desfiado do lote, que acabou de sair da panela."),
+          porcao("macaxeira", 1.5, "Do lote: amassa metade com o garfo dentro do caldo, que engrossa sozinho."),
+          livre(
+            { name: "Cenoura e chuchu cozidos (150g)", qtyG: 150, kcal: 37, proteinG: 1, carbG: 8, fatG: 0, preparation: "Em cubos pequenos, cozinham 5 min no próprio caldo." },
+            [
+              { item: "Cenoura", qty: 75, unit: "g", category: "hortifruti" },
+              { item: "Chuchu", qty: 75, unit: "g", category: "hortifruti" },
+              { item: "Cebola", qty: 30, unit: "g", category: "hortifruti" },
+              { item: "Alho", qty: 5, unit: "g", category: "hortifruti" },
+            ],
+          ),
+          porcao("oleo", 1, "Um fio no prato, com cheiro-verde."),
+          fixa("oleo", 2, {
+            name: "Óleo do preparo (10ml)",
+            preparation: "Refoga a cebola e o alho na panela antes da água. É a gordura que segura o piso do dia.",
+          }),
         ],
-        ingredients: [
-          { item: "Sardinha em óleo (lata)", qty: 1, unit: "un", category: "proteina" },
-          { item: "Ovos", qty: 3, unit: "un", category: "proteina" },
-          { item: "Arroz", qty: 64, unit: "g", category: "carboidrato" },
-          { item: "Feijão de corda (macassar)", qty: 50, unit: "g", category: "carboidrato" },
-          { item: "Tomate", qty: 80, unit: "g", category: "hortifruti" },
-          { item: "Cebola", qty: 70, unit: "g", category: "hortifruti" },
-          { item: "Limão", qty: 1, unit: "un", category: "hortifruti" },
-          { item: "Coentro", qty: 5, unit: "g", category: "hortifruti" },
+      ),
+      opcao(
+        { id: "jantar-4", label: "Opção 4 · Cuscuz com ovos e frango", effort: "5-min" },
+        [
+          ovos(1, "Ovos mexidos (3 un, 150g)", "Mexidos em frigideira antiaderente, 2-3 min, enquanto o cuscuz esquenta."),
+          porcao("frango", 1.25, "Do pote do lote de domingo, junto no ovo no fim."),
+          porcao("cuscuz", 1.5),
+          SALADA,
+          porcao("manteiga", 1, "No cuscuz quente."),
         ],
-      },
-      {
-        id: "jantar-3",
-        label: "Opção 3 · Omelete com frango & cuscuz",
-        effort: "5-min",
-        foods: [
-          {
-            name: "Omelete de 4 ovos",
-            qtyG: 200,
-            kcal: 288,
-            proteinG: 25,
-            carbG: 1,
-            fatG: 20,
-            preparation:
-              "Bate 4 ovos com sal, pimenta e salsinha. Frigideira antiaderente com tampa, fogo baixo, 5-6 min; vira e deixa mais 1 min.",
-          },
-          {
-            name: "Frango desfiado do lote (50g)",
-            qtyG: 50,
-            kcal: 83,
-            proteinG: 15,
-            carbG: 0,
-            fatG: 2,
-            preparation: "Do pote do lote de domingo — vai dentro da omelete ou do lado.",
-          },
-          {
-            name: "Cuscuz de milho (100g cozido, sem manteiga)",
-            qtyG: 100,
-            kcal: 153,
-            proteinG: 4,
-            carbG: 32,
-            fatG: 1,
-            preparation: "Hidrata 34 g de flocão com água morna e sal, 5 min; cuscuzeira 10 min ou micro-ondas 4 min.",
-          },
-          {
-            name: "Salada de folhas e tomate",
-            qtyG: 150,
-            kcal: 50,
-            proteinG: 2,
-            carbG: 9,
-            fatG: 0,
-            preparation: "Alface e tomate com limão e sal.",
-          },
-          {
-            name: "Óleo ou azeite (1/2 cs)",
-            qtyG: 6,
-            kcal: 53,
-            proteinG: 0,
-            carbG: 0,
-            fatG: 6,
-            preparation: "Rega a salada.",
-          },
+      ),
+      opcao(
+        { id: "jantar-5", label: "Opção 5 · Tapioca dupla com frango e ovo", effort: "5-min" },
+        [
+          fixa("tapioca", 2, {
+            name: "Tapioca dupla (120g de goma hidratada)",
+            preparation: "Duas tapiocas na frigideira quente sem óleo, 1 min de cada lado.",
+          }),
+          porcao("frango", 1.5, "Do pote do lote de domingo, de recheio."),
+          ovos(2 / 3, "Ovos mexidos (2 un, 100g)", "Mexidos na mesma frigideira, antes das tapiocas. Vão de recheio com o frango."),
+          porcao("manteiga", 1, "Na tapioca quente."),
         ],
-        ingredients: [
-          { item: "Ovos", qty: 4, unit: "un", category: "proteina" },
-          { item: "Peito de frango", qty: 67, unit: "g", category: "proteina" },
-          { item: "Flocão de milho (cuscuz)", qty: 34, unit: "g", category: "carboidrato" },
-          { item: "Alface", qty: 80, unit: "g", category: "hortifruti" },
-          { item: "Tomate", qty: 80, unit: "g", category: "hortifruti" },
-          { item: "Óleo de soja (ou canola)", qty: 6, unit: "ml", category: "gordura" },
-          { item: "Limão", qty: 1, unit: "un", category: "hortifruti" },
-        ],
-      },
+      ),
     ],
   },
 ];
+
+/** Soma da variante 0 de cada refeição: é o que o plano declara em macros. */
+function somaDaVariante0(slots: MealSlot[]) {
+  const foods = slots.flatMap((s) => s.variants[0]?.foods ?? []);
+  return {
+    proteinG: foods.reduce((s, f) => s + (f.proteinG ?? 0), 0),
+    carbG: foods.reduce((s, f) => s + (f.carbG ?? 0), 0),
+    fatG: foods.reduce((s, f) => s + (f.fatG ?? 0), 0),
+  };
+}
 
 export const INITIAL_PLAN: Omit<MealPlan, "id"> = {
   name: "Plano padrão · emagrecimento (2200 kcal)",
   goal: "deficit",
   kcalDaily: 2200,
-  // Batem com a soma real da variante 0 (ver tests/data/meal-plan-coerencia.test.ts):
-  // 2224 kcal, 169g proteína, 253g carbo, 56g gordura (cardápio econômico de
-  // 2026-11-11: sem whey, iogurte e patinho; antes 193 g de proteína).
-  // Histórico: 2026-11-10 o carboidrato foi pro lanche pré-treino; 2026-09-23
-  // a queda de 2300 para 2200 saiu do carboidrato do lanche e do jantar.
-  proteinG: 169,
-  carbG: 253,
-  fatG: 56,
+  // Macros = soma real da variante 0 (segunda-feira), calculada aqui pra nunca
+  // divergir da comida. Histórico: 2026-12-10 cardápio em porções (proteína
+  // recalibrada pro alvo dela de 150-160 g, com 165 de tolerância; sem PTS); 2026-11-11 econômico (sem whey,
+  // iogurte e patinho); 2026-11-10 carboidrato pro lanche pré-treino.
+  ...somaDaVariante0(SLOTS),
   slots: SLOTS,
   defaultMeals: deriveDefaultMeals(SLOTS),
 };
@@ -846,13 +653,11 @@ export const MAINTENANCE_PLAN: Omit<MealPlan, "id"> = {
   name: "Plano · manutenção (2750 kcal)",
   goal: "manutencao",
   kcalDaily: 2750,
-  // Soma real da variante 0 com o boost: 2774 kcal, 182g proteína, 324g carbo,
-  // 80g gordura. A gordura não é sobra de conta: abaixo de ~20% das kcal ela
-  // derruba testosterona, e é a testosterona que sustenta metade dos objetivos
-  // desta fase (ver a frente 2).
-  proteinG: 182,
-  carbG: 324,
-  fatG: 80,
+  // Macros = soma real da variante 0 com o boost, calculada (era literal e
+  // ficaria velha a cada mudança da base). A gordura não é sobra de conta:
+  // abaixo de ~20% das kcal ela derruba testosterona, e é a testosterona que
+  // sustenta metade dos objetivos desta fase (ver a frente 2).
+  ...somaDaVariante0(MAINTENANCE_SLOTS),
   slots: MAINTENANCE_SLOTS,
   defaultMeals: deriveDefaultMeals(MAINTENANCE_SLOTS),
 };
@@ -861,11 +666,8 @@ export const SURPLUS_PLAN: Omit<MealPlan, "id"> = {
   name: "Plano · superávit leve (2950 kcal)",
   goal: "superavit",
   kcalDaily: 2950,
-  // Soma real da variante 0 com o boost: 2974 kcal, 208g proteína, 353g carbo,
-  // 78g gordura.
-  proteinG: 208,
-  carbG: 353,
-  fatG: 78,
+  // Macros = soma real da variante 0 com o boost, calculada.
+  ...somaDaVariante0(SURPLUS_SLOTS),
   slots: SURPLUS_SLOTS,
   defaultMeals: deriveDefaultMeals(SURPLUS_SLOTS),
 };

@@ -36,7 +36,7 @@ export function EvolucaoView() {
   // Mesmo alvo de sono do Hoje e da Vitalidade — `resolverAlvoSono` é a regra única.
   const agora = new Date();
   const alvoSono = resolverAlvoSono(buildDayRoutine(agora.getDay(), diaDoAno(agora)).blocks, routineTimes);
-  const adesao14 = useAdesao(t, 14, alvoSono);
+  const adesao14 = useAdesao(t, 14, alvoSono, modoCaminhada);
   const veredito = adesao14 && measurements ? avaliarRitmo(projecao, measurements, adesao14, modoCaminhada, t) : null;
   const voiceDates = (voiceLogs ?? []).map((l) => l.date);
   const moveDates = (practiceLogs ?? []).map((l) => l.date);

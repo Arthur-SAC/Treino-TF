@@ -14,12 +14,13 @@ beforeEach(async () => {
   await seedPath();
 });
 
-// Usa o jantar: desde 2026-11-10 é a refeição com três opções (as outras têm duas).
-describe("RecipeModal — as três opções", () => {
-  it("mostra as três variantes da refeição, com o rótulo de cada uma", async () => {
+// Usa o jantar. Desde 2026-12-10 (cardápio em porções) ele tem as cinco opções
+// rápidas do spec §4.3 — eram três; a contagem mudou de propósito.
+describe("RecipeModal — as opções do jantar", () => {
+  it("mostra as cinco variantes da refeição, com o rótulo de cada uma", async () => {
     render(<RecipeModal mealType="jantar" onClose={() => {}} />);
     const opcoes = await screen.findAllByRole("button", { name: /opção/i });
-    expect(opcoes).toHaveLength(3);
+    expect(opcoes).toHaveLength(5);
   });
 
   it("só expandir uma variante não grava nada", async () => {

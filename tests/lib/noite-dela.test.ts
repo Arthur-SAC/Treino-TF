@@ -101,15 +101,15 @@ describe("itens dela nunca contam nem tocam", () => {
   });
 
   it("adesão: totais reais não zerados e iguais com os itens dela marcados", () => {
-    const sem = contarAdesao(janela, dados(real), "22:30");
-    const com = contarAdesao(janela, dados([...real, ...dela]), "22:30");
+    const sem = contarAdesao(janela, dados(real), "22:30", "caminhada");
+    const com = contarAdesao(janela, dados([...real, ...dela]), "22:30", "caminhada");
     expect(sem).toMatchObject({ treinos: 1, diasCardio: 2, alongamentosNoite: 1 });
     expect(com).toEqual(sem);
   });
 
   it("revisão semanal: as linhas e o ajuste não mudam com os itens dela marcados", () => {
-    const sem = revisarSemana(contarAdesao(janela, dados(real), "22:30"), "caminhada");
-    const com = revisarSemana(contarAdesao(janela, dados([...real, ...dela]), "22:30"), "caminhada");
+    const sem = revisarSemana(contarAdesao(janela, dados(real), "22:30", "caminhada"), "caminhada");
+    const com = revisarSemana(contarAdesao(janela, dados([...real, ...dela]), "22:30", "caminhada"), "caminhada");
     expect(com).toEqual(sem);
   });
   // sequencia.ts só recebe as datas de treino (não lê routineChecks), então itens dela não entram nela.

@@ -61,18 +61,18 @@ describe("a rede que prende a versão atual (fecha o ponto cego da regra 4)", ()
   // estes dois números faz o teste correspondente falhar na hora — e só ele:
   // os testes de conteúdo abaixo, sozinhos, não bastam (ver regra 4).
   it("EXERCISE_SEED_VERSION é a versão revisada nesta rodada", () => {
-    expect(EXERCISE_SEED_VERSION).toBe(18);
+    expect(EXERCISE_SEED_VERSION).toBe(20);
   });
 
   it("TEMPLATE_SEED_VERSION é a versão revisada nesta rodada", () => {
-    expect(TEMPLATE_SEED_VERSION).toBe(18);
+    expect(TEMPLATE_SEED_VERSION).toBe(19);
   });
 
   // O plano alimentar era o único seed grande fora deste arquivo: a versão dele
   // vivia privada dentro de path-seed.ts, e nada aqui alcançava. Foi a mesma
   // configuração que deixou seedStyle rodar sem versão nenhuma por meses.
   it("MEAL_PLAN_VERSION é a versão revisada nesta rodada", () => {
-    expect(MEAL_PLAN_VERSION).toBe(18);
+    expect(MEAL_PLAN_VERSION).toBe(19);
   });
 
   // A versão do estilo também vivia privada dentro do módulo — era o último
@@ -236,8 +236,13 @@ describe("templates de treino", () => {
       // o carregamento foi pra quinta (Superior B · força de levantar) em 2026-09-23
       ["qui-gluteo-coxa", "carregamento-frontal"],
       // Máquina primeiro (2026-11-09): o pallof na polia entrou na frente da
-      // prancha antirrotação, que virou o plano B dele.
-      ["ter-cintura-costas", "pallof-polia"],
+      // prancha antirrotação, que virou o plano B dele. Na adaptação o pallof
+      // saiu (último do miolo); ele fica na variação.
+      ["v-ter-cintura-costas", "pallof-polia"],
+      // Semana de 5 dias (2026-12-10, v19): o alongamento fecha o dia e o
+      // búlgaro passou pra segunda.
+      ["ter-cintura-costas", "alongamento-superior"],
+      ["v-seg-gluteo-unilateral", "agachamento-bulgaro"],
       // Smartfit Jardins (2026-11-09): hip thrust na máquina e flexora sentada
       ["seg-gluteo-mobilidade", "hip-thrust-maquina"],
       ["v-seg-gluteo-unilateral", "hip-thrust-maquina"],
@@ -469,7 +474,7 @@ describe("plano alimentar", () => {
     const manutencao = (await db.mealPlans.toArray()).find((p) => p.goal === "manutencao")!;
     expect(manutencao.kcalDaily).toBe(2750);
     expect(manutencao.name).toContain("2750");
-    // v18: o cardápio econômico chega junto, com os dias de cada opção.
+    // v19: o cardápio em porções chega junto, com os dias de cada opção.
     const deficitNovo = (await db.mealPlans.toArray()).find((p) => p.goal === "deficit")!;
     const almoco = deficitNovo.slots.find((s) => s.mealType === "almoco")!;
     expect(almoco.variants.find((v) => /carne mo[íi]da/i.test(v.label))?.dias).toEqual([1, 3, 5]);
@@ -482,7 +487,10 @@ describe("plano alimentar", () => {
       p.slots.flatMap((s) => s.variants.flatMap((v) => v.foods.map((f) => f.name))),
     );
     expect(nomes.filter((n) => /peito de peru/i.test(n))).toEqual([]);
-    expect(nomes.some((n) => /soja texturizada/i.test(n))).toBe(true);
+    // v19 (2026-12-10): a soja texturizada saiu por decisão dela, e não pode
+    // sobreviver pelo banco parado; as linhas com troca chegam.
+    expect(nomes.filter((n) => /soja texturizada/i.test(n))).toEqual([]);
+    expect(deficitNovo.slots.some((s) => s.variants.some((v) => v.foods.some((f) => f.troca)))).toBe(true);
   });
   it("o déficit a 2.200 chega em quem estava com o plano de 2.300", async () => {
     await db.settings.put({ key: "pathSeeded", value: true });

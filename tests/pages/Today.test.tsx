@@ -14,6 +14,7 @@ vi.mock("../../src/lib/noite", async (importOriginal) => {
 });
 import { desbloquearTudo } from "../helpers/desbloquear";
 import { hojeISO } from "../../src/lib/today-date";
+import { variantDoDia } from "../../src/lib/meal-plan";
 import { RECOMECO_DATA } from "../../src/lib/objetivo";
 import {
   ATE_ROTACAO,
@@ -97,8 +98,12 @@ describe("Today (backbone)", () => {
     render(<MemoryRouter><Today /></MemoryRouter>);
     const cafe = await screen.findByRole("button", { name: "Café · montar marmita" });
     fireEvent.click(cafe);
-    // a receita do café localizado (cuscuz sem manteiga) abre no próprio card
-    expect((await screen.findAllByText(/Cuscuz de milho/i)).length).toBeGreaterThan(0);
+    // a receita do café do dia abre no próprio card. Desde 2026-12-10 cada dia
+    // útil tem o seu café, então o alimento esperado é o do café de hoje (era
+    // "Cuscuz de milho" fixo, quando o mesmo café valia todo dia).
+    const cafeDeHoje = variantDoDia(INITIAL_PLAN.slots[0].variants, new Date(`${hojeISO()}T12:00:00`).getDay())!;
+    const primeiro = cafeDeHoje.foods[0].name.split(" (")[0];
+    expect((await screen.findAllByText(new RegExp(primeiro, "i"))).length).toBeGreaterThan(0);
   });
 
   it("com partida medida, mostra o card Seu ritmo", async () => {

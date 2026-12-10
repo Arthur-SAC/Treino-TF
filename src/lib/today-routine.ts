@@ -61,6 +61,8 @@ export const ITENS_CAMINHADA = ["caminhada-trabalho", "caminhada-fds"] as const;
  *  só que parada no lugar. */
 function noModo(item: RoutineItem, modo: ModoCaminhada): RoutineItem | null {
   if (modo === "pausada") return null;
+  // De carro não há caminhada até a academia; a do fim de semana segue igual.
+  if (modo === "carro" && item.id === "caminhada-trabalho") return null;
   if (modo === "esteira") {
     // Dia útil: a esteira é logo depois da força (decisão dela, 2026-10-02;
     // na Smart Fit: treino 17:00 → 1 h de esteira às 18:00 → jantar 20:30).
@@ -88,8 +90,11 @@ function noModo(item: RoutineItem, modo: ModoCaminhada): RoutineItem | null {
  *  (ver `walkGoalMin` em settings-helpers.ts); com a caminhada pausada sobra
  *  só o passeio com os cães, e a meta cheia ficaria vermelha todo dia por uma
  *  coisa que ela decidiu não fazer. */
-export function metaCaminhadaMin(walkGoalMin: number, modo: ModoCaminhada): number {
-  return modo === "pausada" ? Math.max(0, walkGoalMin - 60) : walkGoalMin;
+export function metaCaminhadaMin(walkGoalMin: number, modo: ModoCaminhada, dayOfWeek?: number): number {
+  // De carro, em dia útil só sobra o passeio com os cães: a meta cheia ficaria
+  // vermelha toda segunda a sexta por uma caminhada que o modo tirou.
+  const semCaminhadaDoTrabalho = modo === "carro" && dayOfWeek !== undefined && dayOfWeek >= 1 && dayOfWeek <= 5;
+  return modo === "pausada" || semCaminhadaDoTrabalho ? Math.max(0, walkGoalMin - 60) : walkGoalMin;
 }
 
 const BARBA: RoutineItem = {
@@ -221,9 +226,14 @@ function lanche(dia: TipoDeDia, modo: ModoCaminhada = "caminhada"): RoutineItem 
   if (dia === "domingo") {
     return { ...base, label: "Lanche da tarde", subtitle: "Toque pra ver a receita · segura a fome até o jantar, mesmo num dia parado" };
   }
-  // Fora do modo caminhada não há caminhada de 5 km antes dos cães: o texto não
+  // De carro ela sai do trabalho às 16h e come o lanche parada no carro (tem
+  // vergonha de comer no trabalho): às 16:00, antes de dirigir.
+  if (modo === "carro") {
+    return { ...base, defaultTime: "16:00", label: "Lanche no carro", subtitle: "No carro, parada, antes de dirigir" };
+  }
+  // Na esteira e na pausa não há caminhada de 5 km antes dos cães: o texto não
   // pode afirmar uma que o modo trocou ou tirou.
-  if (modo !== "caminhada") {
+  if (modo === "esteira" || modo === "pausada") {
     return { ...base, label: "Lanche pré-treino", subtitle: "Toque pra ver a receita · come ainda no trabalho — é o combustível até o treino das 17h" };
   }
   return { ...base, label: "Lanche pré-treino", subtitle: "Toque pra ver a receita · coma antes de sair às 16h — você treina depois de 9 h de trabalho e 50 min a pé" };
@@ -261,7 +271,8 @@ function caes(dia: TipoDeDia, modo: ModoCaminhada = "caminhada"): RoutineItem {
     control: "walk",
     // Dia útil: ela só chega da academia ~18:15, então os cães são às 18:45;
     // na esteira o treino é em casa de passagem e os cães vêm depois da esteira.
-    defaultTime: fimDeSemana ? "18:15" : modo === "esteira" ? "19:15" : "18:45",
+    // De carro ela chega da academia ~18:00 (treino 16:30), então 18:15.
+    defaultTime: fimDeSemana || modo === "carro" ? "18:15" : modo === "esteira" ? "19:15" : "18:45",
   } as const;
   if (dia === "sabado") {
     return { ...base, subtitle: "NEAT — depois da dança, pra soltar; é ele que fecha o movimento do dia" };
@@ -306,6 +317,7 @@ const CAMINHADA_TRABALHO: RoutineItem = {
 /** O "sem cardio no fim" só vale se houve cardio antes: na pausada não houve. */
 function subtituloTreino(modo: ModoCaminhada): string {
   if (modo === "esteira") return "Força primeiro; a esteira vem logo depois";
+  if (modo === "carro") return "Aquecimento, força, cardio e alongamento";
   if (modo === "pausada") return "A caminhada está pausada; se quiser compensar, 20–30 min de esteira inclinada depois da força.";
   return "Força até 60 min + cardio leve no fim";
 }
@@ -314,7 +326,7 @@ function tardeSemana(modo: ModoCaminhada): RoutineItem[] {
   const caminhada = noModo(CAMINHADA_TRABALHO, modo);
   return [
     ...(caminhada && caminhada.block === "tarde" ? [caminhada] : []),
-    { id: "treino", block: "tarde", label: "Treino do dia", subtitle: subtituloTreino(modo), to: "/treino", control: "link", linkKey: "workout", defaultTime: "17:00" },
+    { id: "treino", block: "tarde", label: "Treino do dia", subtitle: subtituloTreino(modo), to: "/treino", control: "link", linkKey: "workout", defaultTime: modo === "carro" ? "16:30" : "17:00" },
     // Na esteira os cães (19:15) vêm depois da esteira (18:00), que mora no
     // bloco da noite: ficam lá também, pra ordem na tela ser a ordem do dia.
     ...(modo === "esteira" ? [] : [caes("semana", modo)]),

@@ -60,7 +60,10 @@ describe("a lista de compras acompanha o cardápio de Aracaju", () => {
     const lista = buildShoppingList({ ...INITIAL_PLAN, id: 1 } as MealPlan).map((i) =>
       i.item.toLowerCase(),
     );
-    expect(lista.some((i) => i.includes("soja texturizada"))).toBe(true);
+    // A soja texturizada entrou em 2026-11-11 e saiu em 2026-12-10, decisão
+    // dela; o piso de proteína fecha com frango, ovo, sardinha e acém.
+    expect(lista.filter((i) => i.includes("soja texturizada"))).toEqual([]);
+    expect(lista.some((i) => i.includes("carne moída de acém"))).toBe(true);
     expect(lista.some((i) => i.includes("castanha-do-pará"))).toBe(true);
     expect(lista.some((i) => i.includes("sardinha"))).toBe(true);
     expect(lista.some((i) => i.includes("feijão de corda"))).toBe(true);
