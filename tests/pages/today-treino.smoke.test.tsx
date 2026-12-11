@@ -1,10 +1,19 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { db } from "../../src/lib/db";
 import { Today } from "../../src/pages/Today";
 import { desbloquearTudo } from "../helpers/desbloquear";
-import { hojeISO } from "../../src/lib/today-date";
+
+// Sexta e sábado a noite é livre (today-routine.ts, noiteLivre): Postura e
+// assoalho pélvico saem do Hoje. Estes testes falavam do dia útil e quebravam
+// toda sexta; a data fica presa numa quarta.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 9, 9, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 // A Postura entra no rodízio da noite (teto de 30 min, spec 2026-11-19) e não
 // aparece todo dia; aqui o que importa é o item, então o bloco fica inteiro.
@@ -13,8 +22,8 @@ vi.mock("../../src/lib/noite", async (importOriginal) => {
   return { ...real, ajustarNoite: (r: unknown) => r };
 });
 
-const todayISO = hojeISO();
-const todayDow = new Date().getDay();
+const todayISO = "2026-12-09"; // a data presa no beforeEach (quarta)
+const todayDow = 3;
 
 describe("Today — cards de treino", () => {
   beforeEach(async () => {

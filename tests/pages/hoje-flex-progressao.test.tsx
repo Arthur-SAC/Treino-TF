@@ -7,7 +7,7 @@
 // fase 1 é o ponto de partida, a fase avança com a prática — e o requisito
 // que mais importa, praticar de manhã não pode mexer na trilha da noite,
 // porque `contarPraticasFlex` conta só os ids daquela trilha.
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { db } from "../../src/lib/db";
@@ -17,6 +17,16 @@ import { desbloquearTudo } from "../helpers/desbloquear";
 import { hojeISO } from "../../src/lib/today-date";
 import { flexDoDia, ATE_FLEX_FASE_2 } from "../../src/lib/flex-progression";
 import { rotuloFlexDoDia } from "../../src/lib/sequence-label";
+
+// Sexta e sábado a noite é livre (today-routine.ts, noiteLivre): Postura e
+// assoalho pélvico saem do Hoje. Estes testes falavam do dia útil e quebravam
+// toda sexta; a data fica presa numa quarta.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 9, 9, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 // O subtítulo é a etapa da fase + "· inclui o vacuum" quando a sequência tem
 // vacuum (2026-11-09) — o texto que a tela mostra sai da mesma função.

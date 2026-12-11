@@ -72,8 +72,6 @@ export const ARMAZENAMENTO: Record<string, string> = {
     "Seca dura meses: pote fechado no armário, longe da umidade. Hidratada e refogada, vale o mesmo que a carne: 3 a 4 dias na geladeira ou 3 meses no congelador.",
   "Carne moída de acém":
     "Moída estraga mais rápido que a peça: cru, só 1 dia na geladeira. Pede pra moer na hora e, se não cozinhar no mesmo dia, congela achatada no saco (descongela rápido). Refogada: 3 a 4 dias na geladeira.",
-  "Óleo de soja (ou canola)":
-    "Armário, longe do fogão, tampado. Óleo usado de fritura não volta pro frasco.",
   "Pão francês":
     "No calor endurece em 1 dia. Compra a semana, corta ao meio e congela no saco: 2 min na chapa ou no forno e volta crocante.",
   "Fruta com vitamina C (goiaba, caju, acerola ou laranja)":
@@ -87,7 +85,7 @@ export const ARMAZENAMENTO: Record<string, string> = {
   "Mamão":
     "Verde ou meio maduro, fora da geladeira até amolecer. Maduro, geladeira: 3 a 4 dias. Cortado: pote fechado, 2 dias.",
   "Macarrão":
-    "Cru: pote fechado no armário. Cozido al dente, com um fio de óleo pra não grudar: 3 a 4 dias na geladeira, ou 2 meses no congelador em porções.",
+    "Cru: pote fechado no armário. Cozido al dente, com um fio de azeite pra não grudar: 3 a 4 dias na geladeira, ou 2 meses no congelador em porções.",
   "Queijo coalho":
     "Geladeira, embrulhado no plástico ou no pote fechado: uns 10 dias depois de aberto. Se ficar pegajoso ou com cheiro forte, joga fora.",
   "Cenoura":

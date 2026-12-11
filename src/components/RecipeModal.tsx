@@ -5,7 +5,7 @@ import { getActiveMealPlan, EFFORT_LABEL, variantEscolhida, variantDoDia, diasDa
 import { RecomendadaBadge } from "./RecomendadaBadge";
 import { hojeISO } from "../lib/today-date";
 import { NaFrente } from "./NaFrente";
-import { LISTAS_DE_TROCA, opcoesDaLinha, trocarLinha, medidaDaLinha, type ItemDeTroca } from "../lib/listas-de-troca";
+import { LISTAS_DE_TROCA, opcoesDaLinha, trocarLinha, agruparPratoEPanela, medidaDaLinha, type ItemDeTroca } from "../lib/listas-de-troca";
 import { buildWeeklyShoppingList } from "../lib/shopping-list";
 
 export const MEAL_TYPE_LABEL: Record<Meal["mealType"], string> = {
@@ -101,12 +101,16 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
           </div>
 
           <ul className="space-y-1 text-sm text-nude-warm mb-4">
-            {foods.map((f, j) => (
-              <li key={j} className="flex justify-between gap-2">
-                <span>• {f.name}</span>
-                <span className="text-nude text-xs whitespace-nowrap">{f.qtyG} g</span>
-              </li>
-            ))}
+            {agruparPratoEPanela(foods).map((e) =>
+              e.tipo === "titulo" ? (
+                <li key={`t-${e.texto}`} className="text-muted text-[11px] uppercase tracking-wider pt-1">{e.texto}</li>
+              ) : (
+                <li key={e.j} className="flex justify-between gap-2">
+                  <span>• {e.food.name}</span>
+                  <span className="text-nude text-xs whitespace-nowrap">{e.food.qtyG} g</span>
+                </li>
+              ),
+            )}
           </ul>
 
           {recipeFoods.length > 0 && (
@@ -183,7 +187,10 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
                         monta o prato ou o pote, e metade dos alimentos não diz
                         a grama no próprio nome. */}
                     <ul className="space-y-1 text-sm text-nude-warm mb-3">
-                      {foods.map((f, j) => (
+                      {agruparPratoEPanela(foods).map((e) => {
+                        if (e.tipo === "titulo") return <li key={`t-${e.texto}`} className="text-muted text-[11px] uppercase tracking-wider pt-1">{e.texto}</li>;
+                        const { food: f, j } = e;
+                        return (
                         <li key={j}>
                           <div className="flex justify-between gap-2">
                             <span>• {f.name}</span>
@@ -238,7 +245,8 @@ export function RecipeModal({ mealType, onClose }: { mealType: Meal["mealType"];
                             </>
                           )}
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
 
                     {recipeFoods.length > 0 && (

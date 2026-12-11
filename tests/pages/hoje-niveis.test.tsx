@@ -2,17 +2,26 @@
 // O Hoje obedece aos níveis de desbloqueio (spec 2026-11-09, seção 8): o que
 // está trancado some, o que está no nível mínimo aparece na versão mínima, e
 // uma linha discreta diz qual é o próximo desbloqueio e quantos treinos faltam.
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { db } from "../../src/lib/db";
 import { INITIAL_PLAN } from "../../src/data/meal-plan-seed";
 import { Today } from "../../src/pages/Today";
 import { MicroPausaModal } from "../../src/components/MicroPausaModal";
-import { hojeISO } from "../../src/lib/today-date";
 import { desbloquearTudo } from "../helpers/desbloquear";
 
-const hoje = hojeISO();
+// Sexta e sábado a noite é livre (today-routine.ts, noiteLivre): Postura e
+// assoalho pélvico saem do Hoje. Estes testes falavam do dia útil e quebravam
+// toda sexta; a data fica presa numa quarta.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 9, 9, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const hoje = "2026-12-09"; // a data presa no beforeEach (quarta)
 
 beforeEach(async () => {
   await db.routineChecks.clear();

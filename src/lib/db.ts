@@ -93,7 +93,7 @@ export interface Meal {
   id?: number;
   date: string;
   mealType: "cafe" | "almoco" | "lanche" | "jantar";
-  foods: Array<{ name: string; qtyG: number; kcal: number; proteinG?: number; carbG?: number; fatG?: number; preparation?: string; troca?: { grupo: GrupoTroca; porcoes: number } }>;
+  foods: Array<{ name: string; qtyG: number; kcal: number; proteinG?: number; carbG?: number; fatG?: number; preparation?: string; troca?: { grupo: GrupoTroca; porcoes: number }; ondeVai?: "panela" }>;
   notes?: string;
   checked: boolean;
   /** A opção do cardápio escolhida (`MealVariant.id`). As linhas podem ter sido

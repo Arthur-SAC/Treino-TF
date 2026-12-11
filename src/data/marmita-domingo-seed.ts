@@ -70,7 +70,7 @@ export const ROTEIRO_DOMINGO: readonly EtapaMarmita[] = [
     maoNaMassaMin: 6,
     sozinhoMin: 18,
     comoFazer:
-      "Quando o feijão sair da pressão, entra o arroz: alho refogado no óleo, 660 g de arroz, água na proporção 2:1, tampado em fogo baixo por 18 minutos. Não mexe.",
+      "Quando o feijão sair da pressão, entra o arroz: alho refogado no azeite, 660 g de arroz, água na proporção 2:1, tampado em fogo baixo por 18 minutos. Não mexe.",
     rende: "Potes de 180 g pros 4 almoços de frango e pros 4 jantares de marmita.",
   },
   {
@@ -102,7 +102,7 @@ export const ROTEIRO_DOMINGO: readonly EtapaMarmita[] = [
     maoNaMassaMin: 15,
     sozinhoMin: 0,
     comoFazer:
-      "670 g de peito em filés, temperados com sal, alho e limão por 10 minutos. Frigideira em fogo alto com fio de óleo, 4-5 minutos de cada lado, em duas levas pra não cozinhar no vapor. Óleo, não azeite: no fogo alto o azeite queima e custa o triplo.",
+      "670 g de peito em filés, temperados com sal, alho e limão por 10 minutos. Frigideira em fogo médio-alto com um fio de azeite, 4-5 minutos de cada lado, em duas levas pra não cozinhar no vapor.",
     rende: "4 porções de 123 g grelhado — os almoços de terça, quinta, sábado e domingo.",
   },
   {
@@ -112,7 +112,7 @@ export const ROTEIRO_DOMINGO: readonly EtapaMarmita[] = [
     maoNaMassaMin: 3,
     sozinhoMin: 12,
     comoFazer:
-      "Na panela que o arroz liberou: 210 g de macarrão em água fervendo com sal, até ficar al dente (o tempo do pacote menos 1 minuto — ele termina de cozinhar quando esquenta). Escorre e mistura um fio de óleo pra não grudar no pote.",
+      "Na panela que o arroz liberou: 210 g de macarrão em água fervendo com sal, até ficar al dente (o tempo do pacote menos 1 minuto — ele termina de cozinhar quando esquenta). Escorre e mistura um fio de azeite pra não grudar no pote.",
     rende: "2 potes de 236 g — os jantares de terça e quinta, com a sardinha de lata.",
   },
   {

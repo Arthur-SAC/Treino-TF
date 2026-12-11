@@ -8,6 +8,7 @@ import { RecomendadaBadge } from "../../components/RecomendadaBadge";
 import { GuideAccordion } from "../../components/GuideAccordion";
 import { comerForaDoModo } from "../../data/comer-fora-seed";
 import { useSetting } from "../../hooks/useSetting";
+import { agruparPratoEPanela } from "../../lib/listas-de-troca";
 import { buildWeeklyShoppingList } from "../../lib/shopping-list";
 import { renderDietMarkdown, renderDietHtml } from "../../lib/diet-export";
 
@@ -60,7 +61,10 @@ function VariantDetails({ v }: { v: MealVariant }) {
       </button>
       {open && (
         <ul className="space-y-1.5 text-sm mt-2 ml-3">
-          {v.foods.map((f, j) => (
+          {agruparPratoEPanela(v.foods).map((e) => {
+            if (e.tipo === "titulo") return <li key={`t-${e.texto}`} className="text-muted text-[11px] uppercase tracking-wider pt-1">{e.texto}</li>;
+            const { food: f, j } = e;
+            return (
             <li key={j}>
               <span className="flex justify-between gap-2">
                 <span className="text-nude-warm">{f.name}</span>
@@ -74,7 +78,8 @@ function VariantDetails({ v }: { v: MealVariant }) {
                 <p className="text-muted text-xs mt-0.5 leading-relaxed">{f.preparation}</p>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>

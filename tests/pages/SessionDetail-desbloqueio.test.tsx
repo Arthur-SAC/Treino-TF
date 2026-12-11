@@ -2,7 +2,7 @@
 // finalizar o treino que bate o patamar mostra só a vitória — o que abriu vira
 // oferta no Hoje. O dia fica fixo numa segunda (hojeISO mockado) porque fim
 // de semana não conta na sequência e fake timers quebram o Dexie.
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 
@@ -18,6 +18,16 @@ import { PlacasProvider } from "../../src/hooks/usePlacas";
 import { db, type Exercise, type WorkoutTemplate } from "../../src/lib/db";
 import { getSetting, setSetting } from "../../src/lib/settings-helpers";
 import { INITIAL_PLAN } from "../../src/data/meal-plan-seed";
+
+// Sexta e sábado a noite é livre (today-routine.ts, noiteLivre): Postura e
+// assoalho pélvico saem do Hoje. Estes testes falavam do dia útil e quebravam
+// toda sexta; a data fica presa numa quarta.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 9, 9, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const mk = (id: string, name: string): Exercise => ({
   id, name, category: "gluteo", equipment: ["peso-corporal"], difficulty: "iniciante",

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { db } from "../../src/lib/db";
@@ -25,6 +25,16 @@ import {
   pelvicDoDia,
   rotuloPelvicoDoDia,
 } from "../../src/lib/pelvic-progression";
+
+// Sexta e sábado a noite é livre (today-routine.ts, noiteLivre): Postura e
+// assoalho pélvico saem do Hoje. Estes testes falavam do dia útil e quebravam
+// toda sexta; a data fica presa numa quarta.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 9, 9, 0) });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 beforeEach(async () => {
   await db.routineChecks.clear();

@@ -113,12 +113,13 @@ export const LISTAS_DE_TROCA: readonly ItemDeTroca[] = [
   },
   // ---- Gordura (ref. 45 kcal) ----
   {
-    // Plano: óleo 12 ml = 100 kcal (8,3 kcal/ml). `gramas` guarda ML aqui, como o
+    // Azeite ~884 kcal/100 g, densidade ~0,91: 5 ml = 40 kcal. O id continua "oleo":
+    // histórico e trocas já gravadas apontam pra ele. `gramas` guarda ML aqui, como o
     // cardápio faz em qtyG (ingrediente.unit = "ml"); trocarLinha escreve "ml" no nome.
-    id: "oleo", grupo: "gordura", nome: "Óleo de soja ou canola", gramas: 5, medida: "1 colher de chá rasa (5 ml)",
-    kcal: 42, proteinG: 0, carbG: 0, fatG: 5,
-    preparation: "Um fio na frigideira ou na comida pronta, com limão.",
-    ingrediente: { item: "Óleo de soja (ou canola)", qty: 5, unit: "ml", category: "gordura" },
+    id: "oleo", grupo: "gordura", nome: "Azeite de oliva", gramas: 5, medida: "1 colher de chá rasa (5 ml)",
+    kcal: 40, proteinG: 0, carbG: 0, fatG: 5,
+    preparation: "Um fio por cima da comida pronta, com limão.",
+    ingrediente: { item: "Azeite", qty: 5, unit: "ml", category: "gordura" },
   },
   {
     // TACO: manteiga com sal ~726 kcal/100 g. 6 g, não 5.

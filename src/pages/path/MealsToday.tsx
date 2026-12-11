@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db, type Meal } from "../../lib/db";
 import { getActiveMealPlan, variantEscolhida, variantDoDia, EFFORT_LABEL } from "../../lib/meal-plan";
 import { RecipeModal, MEAL_TYPE_LABEL } from "../../components/RecipeModal";
+import { agruparPratoEPanela } from "../../lib/listas-de-troca";
 import { hojeISO } from "../../lib/today-date";
 
 /** O item da rotina do Hoje que corresponde a cada refeição. */
@@ -128,12 +129,16 @@ export function MealsToday() {
                 </p>
               )}
               <ul className="space-y-1 text-sm text-muted ml-9">
-                {foods.map((f, j) => (
-                  <li key={j} className="flex justify-between gap-2">
-                    <span>{f.name}</span>
-                    {f.qtyG ? <span className="text-nude-warm tabular-nums whitespace-nowrap">{f.qtyG} g</span> : null}
-                  </li>
-                ))}
+                {agruparPratoEPanela(foods).map((e) =>
+                  e.tipo === "titulo" ? (
+                    <li key={`t-${e.texto}`} className="text-muted text-[11px] uppercase tracking-wider pt-1">{e.texto}</li>
+                  ) : (
+                    <li key={e.j} className="flex justify-between gap-2">
+                      <span>{e.food.name}</span>
+                      {e.food.qtyG ? <span className="text-nude-warm tabular-nums whitespace-nowrap">{e.food.qtyG} g</span> : null}
+                    </li>
+                  ),
+                )}
               </ul>
               <button
                 type="button"

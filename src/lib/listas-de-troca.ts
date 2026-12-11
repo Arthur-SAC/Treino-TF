@@ -95,3 +95,22 @@ export function ingredienteDaLinha(item: ItemDeTroca, porcoes: number): Ingredie
   const qty = item.ingrediente.unit === "un" ? Math.round(bruto * 10) / 10 : Math.round(bruto);
   return { ...item.ingrediente, qty };
 }
+
+/** O que a tela desenha de uma refeição: ou um subtítulo, ou uma linha (com o
+ *  índice dela em `foods`, que é o que o botão "Trocar" usa). Só tem
+ *  subtítulos quando alguma linha vai na panela: "No prato" primeiro, "Na
+ *  panela" depois. Sem linha de panela, é a lista de sempre, sem subtítulo. */
+export type EntradaDaRefeicao<F> =
+  | { tipo: "titulo"; texto: "No prato" | "Na panela" }
+  | { tipo: "linha"; food: F; j: number };
+
+export function agruparPratoEPanela<F extends { ondeVai?: "panela" }>(foods: F[]): EntradaDaRefeicao<F>[] {
+  const linhas = foods.map((food, j) => ({ tipo: "linha" as const, food, j }));
+  if (!foods.some((f) => f.ondeVai === "panela")) return linhas;
+  return [
+    { tipo: "titulo", texto: "No prato" },
+    ...linhas.filter((l) => l.food.ondeVai !== "panela"),
+    { tipo: "titulo", texto: "Na panela" },
+    ...linhas.filter((l) => l.food.ondeVai === "panela"),
+  ];
+}

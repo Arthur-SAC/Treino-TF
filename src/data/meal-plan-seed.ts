@@ -98,7 +98,7 @@ function porcao(id: string, porcoes: number, preparation?: string): Parte {
 
 /** Linha FIXA a partir de um item: mesma conta da lista, sem `troca`. Usada
  *  quando a troca quebraria uma régua (o motivo fica comentado na chamada). */
-function fixa(id: string, porcoes: number, extra: { name?: string; preparation?: string } = {}): Parte {
+function fixa(id: string, porcoes: number, extra: { name?: string; preparation?: string; ondeVai?: "panela" } = {}): Parte {
   const { food, ingredientes } = porcao(id, porcoes);
   const { troca: _semTroca, ...semTroca } = food;
   return { food: { ...semTroca, ...extra }, ingredientes };
@@ -156,15 +156,16 @@ const SALADA = livre(
   ],
 );
 
-// Óleo do preparo, fixo, em cima da porção de gordura que pode ser trocada. É
-// o óleo da frigideira e do refogado — não dá pra trocar por amendoim. Existe
+// Azeite do preparo, fixo, em cima da porção de gordura que pode ser trocada. É
+// o azeite da frigideira e do refogado — não dá pra trocar por amendoim. Existe
 // pela régua da gordura do dia: com frango magro (ou atum, na troca) no almoço
 // e no jantar, sem estes 10 ml a montagem mais magra do dia caía pra ~15% de
 // gordura, e abaixo de 20% a produção hormonal cai.
 const OLEO_DO_PREPARO = fixa("oleo", 2, {
-  name: "Óleo do preparo (10ml)",
+  name: "Azeite pra panela (2 colheres de chá, 10 ml)",
   preparation:
-    "Vai na frigideira ou no refogado, não no prato. Não é enfeite: com carne magra, é este óleo que segura o piso de gordura do dia.",
+    "Vai na frigideira ou no refogado desta refeição, não no prato. Com carne magra, é este azeite que segura o piso de gordura do dia.",
+  ondeVai: "panela",
 });
 
 const TOMATE_DO_LANCHE = livre(
@@ -317,7 +318,7 @@ const SLOTS: MealSlot[] = [
           porcao("arroz", 1.5),
           FEIJAO,
           SALADA,
-          porcao("oleo", 1, "Um fio na salada e no arroz, com limão. Azeite é melhor no cru, se couber no mês; óleo serve."),
+          porcao("oleo", 1, "Em fio por cima da salada e do arroz, com limão."),
           OLEO_DO_PREPARO,
         ],
       ),
@@ -348,8 +349,8 @@ const SLOTS: MealSlot[] = [
               { item: "Alface", qty: 50, unit: "g", category: "hortifruti" },
             ],
           ),
-          // Sem óleo do preparo: o acém já traz a gordura do refogado.
-          porcao("oleo", 1, "Um fio nas folhas, com limão."),
+          // Sem azeite pra panela: o acém já traz a gordura do refogado.
+          porcao("oleo", 1, "Em fio por cima das folhas, com limão."),
         ],
       ),
     ],
@@ -445,7 +446,7 @@ const SLOTS: MealSlot[] = [
               { item: "Quiabo", qty: 50, unit: "g", category: "hortifruti" },
             ],
           ),
-          porcao("oleo", 1, "Um fio por cima dos legumes e do arroz."),
+          porcao("oleo", 1, "Em fio por cima dos legumes e do arroz, já no prato."),
           OLEO_DO_PREPARO,
         ],
       ),
@@ -471,7 +472,7 @@ const SLOTS: MealSlot[] = [
               { item: "Coentro", qty: 5, unit: "g", category: "hortifruti" },
             ],
           ),
-          porcao("oleo", 1, "Um fio no fim, fora do fogo."),
+          porcao("oleo", 1, "Em fio por cima, no fim, fora do fogo."),
         ],
       ),
       opcao(
@@ -488,10 +489,11 @@ const SLOTS: MealSlot[] = [
               { item: "Alho", qty: 5, unit: "g", category: "hortifruti" },
             ],
           ),
-          porcao("oleo", 1, "Um fio no prato, com cheiro-verde."),
+          porcao("oleo", 1, "Em fio por cima do prato, com cheiro-verde."),
           fixa("oleo", 2, {
-            name: "Óleo do preparo (10ml)",
-            preparation: "Refoga a cebola e o alho na panela antes da água. É a gordura que segura o piso do dia.",
+            name: "Azeite pra panela (2 colheres de chá, 10 ml)",
+            preparation: "Vai na panela, não no prato: refoga a cebola e o alho antes da água. Segura o piso de gordura do dia.",
+            ondeVai: "panela",
           }),
         ],
       ),
