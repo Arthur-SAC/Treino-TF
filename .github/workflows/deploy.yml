@@ -24,10 +24,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # O catálogo do app novo é portão do build: catálogo inválido não publica nada.
+      - run: npm run test:novo
       # O app (APK) compara latest.version com a versão embutida no próprio
       # código: os dois lados usam o mesmo sha curto.
       - run: echo "VITE_BUNDLE_VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - run: npm run build
+      - run: npm run build:novo
       - run: npm run build:app
       - name: Pacote de atualização do APK
         run: |

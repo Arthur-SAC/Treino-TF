@@ -1,0 +1,144 @@
+// Avaliação pura: critério, nível por atributo e progresso da fase. Sem relógio, sem banco.
+import type { Atributo, Catalogo, Criterio, Fase, Id, IdMedida, RegraCalculada } from "@/catalogo/tipos";
+import { PERFIL } from "@perfil";
+import { diasEntre, semanaISO, somarDias } from "./data";
+
+export interface ContextoAvaliacao {
+  hoje: string; // AAAA-MM-DD
+  medidas: Partial<Record<IdMedida, number>>;
+  cargas: Partial<Record<Id, { kg: number; reps: number }[]>>;
+  treinosPorSemana: Record<string, number>; // semanaISO → sessões concluídas
+  diasFeitos: Record<Id, string[]>; // itemId → datas marcadas
+  declaracoes: Record<Id, string>; // criterioId → data em que declarou
+}
+
+/** Maior kg com reps ≥ repsMin; a única conta de "melhor carga" do app. */
+export function melhorKg(cargas: { kg: number; reps: number }[] | undefined, repsMin: number): number | null {
+  let melhor: number | null = null;
+  for (const s of cargas ?? []) {
+    if (s.reps >= repsMin && (melhor === null || s.kg > melhor)) melhor = s.kg;
+  }
+  return melhor;
+}
+
+const limitar = (x: number) => Math.min(1, Math.max(0, x));
+const EPS = 1e-9;
+
+/** Quanto do caminho partida → alvo já foi andado. `menor` = quanto menor, melhor. */
+function caminho(atual: number, partida: number, alvo: number, menor: boolean): number {
+  const cumpre = menor ? atual <= alvo + EPS : atual >= alvo - EPS;
+  if (cumpre) return 1;
+  const total = menor ? partida - alvo : alvo - partida;
+  if (total <= 0) return 0;
+  return limitar((menor ? partida - atual : atual - partida) / total);
+}
+
+function razao(num: number | undefined, den: number | undefined): number | null {
+  return num === undefined || den === undefined || den === 0 ? null : num / den;
+}
+
+/** Conta até `teto` (as semanas pedidas): além disso o progresso já é 1, e o teto
+ *  impede laço sem fim se um catálogo inválido trouxer `minimo ≤ 0`. */
+function seguidasDeTreino(minimo: number, teto: number, ctx: ContextoAvaliacao): number {
+  let seguidas = 0;
+  if ((ctx.treinosPorSemana[semanaISO(ctx.hoje)] ?? 0) >= minimo) seguidas++; // a atual só soma
+  for (let i = 1; seguidas < teto; i++) {
+    const n = ctx.treinosPorSemana[semanaISO(somarDias(ctx.hoje, -7 * i))] ?? 0;
+    if (n < minimo) break;
+    seguidas++;
+  }
+  return seguidas;
+}
+
+function progressoRegra(r: RegraCalculada, ctx: ContextoAvaliacao): number {
+  switch (r.tipo) {
+    case "medida-max":
+    case "medida-min": {
+      const atual = ctx.medidas[r.medida];
+      if (atual === undefined) return 0;
+      return caminho(atual, PERFIL.partida.medidas[r.medida], r.valor, r.tipo === "medida-max");
+    }
+    case "razao-max": {
+      const atual = razao(ctx.medidas[r.num], ctx.medidas[r.den]);
+      if (atual === null) return 0;
+      return caminho(atual, PERFIL.partida.medidas[r.num] / PERFIL.partida.medidas[r.den], r.valor, true);
+    }
+    case "carga-relativa": {
+      const peso = ctx.medidas[PERFIL.medidas.pesoCorporal];
+      const kg = melhorKg(ctx.cargas[r.exercicio], r.reps);
+      if (!peso || kg === null) return 0;
+      const alvo = r.fatorPeso * peso;
+      return kg >= alvo - EPS ? 1 : limitar(kg / alvo);
+    }
+    case "treinos-semana":
+      return limitar(seguidasDeTreino(r.minimo, r.semanasSeguidas, ctx) / r.semanasSeguidas);
+    case "dias-feitos": {
+      const todas = ctx.diasFeitos[r.item] ?? [];
+      // Folga do dia: enquanto hoje não foi marcado, a janela termina ontem. Sem isso o dia mais
+      // antigo sai de manhã e o nível cai até ela marcar (e "sobe" de novo ao marcar).
+      const fim = todas.includes(ctx.hoje) ? ctx.hoje : somarDias(ctx.hoje, -1);
+      const datas = new Set(
+        todas.filter((d) => {
+          const atras = diasEntre(d, fim);
+          return atras >= 0 && atras < r.janelaDias;
+        }),
+      );
+      return limitar(datas.size / r.dias);
+    }
+    case "qualquer":
+      return r.regras.reduce((m, sub) => Math.max(m, progressoRegra(sub, ctx)), 0);
+    default: {
+      const _nunca: never = r;
+      return _nunca;
+    }
+  }
+}
+
+export function progressoCriterio(c: Criterio, ctx: ContextoAvaliacao): number {
+  if (c.tipo === "declarado") return ctx.declaracoes[c.id] ? 1 : 0;
+  return c.regra ? progressoRegra(c.regra, ctx) : 0;
+}
+
+export function criterioCumprido(c: Criterio, ctx: ContextoAvaliacao): boolean {
+  return progressoCriterio(c, ctx) >= 1;
+}
+
+/** 1 + níveis seguidos a partir do 2 com todos os critérios cumpridos. Sem memória. */
+export function nivelAtual(a: Atributo, ctx: ContextoAvaliacao): number {
+  let nivel = 1;
+  for (const n of [...a.niveis].filter((x) => x.numero >= 2).sort((x, y) => x.numero - y.numero)) {
+    if (n.numero !== nivel + 1 || !n.criterios.every((c) => criterioCumprido(c, ctx))) break;
+    nivel = n.numero;
+  }
+  return nivel;
+}
+
+export function progressoFase(f: Fase, ctx: ContextoAvaliacao): number {
+  if (f.criteriosSaida.length === 0) return 1;
+  return f.criteriosSaida.reduce((s, c) => s + progressoCriterio(c, ctx), 0) / f.criteriosSaida.length;
+}
+
+export function faseSeguinte(c: Catalogo, faseId: Id): Fase | null {
+  const i = c.fases.findIndex((f) => f.id === faseId);
+  return i >= 0 ? (c.fases[i + 1] ?? null) : null;
+}
+
+const numero = (x: number) => String(Number(x.toFixed(1))).replace(".", ",");
+/** Só a 1ª letra: as descrições começam com palavra comum ("Medida da…"), nunca com sigla. */
+const minuscula = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+type RegraMedida = Extract<RegraCalculada, { tipo: "medida-max" | "medida-min" }>;
+const ehMedida = (r: RegraCalculada | undefined): r is RegraMedida =>
+  r?.tipo === "medida-max" || r?.tipo === "medida-min";
+
+export function linhaMeta(f: Fase, ctx: ContextoAvaliacao): string {
+  const primeiro = f.criteriosSaida[0];
+  if (!primeiro) return "";
+  const c = f.criteriosSaida.find((x) => ehMedida(x.regra));
+  if (!c || !ehMedida(c.regra)) return `Meta: ${primeiro.descricao}`;
+  const medida = c.regra.medida;
+  const atual = ctx.medidas[medida];
+  const base = `Meta: ${minuscula(c.descricao)}`;
+  if (atual === undefined) return base;
+  return `${base} · hoje ${numero(atual)} ${PERFIL.medidas.unidade[medida]}`;
+}

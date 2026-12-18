@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -32,6 +32,8 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           navigateFallback: "/Treino-TF/index.html",
+          // O app novo (/Treino-TF/novo/) tem service worker e fallback próprios.
+          navigateFallbackDenylist: [/^\/Treino-TF\/novo\//],
           runtimeCaching: [
             {
               urlPattern: ({ request }) => request.destination === "document",
@@ -55,6 +57,7 @@ export default defineConfig(({ mode }) => {
       environmentOptions: { happyDOM: { settings: { disableIframePageLoading: true } } },
       setupFiles: ["./tests/setup.ts"],
       css: false,
+      exclude: [...configDefaults.exclude, "novo/**"],
     },
   };
 });

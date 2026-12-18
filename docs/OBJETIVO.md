@@ -28,10 +28,10 @@ ideal"*.
 | **Coxa** | grossa, "cavalona", coxas se encostam | quadríceps (leg press pés no meio, extensora, goblet) + adutor | — |
 | **Posterior da coxa** | na medida | **principalmente flexora** | stiff pesado como fonte principal |
 | **Cintura** | marcada | perder a barriga (déficit) + transverso (vacuum, antirrotação) | oblíquo com carga |
-| **Costas** | bonitas: postura, sulco da lombar, escápula desenhada | remadas com cotovelo rente, face pull, extensão lombar | **puxada aberta** (alarga dorsal) |
+| **Costas** | bonitas: postura, sulco da lombar, escápula desenhada | remadas com cotovelo rente, face pull, extensão lombar | **qualquer puxada vertical** (alarga a dorsal; decisão dela, 2026-12-17) |
 | **Ombro** | não chama atenção | nada | desenvolvimento, elevação lateral, encolhimento, carga acima da cabeça |
 | **Peito** | maior e mais feminino "no que der" | peitoral **de cima e do meio** (supino inclinado, crucifixo) + postura + sutiã | supino reto/declinado pesado (peito quadrado) |
-| **Braço** | força pra levantar a noiva, contorno leve | roscas, tríceps, pegada, carregamentos | inchar |
+| **Braço** | força pra levantar a noiva, contorno leve | roscas, tríceps, pegada, carregamentos — **só a partir da Construção**, leve e pra força (decisão dela, 2026-12-17); na Fundação, nada de braço | inchar |
 | **Pele/gordura** | lisa, músculo de leve | gordura moderada; secar só um pouco, no fim | secura: derruba testosterona e tira a gordura que o BBL colhe |
 
 ## 3. O que é impossível — e o app diz com essa palavra

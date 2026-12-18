@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Treino">
+  <!-- Flor simplificada para 16–32 px (favicon): sem folhas nem traço interno, pétalas mais largas, miolo maior. -->
+  <defs><path id="pq-petala" d="M0 -230C22 -204 52 -170 52 -134C52 -104 28 -92 0 -92C-28 -92 -52 -104 -52 -134C-52 -170 -22 -204 0 -230Z"/></defs>
+  <rect width="512" height="512" rx="112" fill="#F6F0E8"/>
+  <g transform="translate(256 256)">
+    <g fill="#B3122A"><use href="#pq-petala" transform="rotate(0)"/><use href="#pq-petala" transform="rotate(45)"/><use href="#pq-petala" transform="rotate(90)"/><use href="#pq-petala" transform="rotate(135)"/><use href="#pq-petala" transform="rotate(180)"/><use href="#pq-petala" transform="rotate(225)"/><use href="#pq-petala" transform="rotate(270)"/><use href="#pq-petala" transform="rotate(315)"/></g>
+    <circle r="92" fill="#F6F0E8"/>
+    <circle r="74" fill="#1F4D3A"/>
+    <circle r="28" fill="#F6F0E8"/>
+  </g>
+</svg>

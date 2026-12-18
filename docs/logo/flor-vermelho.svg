@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Treino">
+  <!-- Flor (Opção 2 do Gemini, redesenhada): 8 pétalas, 8 folhas, miolo em anel. Só a paleta do tema.
+       Raio externo 200: cabe no círculo de 80% do ícone adaptável (raio 204,8). -->
+  <rect width="512" height="512" rx="112" fill="#B3122A"/>
+  <defs>
+    <path id="fv-petala" d="M0 -200C8 -186 32 -156 32 -128C32 -102 16 -86 0 -82C-16 -86 -32 -102 -32 -128C-32 -156 -8 -186 0 -200Z"/>
+    <path id="fv-folha" d="M0 -198C10 -190 24 -176 26 -160C27 -146 14 -128 0 -114C-14 -128 -27 -146 -26 -160C-24 -176 -10 -190 0 -198Z"/>
+  </defs>
+  <g transform="translate(256 256)">
+    <g fill="#1F4D3A"><use href="#fv-folha" transform="rotate(22.5)"/><use href="#fv-folha" transform="rotate(67.5)"/><use href="#fv-folha" transform="rotate(112.5)"/><use href="#fv-folha" transform="rotate(157.5)"/><use href="#fv-folha" transform="rotate(202.5)"/><use href="#fv-folha" transform="rotate(247.5)"/><use href="#fv-folha" transform="rotate(292.5)"/><use href="#fv-folha" transform="rotate(337.5)"/></g>
+    <g fill="#B3122A" stroke="#B3122A" stroke-width="11" stroke-linejoin="round"><use href="#fv-petala" transform="rotate(0)"/><use href="#fv-petala" transform="rotate(45)"/><use href="#fv-petala" transform="rotate(90)"/><use href="#fv-petala" transform="rotate(135)"/><use href="#fv-petala" transform="rotate(180)"/><use href="#fv-petala" transform="rotate(225)"/><use href="#fv-petala" transform="rotate(270)"/><use href="#fv-petala" transform="rotate(315)"/></g>
+    <g fill="#F6F0E8"><use href="#fv-petala" transform="rotate(0)"/><use href="#fv-petala" transform="rotate(45)"/><use href="#fv-petala" transform="rotate(90)"/><use href="#fv-petala" transform="rotate(135)"/><use href="#fv-petala" transform="rotate(180)"/><use href="#fv-petala" transform="rotate(225)"/><use href="#fv-petala" transform="rotate(270)"/><use href="#fv-petala" transform="rotate(315)"/></g>
+    <g stroke="#B3122A" stroke-width="9" stroke-linecap="round"><line y1="-92" y2="-140" transform="rotate(0)"/><line y1="-92" y2="-140" transform="rotate(45)"/><line y1="-92" y2="-140" transform="rotate(90)"/><line y1="-92" y2="-140" transform="rotate(135)"/><line y1="-92" y2="-140" transform="rotate(180)"/><line y1="-92" y2="-140" transform="rotate(225)"/><line y1="-92" y2="-140" transform="rotate(270)"/><line y1="-92" y2="-140" transform="rotate(315)"/></g>
+    <circle r="67" fill="#F6F0E8"/>
+    <circle r="30" fill="#1F4D3A"/>
+  </g>
+</svg>

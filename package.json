@@ -9,7 +9,11 @@
     "build:app": "tsc -b && vite build --mode app",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:novo": "vite --config novo/vite.config.ts",
+    "build:novo": "tsc -p tsconfig.novo.json && tsc -p tsconfig.novo-motor.json && vite build --config novo/vite.config.ts",
+    "test:novo": "vitest run --config novo/vite.config.ts",
+    "icones:novo": "node novo/scripts/gerar-icones.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
@@ -21,6 +25,7 @@
     "@capgo/capacitor-updater": "^8.51.25",
     "dexie": "^4.4.2",
     "dexie-react-hooks": "^4.4.0",
+    "motion": "^15.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.15.1"
@@ -39,6 +44,7 @@
     "fake-indexeddb": "^6.2.5",
     "happy-dom": "^20.9.0",
     "postcss": "^8.5.15",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.19",
     "typescript": "^5.6.2",
     "vite": "^5.3.4",

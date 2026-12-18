@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Treino">
+  <!-- A flor simplificada para 16–32 px (aba do navegador): 12 pétalas, miolo cheio, sem folhas nem fenda. -->
+  <rect width="512" height="512" rx="112" fill="#F6F0E8"/>
+  <defs>
+    <path id="favicon-petala" d="M0 -230C24 -220 42 -198 40 -168C39 -150 31 -132 25 -106A109 109 0 0 0 -25 -106C-31 -132 -39 -150 -40 -168C-42 -198 -24 -220 0 -230Z"/>
+  </defs>
+  <g transform="translate(256 256)">
+    <g fill="#B3122A">
+      <use href="#favicon-petala"/><use href="#favicon-petala" transform="rotate(30)"/>
+      <use href="#favicon-petala" transform="rotate(60)"/><use href="#favicon-petala" transform="rotate(90)"/>
+      <use href="#favicon-petala" transform="rotate(120)"/><use href="#favicon-petala" transform="rotate(150)"/>
+      <use href="#favicon-petala" transform="rotate(180)"/><use href="#favicon-petala" transform="rotate(210)"/>
+      <use href="#favicon-petala" transform="rotate(240)"/><use href="#favicon-petala" transform="rotate(270)"/>
+      <use href="#favicon-petala" transform="rotate(300)"/><use href="#favicon-petala" transform="rotate(330)"/>
+    </g>
+    <circle r="113" fill="#F6F0E8"/>
+    <circle r="101" fill="#1F4D3A"/>
+  </g>
+</svg>

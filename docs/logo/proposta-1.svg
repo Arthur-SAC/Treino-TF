@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Treino">
+  <!--
+    Proposta 1 — "T com ponto"
+    Monograma: o "T" serifado dos títulos do app (letra desenhada como caminho, sem fonte),
+    com um ponto verde de "feito" no canto, como um ponto final.
+    Fundo: quadrado arredondado vermelho #B3122A (rx 112 ≈ 22%, o canto do iOS/Android).
+    Variantes:
+      - maskable: mesmo desenho, fundo vermelho cheio (sem canto); a marca cabe num círculo de
+        raio ~178 em volta do centro, dentro dos 80% centrais (raio 204,8).
+      - favicon 16 px: só o T creme no vermelho já se lê; o ponto vira 1–2 px e pode sumir sem perda.
+      - sobre fundo vermelho da própria UI: usar o T vermelho no creme (inverter).
+    Paleta: #B3122A, #F6F0E8, #1F4D3A.
+  -->
+  <rect width="512" height="512" rx="112" fill="#B3122A"/>
+  <g transform="translate(12 -10)">
+    <path fill="#F6F0E8" d="M120 140H352V220C348 204 334 196 316 196H270V350C270 366 282 376 300 378V392H176V378C194 376 206 366 206 350V196H156C138 196 124 204 120 220Z"/>
+    <circle cx="340" cy="362" r="30" fill="#1F4D3A" stroke="#F6F0E8" stroke-width="10"/>
+  </g>
+</svg>

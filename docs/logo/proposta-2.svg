@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Treino">
+  <!--
+    Proposta 2 — "Semana"
+    Forma abstrata de movimento: sete cápsulas em volta, uma por dia, como barra de progresso
+    de jogo; cinco vermelhas (dias de treino), duas verdes (dança e descanso). No centro, o
+    ponto vermelho do Hoje.
+    Fundo: quadrado arredondado creme #F6F0E8 (rx 112). Em fundo claro de launcher, o creme
+    pede a sombra/borda que o próprio sistema desenha.
+    Variantes:
+      - maskable: fundo creme cheio; o anel tem raio externo 176, dentro dos 80% (204,8).
+      - favicon 16 px: o anel vira um "O" vermelho com um trecho verde e ponto no meio; reconhecível.
+      - fundo escuro: sem mudança (o creme do quadrado segura o contraste).
+    Paleta: #B3122A, #F6F0E8, #1F4D3A.
+  -->
+  <rect width="512" height="512" rx="112" fill="#F6F0E8"/>
+  <g fill="none" stroke-width="52" stroke-linecap="round">
+    <g stroke="#B3122A">
+      <path d="M225.9 109.1A150 150 0 0 1 286.1 109.1"/>
+      <path d="M352.1 140.8A150 150 0 0 1 389.7 187.9"/>
+      <path d="M406 259.3A150 150 0 0 1 392.6 318.1"/>
+      <path d="M346.9 375.3A150 150 0 0 1 292.6 401.5"/>
+      <path d="M219.4 401.5A150 150 0 0 1 165.1 375.3"/>
+    </g>
+    <g stroke="#1F4D3A">
+      <path d="M119.4 318.1A150 150 0 0 1 106 259.3"/>
+      <path d="M122.3 187.9A150 150 0 0 1 159.9 140.8"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="#B3122A"/>
+</svg>

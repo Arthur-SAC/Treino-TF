@@ -49,6 +49,11 @@ describe("o APK — revisão final", () => {
     const ultimoPng = linhas.lastIndexOf("*.png");
     const excecao = linhas.lastIndexOf("!android/app/src/main/res/**/*.png");
     expect({ temExcecao: excecao >= 0, depoisDoPng: excecao > ultimoPng }).toEqual({ temExcecao: true, depoisDoPng: true });
-    expect(linhas.filter((l) => l.startsWith("!") && /png|jpe?g/.test(l))).toEqual(["!android/app/src/main/res/**/*.png"]);
+    // Exceções fechadas, uma por pasta de recurso (app novo: ícones e logos de referência); fotos seguem fora.
+    expect(linhas.filter((l) => l.startsWith("!") && /png|jpe?g/.test(l))).toEqual([
+      "!android/app/src/main/res/**/*.png",
+      "!novo/src/perfil/publico/icons/*.png",
+      "!docs/logo/gemini/*.jpeg",
+    ]);
   });
 });

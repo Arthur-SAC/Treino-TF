@@ -7,7 +7,10 @@
     // GH Pages SPA workaround: convert /Treino-TF/<path> 404 -> /Treino-TF/?p=<path>
     const segmentCount = 1; // pra repo project pages, /Treino-TF/ e segmento 1
     const l = window.location;
-    l.replace(
+    if (l.pathname.indexOf('/Treino-TF/novo/') === 0) {
+      // App novo (prévia): tem roteador e SW próprios; manda pra raiz dele em vez do esquema /?/ do antigo.
+      l.replace(l.protocol + '//' + l.host + '/Treino-TF/novo/');
+    } else l.replace(
       l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
       l.pathname.split('/').slice(0, 1 + segmentCount).join('/') + '/?/' +
       l.pathname.slice(1).split('/').slice(segmentCount).join('/').replace(/&/g, '~and~') +

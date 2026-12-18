@@ -1,12 +1,26 @@
 # Continuar aqui
 
-**Última atualização:** 2026-12-10
+**Última atualização:** 2026-12-18
 
 > **Leia primeiro `docs/OBJETIVO.md`** — o norte (Chun-Li macia), os tetos, as fases e o roteiro da fase 2. Este arquivo é o estado do trabalho; aquele é para onde ele vai.
 **Para retomar, basta dizer:** *"Lê `docs/CONTINUAR-AQUI.md` e continua a reforma."*
 
 Este arquivo existe para que nenhuma sessão comece do zero. Ele carrega o estado,
 as decisões já tomadas e as regras que não podem ser reinventadas.
+
+---
+
+## 0. App novo (`novo/`, branch `feat/app-novo`) — estado em 2026-12-18
+
+O trabalho atual é o **app refeito do zero** em `novo/`. Nada dele está publicado: o `main` continua com o app antigo (a seção 1 abaixo é o histórico do app antigo).
+Há também um arquivo de passagem **privado** fora do repositório (na Área de Trabalho dela), com as decisões pessoais; este aqui só tem o que pode ser público.
+
+- **Spec:** `docs/superpowers/specs/2026-12-16-app-novo-design.md` · **Contrato entre entregas:** `docs/superpowers/plans/2026-12-16-app-novo-contratos.md` (vinculante; muda primeiro quando um plano precisa mudar algo).
+- **Entregas:** E1 fundação ✅ · E2 Início/níveis/comemorações/cronômetro ✅ · E3 treino ✅ (+ correção pelo objetivo: sem puxada vertical, remadas de escápula, extensão lombar, adutora, abdutora 3×/semana, guardas do objetivo em `metas.ts`/`evitar.ts`) · **Perfil** ✅ (motor separado do conteúdo dela; spec `2026-12-17-perfil-separado-design.md`, plano `2026-12-17-app-novo-entrega-perfil.md`) · **E4** progresso/medir ✅ (dia de medir trava o app, fotos, backup cifrado em .txt, /ajustes) · **E5** lista/compras ✅ (`bc72edc..05fe39a`: busca, camadas por área, fase e dia, receitas, produtos, mural com imagens no aparelho, compras da semana derivadas do cardápio com a verba de cuidado e estilo; cardápio ainda provisório) · **E6 conteúdo de todas as fases — próxima** · E7 troca.
+- **Organização:** tudo dela em `novo/src/perfil/` (lido só por `@perfil`; marca lida no build por `perfil/marca.ts`); o motor não cita nada dela (teste de fronteira em `novo/tests/perfil/fronteira.test.ts`); perfil de exemplo inventado em `novo/tests/exemplo/` prova que o motor é copiável; pasta pública do motor em `novo/publico-motor/`.
+- **Verificação (2026-12-18, `05fe39a`):** `npm run test:novo` 1530/1530 · os dois `tsc` ok · `npm test` 1965/1965 com `TZ=UTC` (2 testes antigos de `RecipeModal-troca` falham entre 21h e 0h, UTC × local; a E7 resolve) · `npm run build` e `npm run build:novo` ok.
+- **Processo:** cada entrega com `superpowers:subagent-driven-development` (pre-flight do plano, revisor por tarefa, revisão final, verificação completa, revisão das decisões atualizando contrato e planos seguintes). Conteúdo sempre a partir do `docs/OBJETIVO.md`.
+- **Regras:** push só perguntando a ela; repositório público (nada pessoal); números-alvo só em `novo/src/perfil/objetivo/metas.ts`; rosa nunca; nunca sugerir comer menos; `git add` com caminhos explícitos.
 
 ---
 
@@ -29,7 +43,7 @@ Spec: `docs/superpowers/specs/2026-09-23-chun-li-macia-design.md`.
 | E · Navegação + dívidas | 4 abas (Hoje · Progresso · Guia · Vitalidade) sem mudar rota, aba acesa por abaDaRota; zona 2 pelo modo; TREINOS_POR_SEMANA no objetivo; lista antiga de presença removida | spec `docs/superpowers/specs/2026-10-02-navegacao-e-dividas-design.md` · plano `docs/superpowers/plans/2026-10-02-navegacao-e-dividas.md` |
 | F · Smartfit Jardins | catálogo da Smart Fit (EXERCISE_SEED_VERSION 17); todos os ciclos reescritos com `substitutoId` por item e regra " cada" nos unilaterais (TEMPLATE_SEED_VERSION 18); migração única que recomeça na Entrada (`SMARTFIT_MIGRATION`, roda de novo ao restaurar backup antigo); teto do prédio e card "Hora da Smartfit" removidos (lado fraco ficou, em `src/lib/lado-fraco.ts`); "Ocupado" / "Não tem aqui" / "Voltar pro …" na sessão + lista de desfazer em Configurações (setting `aparelhosAusentes`); rotina de dia útil nova (lanche 15:30, caminhada 16:00, treino 17:00, cães 18:45, jantar 20:00, skincare 20:30, postura 20:45; variante esteira; LEMBRETES_MIGRACAO 2); formato estruturado de execução (`ExecucaoBlocos`) em todos os exercícios, substitutos, alongamentos e assoalho (MOVEMENT_VERSION 14) | spec `docs/superpowers/specs/2026-11-09-smartfit-jardins-design.md` · plano `docs/superpowers/plans/2026-11-09-smartfit-jardins.md` · ✅ no ar (2026-11-09) |
 | G · Visual e progressão | paleta A clara (texto 2 `#7d5f5d`), card que balança, caixinha com +1, barra que enche; ícone/splash/barra de status claros (`NATIVE_VERSION` 2: **ela reinstala o APK uma vez**); sequência de dias úteis; placas de vitória, queda e desbloqueio; níveis no Hoje e nos lembretes; Conquistas no Progresso; Seu tempo e Diário fora do Hoje | spec `docs/superpowers/specs/2026-11-09-visual-e-progressao-design.md` · plano `docs/superpowers/plans/2026-11-09-visual-e-progressao.md` · ✅ no ar (`af8505d`, 2026-11-10); APK compilou no CI |
-| H · Produtos de Aracaju | kit de custo-benefício pro clima (pesquisa web 2026-11-09/10): kit caro antigo sai (`PRODUCT_SEED_VERSION` 2, só o que ela não mexeu nem comprou), Bepantol/Kelo-Cote fora das costas, adapaleno ter/sex nas costas, protetor de novo às 15h30, aparador no lugar da lâmina (`ROUTINE_SEED_VERSION` 4); seção "Clima de Aracaju" no guia de cabelo (gel forte por último, antirresíduo mensal, boné, teste da água antes de filtro). Meta de água já era 3000 ml. Hipótese de acantose levantada uma vez com ela — decisão dela | ✅ no ar (`b9f28d8`, 2026-11-10) |
+| H · Produtos pro clima | kit de custo-benefício pro clima (pesquisa web 2026-11-09/10): kit caro antigo sai (`PRODUCT_SEED_VERSION` 2, só o que ela não mexeu nem comprou), Bepantol/Kelo-Cote fora das costas, adapaleno ter/sex nas costas, protetor de novo às 15h30, aparador no lugar da lâmina (`ROUTINE_SEED_VERSION` 4); seção de clima quente no guia de cabelo (gel forte por último, antirresíduo mensal, boné, teste da água antes de filtro). Meta de água já era 3000 ml. Hipótese de acantose levantada uma vez com ela — decisão dela | ✅ no ar (`b9f28d8`, 2026-11-10) |
 | I · Cardápio pelo objetivo | 2.200 mantidas (decisão dela); proteína 211 → ~193 (objetivo pede 150-160), lanche pré-treino ~510 kcal com melancia, café com menos carboidrato; 2 opções por refeição (jantar 3) com `dias` — o Hoje e a receita abrem na opção do dia (`variantDoDia`), a lista de compras conta a semana montada; patinho seg/qua/sex (dias de perna), sardinha DE LATA ter/qui (sempre enlatada, decisão dela), acerola no almoço; atum e omelete viraram troca livre (atum ≤2-3x/sem); roteiro de domingo reescrito (79 min); `MEAL_PLAN_VERSION` 17 | ✅ no ar (2026-11-10) |
 | J · Rotina em linha do tempo | spec `docs/superpowers/specs/2026-11-19-rotina-linha-do-tempo-design.md`, plano `docs/superpowers/plans/2026-11-19-rotina-linha-do-tempo.md`. O Hoje vira uma linha do tempo única; a noite tem os blocos dela (jantar 20:15, com ela 21:15, leitura 22:15) e o bloco do app de 20:45 com teto de 30 min (sexta e sábado das 18h em diante são só dela); a fase de cada trilha só sobe quando ela aceita (`fasesAceitas`, `ofertasRecusadas`, "agora não" espera 7 dias); a Entrada avança pela carga; migração `ROTINA_LINHA_MIGRACAO` grava a fase atual de cada trilha e abre o alongamento da noite; aba "Guia" virou "Consulta" (rota `/guia`, sem "Refeições de hoje"); Movimento em Básico / Intermediário / Avançado | ✅ no ar (`00b9485`, 2026-11-23) |
 | K · Estilo em degraus | spec `docs/superpowers/specs/2026-11-23-estilo-em-degraus-design.md`. Aba Estilo com a compra do mês (verba de R$ 100; "comprei" ou "pulei" fecha o mês), itens em degraus 1 a 3 com oferta Aceitar / Agora não pra subir de degrau, paleta dela, "Íntimo" virou "Só seu", e a linha "Estilo do mês" em "Esta semana" no Hoje (só quando há sugestão aberta; sem nome do item, sem caixinha, sem notificação) | ✅ no ar (`67312ed`, 2026-11-24) |
@@ -47,7 +61,7 @@ postura; mama só com implante ou TRH).
 
 ## 2. O essencial sobre a usuária (para não ter que reexplicar)
 
-Pessoa em transição de gênero, 27 anos em setembro, 1,73 m, mora em Aracaju/SE.
+Pessoa em transição de gênero.
 Noiva. Ambiente de moradia não receptivo.
 
 **A mudança que reorganizou tudo:** a terapia hormonal **não tem data**. Não é

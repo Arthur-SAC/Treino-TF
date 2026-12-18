@@ -20,13 +20,17 @@ yarn-error.log*
 
 # Fotos pessoais e capturas de tela — PRIVACIDADE, nunca versionar
 eu/
-objetivo/
+/objetivo/
+imagens/objetivo/
 *.jpg
 *.jpeg
 *.png
 # Exceção: ícone e tela de abertura do APK (gerados do ícone do PWA). Sem eles
 # o CI não acha @drawable/splash e o build do APK quebra.
 !android/app/src/main/res/**/*.png
+# Exceção: ícones do app novo (gerados da flor dela) e as imagens-fonte da flor (só o logo, nada pessoal).
+!novo/src/perfil/publico/icons/*.png
+!docs/logo/gemini/*.jpeg
 
 # APK (2026-09-24)
 dist-app/
@@ -34,3 +38,8 @@ dist-app/
 *.keystore
 android/app/release/
 docs/superpowers/plans/Treino_261114_235748.pdf
+
+.claude/settings.local.json
+
+# arquivos dela na raiz (não versionar)
+*.rar

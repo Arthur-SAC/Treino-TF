@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Treino">
+  <!-- Flor escolhida (Gemini, opção 2), redesenhada em vetor: 8 pétalas com fenda de ponta aguda,
+       8 folhas entre elas, miolo em anel. Só a paleta do tema. Raio externo 200: cabe no círculo
+       de 80% do ícone adaptável (raio 204,8). -->
+  <rect width="512" height="512" rx="112" fill="#F6F0E8"/>
+  <defs>
+    <path id="flor-petala" d="M0 -200C16 -184 35 -156 35 -122C35 -104 30 -88 24 -74A78 78 0 0 0 -24 -74C-30 -88 -35 -104 -35 -122C-35 -156 -16 -184 0 -200Z"/>
+    <path id="flor-fenda" d="M-4.6 -60V-132L0 -137L4.6 -132V-70Z"/>
+    <path id="flor-folha" d="M0 -197C9 -188 19 -175 22 -161L23 -152C18 -138 9 -126 0 -116C-9 -126 -18 -138 -23 -152L-22 -161C-19 -175 -9 -188 0 -197Z"/>
+  </defs>
+  <g transform="translate(256 256)">
+    <g fill="#1F4D3A">
+      <use href="#flor-folha" transform="rotate(22.5)"/><use href="#flor-folha" transform="rotate(67.5)"/>
+      <use href="#flor-folha" transform="rotate(112.5)"/><use href="#flor-folha" transform="rotate(157.5)"/>
+      <use href="#flor-folha" transform="rotate(202.5)"/><use href="#flor-folha" transform="rotate(247.5)"/>
+      <use href="#flor-folha" transform="rotate(292.5)"/><use href="#flor-folha" transform="rotate(337.5)"/>
+    </g>
+    <g fill="#F6F0E8" stroke="#F6F0E8" stroke-width="15" stroke-linejoin="round">
+      <use href="#flor-petala"/><use href="#flor-petala" transform="rotate(45)"/>
+      <use href="#flor-petala" transform="rotate(90)"/><use href="#flor-petala" transform="rotate(135)"/>
+      <use href="#flor-petala" transform="rotate(180)"/><use href="#flor-petala" transform="rotate(225)"/>
+      <use href="#flor-petala" transform="rotate(270)"/><use href="#flor-petala" transform="rotate(315)"/>
+    </g>
+    <g fill="#B3122A">
+      <use href="#flor-petala"/><use href="#flor-petala" transform="rotate(45)"/>
+      <use href="#flor-petala" transform="rotate(90)"/><use href="#flor-petala" transform="rotate(135)"/>
+      <use href="#flor-petala" transform="rotate(180)"/><use href="#flor-petala" transform="rotate(225)"/>
+      <use href="#flor-petala" transform="rotate(270)"/><use href="#flor-petala" transform="rotate(315)"/>
+    </g>
+    <g fill="#F6F0E8">
+      <use href="#flor-fenda"/><use href="#flor-fenda" transform="rotate(45)"/>
+      <use href="#flor-fenda" transform="rotate(90)"/><use href="#flor-fenda" transform="rotate(135)"/>
+      <use href="#flor-fenda" transform="rotate(180)"/><use href="#flor-fenda" transform="rotate(225)"/>
+      <use href="#flor-fenda" transform="rotate(270)"/><use href="#flor-fenda" transform="rotate(315)"/>
+    </g>
+    <circle r="84" fill="#F6F0E8"/>
+    <circle r="67.5" fill="#1F4D3A"/>
+    <circle r="30" fill="#F6F0E8"/>
+  </g>
+</svg>

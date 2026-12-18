@@ -1,0 +1,115 @@
+import { areaDoProduto } from "../lista/areas";
+import { duplicados } from "./ids";
+import type { Catalogo, Id, Lugar, Secao } from "./tipos";
+import type { RegrasDoCatalogo } from "./validar";
+
+const LUGARES: readonly Lugar[] = ["mercado", "farmacia", "online"];
+const SECOES: readonly Secao[] = ["treino", "cardapio", "receitas", "rotina", "produtos", "mural"];
+const SEXTA = 5; // noite livre: nenhum jantar
+const FIM_DE_SEMANA = [0, 6];
+/** Id de área que é rota da Lista. */
+const AREA_RESERVADA = "compras";
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+const ehNumero = (n: number) => typeof n === "number" && Number.isFinite(n);
+const positivo = (n: number) => ehNumero(n) && n > 0;
+const inteiroPositivo = (n: number) => Number.isInteger(n) && n >= 1;
+
+/** Produtos, receitas, cardápios, áreas e murais (E5). Acrescenta em `erros`; chamada pelo `validarCatalogo`. */
+export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: string[]): void {
+  const fases = new Set(c.fases.map((f) => f.id));
+  const atributos = new Set(c.atributos.map((a) => a.id));
+  const produtos = new Map(c.produtos.map((p) => [p.id, p]));
+  const receitas = new Set(c.receitas.map((r) => r.id));
+  const murais = new Set(c.murais.map((m) => m.id));
+  const expoe = (rotulo: string, campo: string, texto: string) => {
+    if (regras.expoe(texto)) erros.push(`${rotulo}: ${campo} visível expõe ("${texto}")`);
+  };
+
+  // Duplicado é por coleção (como na E1); os pinos de todos os murais contam juntos.
+  const colecoes = [
+    c.produtos.map((p) => p.id),
+    c.receitas.map((r) => r.id),
+    c.areas.map((a) => a.id),
+    c.murais.map((m) => m.id),
+    c.murais.flatMap((m) => m.pinos.map((p) => p.id)),
+    ...c.cardapios.map((k) => k.refeicoes.map((r) => r.id)),
+  ];
+  for (const ids of colecoes) for (const id of duplicados(ids)) erros.push(`Id duplicado: "${id}"`);
+
+  const emReceita = new Set(c.receitas.flatMap((r) => r.ingredientes.map((i) => i.produto)));
+  for (const p of c.produtos) {
+    const r = `Produto "${p.id}"`;
+    if (!LUGARES.includes(p.lugar)) erros.push(`${r}: lugar "${p.lugar}" inválido`);
+    if (!ehNumero(p.precoRef) || p.precoRef < 0) erros.push(`${r}: preço inválido (${p.precoRef})`);
+    if (p.duraDias !== undefined && !positivo(p.duraDias)) erros.push(`${r}: duraDias inválido (${p.duraDias})`);
+    if (p.embalagemG !== undefined && !positivo(p.embalagemG)) erros.push(`${r}: embalagemG inválido (${p.embalagemG})`);
+    if (!atributos.has(p.atributo)) erros.push(`${r}: atributo "${p.atributo}" não existe`);
+    expoe(r, "nome", p.nome);
+    if (p.unidade !== "kg" && p.embalagemG === undefined && emReceita.has(p.id)) erros.push(`${r}: vendido em "${p.unidade}" sem embalagemG`);
+    // F30: a busca leva o produto à camada de produtos da área do atributo dele.
+    if (!areaDoProduto(c, p.atributo)) erros.push(`${r}: nenhuma área mostra`);
+  }
+
+  const emCardapio = new Set(c.cardapios.flatMap((k) => k.refeicoes.flatMap((f) => [...(f.receita !== undefined ? [f.receita] : []), ...(f.rodizio ?? [])])));
+  for (const k of c.receitas) {
+    const r = `Receita "${k.id}"`;
+    // F30: a camada de receitas só mostra as do cardápio; fora dele, a receita não tem onde abrir.
+    if (!emCardapio.has(k.id)) erros.push(`${r}: fora de todo cardápio`);
+    if (!inteiroPositivo(k.porcoes)) erros.push(`${r}: porções inválidas (${k.porcoes})`);
+    if (k.passos.length === 0) erros.push(`${r}: sem passos`);
+    if (!positivo(k.kcalPorcao)) erros.push(`${r}: kcal inválida (${k.kcalPorcao})`);
+    if (!ehNumero(k.proteinaPorcao) || k.proteinaPorcao < 0) erros.push(`${r}: proteína inválida (${k.proteinaPorcao})`);
+    expoe(r, "nome", k.nome);
+    for (const i of k.ingredientes) {
+      const p = produtos.get(i.produto);
+      if (!p) erros.push(`${r}: produto "${i.produto}" não existe`);
+      else if (p.atributo !== regras.atributoComida) erros.push(`${r}: "${i.produto}" não é produto de comida`);
+      if (!positivo(i.gramas)) erros.push(`${r}: "${i.produto}" com gramas inválidas (${i.gramas})`);
+    }
+  }
+
+  const cardapiosVistos = new Set<Id>();
+  for (const k of c.cardapios) {
+    const r = `Cardápio "${k.fase}"`;
+    if (!fases.has(k.fase)) erros.push(`${r}: fase não existe`);
+    if (cardapiosVistos.has(k.fase)) erros.push(`${r}: repetido`);
+    cardapiosVistos.add(k.fase);
+    for (const f of k.refeicoes) {
+      for (const d of f.dias) if (!Number.isInteger(d) || d < 0 || d > 6) erros.push(`${r}: "${f.id}" dia ${d} inválido`);
+      if (!inteiroPositivo(f.porcoes)) erros.push(`${r}: "${f.id}" porções inválidas (${f.porcoes})`);
+      if ((f.receita !== undefined) === (f.rodizio !== undefined) || f.rodizio?.length === 0) {
+        erros.push(`${r}: "${f.id}" precisa de receita ou rodízio (só um)`);
+      }
+      for (const id of [...(f.receita !== undefined ? [f.receita] : []), ...(f.rodizio ?? [])]) {
+        if (!receitas.has(id)) erros.push(`${r}: "${f.id}" receita "${id}" não existe`);
+      }
+      if (f.fimDeSemana) {
+        if (f.dias.length === 0) erros.push(`${r}: "${f.id}" é de fim de semana mas não tem dia`);
+        for (const d of f.dias) if (!FIM_DE_SEMANA.includes(d)) erros.push(`${r}: "${f.id}" é de fim de semana mas tem dia ${d}`);
+      }
+      if (f.momento === "jantar" && f.dias.includes(SEXTA)) erros.push(`${r}: jantar na sexta (noite livre) em "${f.id}"`);
+    }
+  }
+
+  for (const a of c.areas) {
+    const r = `Área "${a.id}"`;
+    if (a.id === AREA_RESERVADA) erros.push(`${r}: id reservado`);
+    expoe(r, "nome", a.nome);
+    expoe(r, "resumo", a.resumo);
+    if (a.secoes.length === 0) erros.push(`${r}: sem seção`);
+    for (const s of a.secoes) if (!SECOES.includes(s)) erros.push(`${r}: seção "${s}" inválida`);
+    for (const id of a.atributos) if (!atributos.has(id)) erros.push(`${r}: atributo "${id}" não existe`);
+    for (const id of a.murais ?? []) if (!murais.has(id)) erros.push(`${r}: mural "${id}" não existe`);
+  }
+
+  for (const m of c.murais) {
+    expoe(`Mural "${m.id}"`, "nome", m.nome);
+    for (const p of m.pinos) {
+      const r = `Pino "${p.id}"`;
+      expoe(r, "título", p.titulo);
+      for (const cor of p.cores ?? []) if (!HEX.test(cor)) erros.push(`${r}: cor "${cor}" inválida`);
+      if (p.link !== undefined && !p.link.startsWith("https://")) erros.push(`${r}: link precisa ser https`);
+    }
+  }
+}

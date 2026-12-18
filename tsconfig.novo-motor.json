@@ -1,0 +1,13 @@
+{
+  // O motor (novo/src fora de perfil/) e os testes dele, com o perfil de exemplo no lugar de @perfil.
+  "extends": "./tsconfig.novo.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.novo-motor.tsbuildinfo",
+    "paths": { "@/*": ["novo/src/*"], "@perfil": ["novo/tests/exemplo/perfil.ts"] }
+  },
+  "include": ["novo/src", "novo/tests"],
+  "exclude": [
+    "novo/src/perfil",
+    "novo/tests/perfil"
+  ]
+}

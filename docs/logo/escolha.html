@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino — escolha do logo</title>
+<style>
+  :root{--creme:#F6F0E8;--vermelho:#B3122A;--verde:#1F4D3A;--escuro:#1E1A17;--tinta:#2A2420}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--creme);color:var(--tinta);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:32px 32px 8px;max-width:1100px}
+  h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:700;margin:0 0 6px}
+  h1{font-size:34px;color:var(--vermelho)}
+  h2{font-size:24px}
+  header p{margin:4px 0;max-width:70ch}
+  section{padding:24px 32px 32px}
+  section.escuro{background:var(--escuro);color:var(--creme)}
+  section.escuro .conc{color:#CFC6BB}
+  .rolar{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:28px 18px;margin-left:-28px}
+  thead th{text-align:left;vertical-align:top;width:540px;min-width:220px}
+  .nome{display:block;font-family:Georgia,serif;font-size:20px;font-weight:700}
+  .conc{display:block;font-weight:400;font-size:14px;color:#5B5048;max-width:42ch}
+  th.tam{font-weight:600;font-size:13px;text-align:right;white-space:nowrap;vertical-align:middle;opacity:.7}
+  td{vertical-align:middle}
+  td>svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.14))}
+  .mask{border-radius:50%;overflow:hidden;display:flex;outline:1px dashed rgba(127,127,127,.6);outline-offset:3px}
+  .mask svg{flex:none}
+  .gem{display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:22%}
+  .gem.mask{border-radius:50%}
+  .gem img{width:100%;height:100%;object-fit:cover}
+  .gem.vazio{border:2px dashed rgba(127,127,127,.6)}
+  .aviso{margin-top:6px;padding:10px 12px;border:2px dashed rgba(127,127,127,.6);border-radius:12px;font-size:13px;font-weight:400;max-width:30ch;word-break:break-word}
+  section.escolhida{border-bottom:2px solid rgba(127,127,127,.35)}
+  img.solto{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.14))}
+  section.escolhida thead th{width:auto;min-width:0}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="p1" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#B3122A"/><g transform="translate(12 -10)">
+    <path fill="#F6F0E8" d="M120 140H352V220C348 204 334 196 316 196H270V350C270 366 282 376 300 378V392H176V378C194 376 206 366 206 350V196H156C138 196 124 204 120 220Z"/>
+    <circle cx="340" cy="362" r="30" fill="#1F4D3A" stroke="#F6F0E8" stroke-width="10"/>
+  </g></symbol>
+<symbol id="p1-cheio" viewBox="0 0 512 512"><rect width="512" height="512" fill="#B3122A"/><g transform="translate(12 -10)">
+    <path fill="#F6F0E8" d="M120 140H352V220C348 204 334 196 316 196H270V350C270 366 282 376 300 378V392H176V378C194 376 206 366 206 350V196H156C138 196 124 204 120 220Z"/>
+    <circle cx="340" cy="362" r="30" fill="#1F4D3A" stroke="#F6F0E8" stroke-width="10"/>
+  </g></symbol>
+<symbol id="p2" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#F6F0E8"/><g fill="none" stroke-width="52" stroke-linecap="round">
+    <g stroke="#B3122A">
+      <path d="M225.9 109.1A150 150 0 0 1 286.1 109.1"/>
+      <path d="M352.1 140.8A150 150 0 0 1 389.7 187.9"/>
+      <path d="M406 259.3A150 150 0 0 1 392.6 318.1"/>
+      <path d="M346.9 375.3A150 150 0 0 1 292.6 401.5"/>
+      <path d="M219.4 401.5A150 150 0 0 1 165.1 375.3"/>
+    </g>
+    <g stroke="#1F4D3A">
+      <path d="M119.4 318.1A150 150 0 0 1 106 259.3"/>
+      <path d="M122.3 187.9A150 150 0 0 1 159.9 140.8"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="#B3122A"/></symbol>
+<symbol id="p2-cheio" viewBox="0 0 512 512"><rect width="512" height="512" fill="#F6F0E8"/><g fill="none" stroke-width="52" stroke-linecap="round">
+    <g stroke="#B3122A">
+      <path d="M225.9 109.1A150 150 0 0 1 286.1 109.1"/>
+      <path d="M352.1 140.8A150 150 0 0 1 389.7 187.9"/>
+      <path d="M406 259.3A150 150 0 0 1 392.6 318.1"/>
+      <path d="M346.9 375.3A150 150 0 0 1 292.6 401.5"/>
+      <path d="M219.4 401.5A150 150 0 0 1 165.1 375.3"/>
+    </g>
+    <g stroke="#1F4D3A">
+      <path d="M119.4 318.1A150 150 0 0 1 106 259.3"/>
+      <path d="M122.3 187.9A150 150 0 0 1 159.9 140.8"/>
+    </g>
+  </g>
+  <circle cx="256" cy="256" r="46" fill="#B3122A"/></symbol>
+<symbol id="p3" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#1F4D3A"/><g fill="#F6F0E8">
+    <path d="M200 300L252 318L216 428L192 403L162 414Z"/>
+    <path d="M312 300L260 318L296 428L320 403L350 414Z"/>
+  </g>
+  <path fill="#B3122A" d="M256 91.4L261.2 92.6L266.1 96.2L270.6 100.8L274.9 104.8L279.3 106.9L284.2 106.5L289.7 104.3L295.8 101.6L301.7 100L307 100.8L311.2 104.2L314.2 109.7L316.5 116L318.8 121.6L321.9 125.4L326.3 127.2L332.1 127.5L338.4 127.5L344.4 128.4L348.8 131.2L351.2 136L351.7 142.3L351.2 149L351 155L352.3 159.7L355.7 162.9L360.8 165.3L366.7 167.6L371.9 170.6L375 174.7L375.5 179.9L373.7 185.8L370.9 191.6L368.6 197L368.3 201.7L370.5 205.9L374.7 210L379.5 214.3L383.5 219L385.1 224L383.9 229L380.3 233.8L375.8 238.2L371.9 242.4L370.1 246.7L370.7 251.5L373.2 257L376.2 263L378.1 269L377.7 274.4L374.7 278.7L369.6 281.9L363.6 284.3L358.4 286.7L354.9 290.1L353.5 294.8L353.5 300.8L353.7 307.5L353 313.7L350.4 318.4L345.7 321L339.5 321.8L332.9 321.6L326.9 321.6L322.2 323.1L318.9 326.6L316.4 331.9L314 337.9L310.9 343L306.6 346.1L301.2 346.5L295.2 344.6L289.2 341.6L283.6 339.1L278.8 338.5L274.4 340.3L270.2 344.1L265.8 348.7L261 352.2L256 353.4L251 351.7L246.3 347.8L241.9 342.8L237.8 338.6L233.6 336.4L229 336.7L223.6 338.9L217.8 341.6L212 343.3L206.8 342.8L202.7 339.7L199.7 334.5L197.4 328.6L195.1 323.4L191.9 320L187.2 318.7L181.2 318.8L174.6 319.3L168.3 318.8L163.5 316.5L160.7 312.1L159.8 306.2L159.8 299.8L159.5 294.1L157.7 289.7L153.9 286.6L148.2 284.4L141.9 282.1L136.4 279.2L132.9 275L132.2 269.7L133.7 263.7L136.3 257.7L138.5 252.2L138.8 247.3L136.7 242.9L132.7 238.6L128 234.1L124.4 229.2L123.1 224L124.7 218.8L128.7 214L133.8 209.5L138.2 205.3L140.6 201L140.5 196.3L138.6 190.9L136.2 185.1L134.8 179.3L135.7 174.2L139.2 170.1L144.7 167.3L151 165.2L156.6 163.1L160.3 160.1L162 155.7L162.1 150L161.9 143.6L162.6 137.6L165.1 133.1L169.7 130.6L175.7 129.9L182.1 130.2L187.8 130.1L192.2 128.5L195.2 124.8L197.4 119.3L199.5 113L202.3 107.5L206.3 104L211.4 103.2L217.2 104.6L223 107L228.4 108.9L233.1 109L237.4 106.6L241.6 102.2L246 97.1L250.9 93.1Z"/>
+  <circle cx="256" cy="224" r="98" fill="none" stroke="#F6F0E8" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 14"/>
+  <path d="M208 228L242 260L306 194" fill="none" stroke="#F6F0E8" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="p3-cheio" viewBox="0 0 512 512"><rect width="512" height="512" fill="#1F4D3A"/><g fill="#F6F0E8">
+    <path d="M200 300L252 318L216 428L192 403L162 414Z"/>
+    <path d="M312 300L260 318L296 428L320 403L350 414Z"/>
+  </g>
+  <path fill="#B3122A" d="M256 91.4L261.2 92.6L266.1 96.2L270.6 100.8L274.9 104.8L279.3 106.9L284.2 106.5L289.7 104.3L295.8 101.6L301.7 100L307 100.8L311.2 104.2L314.2 109.7L316.5 116L318.8 121.6L321.9 125.4L326.3 127.2L332.1 127.5L338.4 127.5L344.4 128.4L348.8 131.2L351.2 136L351.7 142.3L351.2 149L351 155L352.3 159.7L355.7 162.9L360.8 165.3L366.7 167.6L371.9 170.6L375 174.7L375.5 179.9L373.7 185.8L370.9 191.6L368.6 197L368.3 201.7L370.5 205.9L374.7 210L379.5 214.3L383.5 219L385.1 224L383.9 229L380.3 233.8L375.8 238.2L371.9 242.4L370.1 246.7L370.7 251.5L373.2 257L376.2 263L378.1 269L377.7 274.4L374.7 278.7L369.6 281.9L363.6 284.3L358.4 286.7L354.9 290.1L353.5 294.8L353.5 300.8L353.7 307.5L353 313.7L350.4 318.4L345.7 321L339.5 321.8L332.9 321.6L326.9 321.6L322.2 323.1L318.9 326.6L316.4 331.9L314 337.9L310.9 343L306.6 346.1L301.2 346.5L295.2 344.6L289.2 341.6L283.6 339.1L278.8 338.5L274.4 340.3L270.2 344.1L265.8 348.7L261 352.2L256 353.4L251 351.7L246.3 347.8L241.9 342.8L237.8 338.6L233.6 336.4L229 336.7L223.6 338.9L217.8 341.6L212 343.3L206.8 342.8L202.7 339.7L199.7 334.5L197.4 328.6L195.1 323.4L191.9 320L187.2 318.7L181.2 318.8L174.6 319.3L168.3 318.8L163.5 316.5L160.7 312.1L159.8 306.2L159.8 299.8L159.5 294.1L157.7 289.7L153.9 286.6L148.2 284.4L141.9 282.1L136.4 279.2L132.9 275L132.2 269.7L133.7 263.7L136.3 257.7L138.5 252.2L138.8 247.3L136.7 242.9L132.7 238.6L128 234.1L124.4 229.2L123.1 224L124.7 218.8L128.7 214L133.8 209.5L138.2 205.3L140.6 201L140.5 196.3L138.6 190.9L136.2 185.1L134.8 179.3L135.7 174.2L139.2 170.1L144.7 167.3L151 165.2L156.6 163.1L160.3 160.1L162 155.7L162.1 150L161.9 143.6L162.6 137.6L165.1 133.1L169.7 130.6L175.7 129.9L182.1 130.2L187.8 130.1L192.2 128.5L195.2 124.8L197.4 119.3L199.5 113L202.3 107.5L206.3 104L211.4 103.2L217.2 104.6L223 107L228.4 108.9L233.1 109L237.4 106.6L241.6 102.2L246 97.1L250.9 93.1Z"/>
+  <circle cx="256" cy="224" r="98" fill="none" stroke="#F6F0E8" stroke-width="6" stroke-linecap="round" stroke-dasharray="0.1 14"/>
+  <path d="M208 228L242 260L306 194" fill="none" stroke="#F6F0E8" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<section class="escolhida" id="final">
+  <h1>Final: a sua flor</h1>
+  <p>Os ícones do app saíram da <strong>sua</strong> imagem do Gemini: cada pixel foi encaixado numa das três cores do app (vermelho <code>#B3122A</code>, creme <code>#F6F0E8</code>, verde <code>#1F4D3A</code>), recortado justo na flor e reduzido. A flor ocupa 80% do ícone normal; no adaptável ela fica menor (70%) pra caber inteira no círculo.</p>
+  <p>O vetor mestre (<code>logo.svg</code>) e o favicon são redesenhos em vetor das suas duas imagens. Confira se nada mudou de jeito, principalmente em 48 px (tela do celular) e 16 px (aba do navegador).</p>
+  <div class="rolar"><table><thead><tr><th></th><th><span class="nome">Sua flor</span><span class="conc">Gemini, a imagem que você escolheu</span></th><th><span class="nome">PNG do app</span><span class="conc">gerado da sua imagem, só nas 3 cores</span></th><th><span class="nome">Vetor mestre</span><span class="conc">logo.svg, redesenhado em vetor</span></th><th><span class="nome">Sua flor pequena</span><span class="conc">Gemini, versão simples</span></th><th><span class="nome">Favicon</span><span class="conc">favicon.svg, vai na aba do navegador</span></th><th><span class="nome">Ícone adaptável</span><span class="conc">o pior corte do Android (círculo)</span></th></tr></thead><tbody>
+<tr><th class="tam">512 px</th><td><img class="solto" src="gemini/flor.jpeg" width="512" height="512" alt="" style="width:512px;height:512px"></td><td><img class="solto" src="../../novo/public/icons/icone-512.png" width="512" height="512" alt="" style="width:512px;height:512px"></td><td><img class="solto" src="../../novo/public/icons/logo.svg" width="512" height="512" alt="" style="width:512px;height:512px"></td><td><img class="solto" src="gemini/flor-pequena.jpeg" width="512" height="512" alt="" style="width:512px;height:512px"></td><td><img class="solto" src="../../novo/public/icons/favicon.svg" width="512" height="512" alt="" style="width:512px;height:512px"></td><td><div class="mask" style="width:512px;height:512px"><img src="../../novo/public/icons/icone-maskable-512.png" width="512" height="512" alt=""></div></td></tr>
+<tr><th class="tam">192 px</th><td><img class="solto" src="gemini/flor.jpeg" width="192" height="192" alt="" style="width:192px;height:192px"></td><td><img class="solto" src="../../novo/public/icons/icone-192.png" width="192" height="192" alt="" style="width:192px;height:192px"></td><td><img class="solto" src="../../novo/public/icons/logo.svg" width="192" height="192" alt="" style="width:192px;height:192px"></td><td><img class="solto" src="gemini/flor-pequena.jpeg" width="192" height="192" alt="" style="width:192px;height:192px"></td><td><img class="solto" src="../../novo/public/icons/favicon.svg" width="192" height="192" alt="" style="width:192px;height:192px"></td><td><div class="mask" style="width:192px;height:192px"><img src="../../novo/public/icons/icone-maskable-512.png" width="192" height="192" alt=""></div></td></tr>
+<tr><th class="tam">48 px</th><td><img class="solto" src="gemini/flor.jpeg" width="48" height="48" alt="" style="width:48px;height:48px"></td><td><img class="solto" src="../../novo/public/icons/icone-192.png" width="48" height="48" alt="" style="width:48px;height:48px"></td><td><img class="solto" src="../../novo/public/icons/logo.svg" width="48" height="48" alt="" style="width:48px;height:48px"></td><td><img class="solto" src="gemini/flor-pequena.jpeg" width="48" height="48" alt="" style="width:48px;height:48px"></td><td><img class="solto" src="../../novo/public/icons/favicon.svg" width="48" height="48" alt="" style="width:48px;height:48px"></td><td><div class="mask" style="width:48px;height:48px"><img src="../../novo/public/icons/icone-maskable-512.png" width="48" height="48" alt=""></div></td></tr>
+<tr><th class="tam">16 px</th><td><img class="solto" src="gemini/flor.jpeg" width="16" height="16" alt="" style="width:16px;height:16px"></td><td><img class="solto" src="../../novo/public/icons/icone-192.png" width="16" height="16" alt="" style="width:16px;height:16px"></td><td><img class="solto" src="../../novo/public/icons/logo.svg" width="16" height="16" alt="" style="width:16px;height:16px"></td><td><img class="solto" src="gemini/flor-pequena.jpeg" width="16" height="16" alt="" style="width:16px;height:16px"></td><td><img class="solto" src="../../novo/public/icons/favicon.svg" width="16" height="16" alt="" style="width:16px;height:16px"></td><td><div class="mask" style="width:16px;height:16px"><img src="../../novo/public/icons/icone-maskable-512.png" width="16" height="16" alt=""></div></td></tr>
+</tbody></table></div>
+</section>
+<section class="escolhida">
+  <h2>Rascunho anterior: a primeira redesenha (antes das suas imagens finais)</h2>
+  <p>A Opção 2 do Gemini, redesenhada do zero em vetor: oito pétalas iguais, cada uma com o traço de dentro, oito folhas verdes entre elas e o miolo em anel. Só as três cores do app: vermelho <code>#B3122A</code>, creme <code>#F6F0E8</code> e verde-floresta <code>#1F4D3A</code>.</p>
+  <p>Na coluna creme, em 16 px (aba do navegador), entra a versão simplificada que vira o favicon: sem folhas e sem o traço das pétalas, que nesse tamanho viram sujeira. O círculo mostra o pior corte do Android: só os 80% do meio aparecem, e a flor inteira cabe.</p>
+  <div class="rolar"><table><thead><tr><th></th><th><span class="nome">Original do Gemini</span><span class="conc">fundo creme</span></th><th><span class="nome">Redesenhada</span><span class="conc">fundo creme</span></th><th><span class="nome">Original do Gemini</span><span class="conc">fundo vermelho</span></th><th><span class="nome">Redesenhada</span><span class="conc">fundo vermelho</span></th><th><span class="nome">No círculo</span><span class="conc">creme</span></th><th><span class="nome">No círculo</span><span class="conc">vermelho</span></th></tr></thead><tbody><tr><th class="tam">512 px</th><td><img class="solto" src="gemini/flor.jpeg" width="512" height="512" alt="Original do Gemini" style="width:512px;height:512px"></td><td><img class="solto" src="flor.svg" width="512" height="512" alt=""></td><td><img class="solto" src="gemini/flor-vermelho.jpeg" width="512" height="512" alt="Original do Gemini" style="width:512px;height:512px"></td><td><img class="solto" src="flor-vermelho.svg" width="512" height="512" alt=""></td><td><div class="mask" style="width:512px;height:512px"><img src="flor.svg" width="640" height="640" style="margin:-64px;max-width:none" alt=""></div></td><td><div class="mask" style="width:512px;height:512px"><img src="flor-vermelho.svg" width="640" height="640" style="margin:-64px;max-width:none" alt=""></div></td></tr><tr><th class="tam">192 px</th><td><img class="solto" src="gemini/flor.jpeg" width="192" height="192" alt="Original do Gemini" style="width:192px;height:192px"></td><td><img class="solto" src="flor.svg" width="192" height="192" alt=""></td><td><img class="solto" src="gemini/flor-vermelho.jpeg" width="192" height="192" alt="Original do Gemini" style="width:192px;height:192px"></td><td><img class="solto" src="flor-vermelho.svg" width="192" height="192" alt=""></td><td><div class="mask" style="width:192px;height:192px"><img src="flor.svg" width="240" height="240" style="margin:-24px;max-width:none" alt=""></div></td><td><div class="mask" style="width:192px;height:192px"><img src="flor-vermelho.svg" width="240" height="240" style="margin:-24px;max-width:none" alt=""></div></td></tr><tr><th class="tam">48 px</th><td><img class="solto" src="gemini/flor.jpeg" width="48" height="48" alt="Original do Gemini" style="width:48px;height:48px"></td><td><img class="solto" src="flor.svg" width="48" height="48" alt=""></td><td><img class="solto" src="gemini/flor-vermelho.jpeg" width="48" height="48" alt="Original do Gemini" style="width:48px;height:48px"></td><td><img class="solto" src="flor-vermelho.svg" width="48" height="48" alt=""></td><td><div class="mask" style="width:48px;height:48px"><img src="flor.svg" width="60" height="60" style="margin:-6px;max-width:none" alt=""></div></td><td><div class="mask" style="width:48px;height:48px"><img src="flor-vermelho.svg" width="60" height="60" style="margin:-6px;max-width:none" alt=""></div></td></tr><tr><th class="tam">16 px</th><td><img class="solto" src="gemini/flor.jpeg" width="16" height="16" alt="Original do Gemini" style="width:16px;height:16px"></td><td><img class="solto" src="flor-pequena.svg" width="16" height="16" alt=""></td><td><img class="solto" src="gemini/flor-vermelho.jpeg" width="16" height="16" alt="Original do Gemini" style="width:16px;height:16px"></td><td><img class="solto" src="flor-vermelho.svg" width="16" height="16" alt=""></td><td><div class="mask" style="width:16px;height:16px"><img src="flor-pequena.svg" width="20" height="20" style="margin:-2px;max-width:none" alt=""></div></td><td><div class="mask" style="width:16px;height:16px"><img src="flor-vermelho.svg" width="20" height="20" style="margin:-2px;max-width:none" alt=""></div></td></tr></tbody></table></div>
+</section>
+<header>
+  <h2>As outras propostas (antes da escolha)</h2>
+  <p>Três direções diferentes das do Gemini, só com a paleta do app (vermelho, creme, verde-floresta). Cada uma aparece em 512, 192, 48 e 16 px: o tamanho de 48 é o ícone na tela do celular; o de 16 é a aba do navegador.</p>
+  <p>Diga qual é a sua, se quer ajustar uma, misturar duas ou usar a do Gemini.</p>
+</header>
+<section>
+  <h2>No fundo creme</h2>
+  <div class="rolar"><table><thead><tr><th></th><th><span class="nome">T com ponto</span><span class="conc">O “T” serifado dos títulos, desenhado à mão em caminho, com o ponto verde de “feito”.</span></th><th><span class="nome">Semana</span><span class="conc">Sete cápsulas em volta, uma por dia (cinco de treino, duas verdes), com o Hoje no centro.</span></th><th><span class="nome">Selo de missão</span><span class="conc">Lacre vermelho com check e fitas de medalha: a missão do dia cumprida, com cara de RPG.</span></th></tr></thead><tbody><tr><th class="tam">512 px</th><td><svg width="512" height="512" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="512" height="512" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="512" height="512" aria-hidden="true"><use href="#p3"/></svg></td></tr><tr><th class="tam">192 px</th><td><svg width="192" height="192" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="192" height="192" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="192" height="192" aria-hidden="true"><use href="#p3"/></svg></td></tr><tr><th class="tam">48 px</th><td><svg width="48" height="48" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="48" height="48" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="48" height="48" aria-hidden="true"><use href="#p3"/></svg></td></tr><tr><th class="tam">16 px</th><td><svg width="16" height="16" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="16" height="16" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="16" height="16" aria-hidden="true"><use href="#p3"/></svg></td></tr></tbody></table></div>
+</section>
+<section class="escuro">
+  <h2>No fundo escuro</h2>
+  <div class="rolar"><table><thead><tr><th></th><th><span class="nome">T com ponto</span><span class="conc">O “T” serifado dos títulos, desenhado à mão em caminho, com o ponto verde de “feito”.</span></th><th><span class="nome">Semana</span><span class="conc">Sete cápsulas em volta, uma por dia (cinco de treino, duas verdes), com o Hoje no centro.</span></th><th><span class="nome">Selo de missão</span><span class="conc">Lacre vermelho com check e fitas de medalha: a missão do dia cumprida, com cara de RPG.</span></th></tr></thead><tbody><tr><th class="tam">512 px</th><td><svg width="512" height="512" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="512" height="512" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="512" height="512" aria-hidden="true"><use href="#p3"/></svg></td></tr><tr><th class="tam">192 px</th><td><svg width="192" height="192" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="192" height="192" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="192" height="192" aria-hidden="true"><use href="#p3"/></svg></td></tr><tr><th class="tam">48 px</th><td><svg width="48" height="48" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="48" height="48" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="48" height="48" aria-hidden="true"><use href="#p3"/></svg></td></tr><tr><th class="tam">16 px</th><td><svg width="16" height="16" aria-hidden="true"><use href="#p1"/></svg></td><td><svg width="16" height="16" aria-hidden="true"><use href="#p2"/></svg></td><td><svg width="16" height="16" aria-hidden="true"><use href="#p3"/></svg></td></tr></tbody></table></div>
+</section>
+<section>
+  <h2>Dentro do círculo do ícone adaptável</h2>
+  <p>É o pior corte que o Android faz: só os 80% do meio aparecem. Nada importante pode ficar de fora.</p>
+  <div class="rolar"><table><thead><tr><th></th><th><span class="nome">T com ponto</span><span class="conc">O “T” serifado dos títulos, desenhado à mão em caminho, com o ponto verde de “feito”.</span></th><th><span class="nome">Semana</span><span class="conc">Sete cápsulas em volta, uma por dia (cinco de treino, duas verdes), com o Hoje no centro.</span></th><th><span class="nome">Selo de missão</span><span class="conc">Lacre vermelho com check e fitas de medalha: a missão do dia cumprida, com cara de RPG.</span></th></tr></thead><tbody><tr><th class="tam">512 px</th><td><div class="mask" style="width:512px;height:512px"><svg width="640" height="640" style="margin:-64px" aria-hidden="true"><use href="#p1-cheio"/></svg></div></td><td><div class="mask" style="width:512px;height:512px"><svg width="640" height="640" style="margin:-64px" aria-hidden="true"><use href="#p2-cheio"/></svg></div></td><td><div class="mask" style="width:512px;height:512px"><svg width="640" height="640" style="margin:-64px" aria-hidden="true"><use href="#p3-cheio"/></svg></div></td></tr><tr><th class="tam">192 px</th><td><div class="mask" style="width:192px;height:192px"><svg width="240" height="240" style="margin:-24px" aria-hidden="true"><use href="#p1-cheio"/></svg></div></td><td><div class="mask" style="width:192px;height:192px"><svg width="240" height="240" style="margin:-24px" aria-hidden="true"><use href="#p2-cheio"/></svg></div></td><td><div class="mask" style="width:192px;height:192px"><svg width="240" height="240" style="margin:-24px" aria-hidden="true"><use href="#p3-cheio"/></svg></div></td></tr><tr><th class="tam">48 px</th><td><div class="mask" style="width:48px;height:48px"><svg width="60" height="60" style="margin:-6px" aria-hidden="true"><use href="#p1-cheio"/></svg></div></td><td><div class="mask" style="width:48px;height:48px"><svg width="60" height="60" style="margin:-6px" aria-hidden="true"><use href="#p2-cheio"/></svg></div></td><td><div class="mask" style="width:48px;height:48px"><svg width="60" height="60" style="margin:-6px" aria-hidden="true"><use href="#p3-cheio"/></svg></div></td></tr><tr><th class="tam">16 px</th><td><div class="mask" style="width:16px;height:16px"><svg width="20" height="20" style="margin:-2px" aria-hidden="true"><use href="#p1-cheio"/></svg></div></td><td><div class="mask" style="width:16px;height:16px"><svg width="20" height="20" style="margin:-2px" aria-hidden="true"><use href="#p2-cheio"/></svg></div></td><td><div class="mask" style="width:16px;height:16px"><svg width="20" height="20" style="margin:-2px" aria-hidden="true"><use href="#p3-cheio"/></svg></div></td></tr></tbody></table></div>
+</section>
+</body>
+</html>
