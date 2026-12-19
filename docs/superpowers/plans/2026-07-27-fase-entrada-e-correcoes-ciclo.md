@@ -1249,7 +1249,7 @@ git commit -m "fix(nutricao): superávit só é liberado com cintura <= 88 cm; s
 | C1 · superávit condicionado à cintura | 8 |
 | Testes da seção "Testes" da spec | 1, 3, 4, 6, 8 |
 
-Fora de escopo deste plano, conforme a spec: C2 (marcos honestos), C3 (passos e `activeBreakCount`), C4 (rotina do dia real), C5 (comida fácil de Aracaju), C6 (meta de sono) e todo o Bloco D (barba, voz, cabelo, postura, exame, medição). Cada um vira plano próprio.
+Fora de escopo deste plano, conforme a spec: C2 (marcos honestos), C3 (passos e `activeBreakCount`), C4 (rotina do dia real), C5 (comida fácil daqui), C6 (meta de sono) e todo o Bloco D (barba, voz, cabelo, postura, exame, medição). Cada um vira plano próprio.
 
 **Placeholders:** nenhum. Todo step de código traz o código.
 

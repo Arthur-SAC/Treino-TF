@@ -5,10 +5,11 @@ import { Link, useSearchParams } from "react-router-dom";
 import { PERFIL } from "@perfil";
 import { CATALOGO } from "../catalogo";
 import { ultimasCompras, useCompradosDaSemana } from "../dados/compras";
+import { useNiveisAtuais } from "../dados/contexto";
 import { useAncoraFimDeSemana } from "../dados/fim-de-semana";
 import { buscar, type TipoResultado } from "../lista/busca";
 import { comprasDaSemana, resumoCompras } from "../lista/compras";
-import { semanaISO } from "../rotina/data";
+import { semanaDasCompras } from "../lista/semana";
 import { useDia } from "../rotina/useDia";
 import { useHoje } from "../rotina/useHoje";
 import { CARD, PRESSIONA, SOMBRA_CARD } from "../ui/estilos";
@@ -24,20 +25,22 @@ const ROTULO_TIPO: Record<TipoResultado, string> = {
   produto: "Produto",
   receita: "Receita",
   medida: "Medida",
+  guia: "Guia",
 };
 
 const itens = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
 
-/** Quantos itens da semana faltam comprar; `undefined` enquanto a fase, a âncora ou as compras carregam. */
+/** Quantos itens da semana faltam comprar; `undefined` enquanto a fase, a âncora, as compras ou os níveis carregam. */
 function useFaltaComprar(hoje: string, fase: string | undefined): number | undefined {
-  const semana = semanaISO(hoje);
+  const semana = semanaDasCompras(hoje);
   const ancora = useAncoraFimDeSemana();
   const comprados = useCompradosDaSemana(semana);
   const ultima = useLiveQuery(() => ultimasCompras(), []);
+  const niveis = useNiveisAtuais(hoje); // a mesma conta da Compras: produto acima do nível não falta
   return useMemo(() => {
-    if (fase === undefined || ancora === undefined || comprados === undefined || ultima === undefined) return undefined;
-    return resumoCompras(comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima }), comprados, 0).itensFaltando;
-  }, [fase, semana, ancora, comprados, ultima]);
+    if (fase === undefined || ancora === undefined || comprados === undefined || ultima === undefined || niveis === undefined) return undefined;
+    return resumoCompras(comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima, niveis }), comprados, 0).itensFaltando;
+  }, [fase, semana, ancora, comprados, ultima, niveis]);
 }
 
 // A grade entra em escalonamento curto só na primeira vez que aparece no uso do app: voltar pra Lista (ou limpar a

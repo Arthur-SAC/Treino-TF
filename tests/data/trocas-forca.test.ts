@@ -3,7 +3,7 @@ import { ALL_TEMPLATES } from "../../src/data/all-templates";
 import { EXERCISES } from "../../src/data/exercises-seed";
 
 // A tabela congelada de contagem e duração da hipertrofia/refinamento/manutenção
-// saiu em 2026-11-09: os ciclos foram reescritos pra Smartfit Jardins e a regra
+// saiu em 2026-11-09: os ciclos foram reescritos pra Smartfit e a regra
 // passou a ser ≤ 60 min pelo estimador (tests/data/fase2-smartfit.test.ts).
 describe("as trocas não fazem a sessão crescer", () => {
   it("o goblet saiu do limbo — estava no catálogo sem estar em treino nenhum", () => {

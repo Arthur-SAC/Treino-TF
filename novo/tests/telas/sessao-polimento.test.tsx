@@ -11,7 +11,7 @@ import { BarraDescanso, POSICAO_DESCANSO, RESERVA_DESCANSO } from "@/treino/Barr
 import { GRADE_LINHA } from "@/treino/LinhaSerie";
 import { POSICAO_TOAST, RESERVA_TOAST } from "@/ui/Desfazer";
 import { TEMA } from "@/ui/tema";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 const QUARTA_17H = new Date("2026-12-16T17:00:00");
 const PX = 16; // 1rem
@@ -189,7 +189,7 @@ describe("sessão: polimento (320 a 360 px, movimento reduzido, toque, camadas)"
     for (const t of PERFIL.catalogo.treinos.map((x) => x.id)) {
       const r = montar(`/treino/${t}`);
       await waitFor(() => expect(screen.getAllByRole("button", { name: /como fazer/ }).length).toBeGreaterThan(0));
-      expect(PERFIL.expoe(document.body.textContent ?? "")).toBe(false);
+      expect(textosParaDiscricao().some((t) => PERFIL.expoe(t))).toBe(false);
       for (const el of screen.getAllByRole("button")) expect(PERFIL.expoe(el.getAttribute("aria-label") ?? "")).toBe(false);
       r.unmount();
     }

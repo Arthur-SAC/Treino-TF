@@ -1,10 +1,13 @@
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { useLembretes } from "./nativo/useLembretes";
 import { BarraAbas } from "./ui/BarraAbas";
 import { ProvedorDesfazer } from "./ui/Desfazer";
 
 // Casca das 3 abas. As marcações vivem no banco do aparelho (dados/marcacoes).
 export function App() {
   const { pathname } = useLocation();
+  // Lembretes (E6): no APK reagenda quando o banco muda; na web, o tick de 60 s.
+  useLembretes();
 
   // O "Desfazer" vale pra tela onde a ação foi feita: trocar de tela remonta o provedor e o aviso some
   // (senão ele cobre o "Marcar como feito" do item aberto).

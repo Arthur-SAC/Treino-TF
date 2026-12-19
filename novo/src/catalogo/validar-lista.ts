@@ -1,12 +1,12 @@
 import { areaDoProduto } from "../lista/areas";
-import { duplicados } from "./ids";
-import type { Catalogo, Id, Lugar, Secao } from "./tipos";
+import { duplicados, FIM_DE_SEMANA, SEXTA } from "./ids";
+import type { Catalogo, Id, Lugar, Momento, Secao } from "./tipos";
 import type { RegrasDoCatalogo } from "./validar";
 
 const LUGARES: readonly Lugar[] = ["mercado", "farmacia", "online"];
-const SECOES: readonly Secao[] = ["treino", "cardapio", "receitas", "rotina", "produtos", "mural"];
-const SEXTA = 5; // noite livre: nenhum jantar
-const FIM_DE_SEMANA = [0, 6];
+const SECOES: readonly Secao[] = ["treino", "cardapio", "receitas", "rotina", "produtos", "mural", "guias"];
+// O tipo não protege conteúdo escrito errado (E6): o momento é conferido em runtime.
+const MOMENTOS: readonly Momento[] = ["cafe", "almoco", "lanche", "jantar", "sobremesa"];
 /** Id de área que é rota da Lista. */
 const AREA_RESERVADA = "compras";
 const HEX = /^#[0-9A-Fa-f]{6}$/;
@@ -20,6 +20,7 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
   const fases = new Set(c.fases.map((f) => f.id));
   const atributos = new Set(c.atributos.map((a) => a.id));
   const produtos = new Map(c.produtos.map((p) => [p.id, p]));
+  const niveisDoAtributo = new Map(c.atributos.map((a) => [a.id, a.niveis.length]));
   const receitas = new Set(c.receitas.map((r) => r.id));
   const murais = new Set(c.murais.map((m) => m.id));
   const expoe = (rotulo: string, campo: string, texto: string) => {
@@ -44,9 +45,24 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
     if (!ehNumero(p.precoRef) || p.precoRef < 0) erros.push(`${r}: preço inválido (${p.precoRef})`);
     if (p.duraDias !== undefined && !positivo(p.duraDias)) erros.push(`${r}: duraDias inválido (${p.duraDias})`);
     if (p.embalagemG !== undefined && !positivo(p.embalagemG)) erros.push(`${r}: embalagemG inválido (${p.embalagemG})`);
+    if (p.pronto !== undefined && (!positivo(p.pronto.fator) || !p.pronto.estado.trim())) erros.push(`${r}: pronto inválido`);
     if (!atributos.has(p.atributo)) erros.push(`${r}: atributo "${p.atributo}" não existe`);
+    if (p.nivelMin !== undefined && !(Number.isInteger(p.nivelMin) && p.nivelMin >= 2 && p.nivelMin <= (niveisDoAtributo.get(p.atributo) ?? 0))) {
+      erros.push(`${r}: nivelMin inválido (${p.nivelMin})`);
+    }
+    // A compra deixaria o ingrediente de fora sem aviso: o cardápio manda, não o nível.
+    if (p.nivelMin !== undefined && emReceita.has(p.id)) erros.push(`${r}: nivelMin em produto usado em receita`);
+    if (p.instrucao !== undefined && !c.instrucoes[p.instrucao]) erros.push(`${r}: instrução "${p.instrucao}" não existe`);
     expoe(r, "nome", p.nome);
-    if (p.unidade !== "kg" && p.embalagemG === undefined && emReceita.has(p.id)) erros.push(`${r}: vendido em "${p.unidade}" sem embalagemG`);
+    if (p.dose !== undefined) {
+      if (!p.dose.singular?.trim() || !p.dose.plural?.trim()) erros.push(`${r}: dose inválida`);
+      if (p.duraDias === undefined) erros.push(`${r}: dose sem duraDias`);
+      if (p.pronto !== undefined) erros.push(`${r}: dose com peso pronto`);
+      if (p.embalagemG !== undefined) erros.push(`${r}: dose com embalagemG`);
+    }
+    if (p.unidade !== "kg" && p.embalagemG === undefined && p.dose === undefined && emReceita.has(p.id)) erros.push(`${r}: vendido em "${p.unidade}" sem embalagemG`);
+    // Reposição a peso sem embalagem: a Compras não sabe quanto comprar e rotularia "1 kg".
+    if (p.unidade === "kg" && p.duraDias !== undefined && p.embalagemG === undefined) erros.push(`${r}: reposição a peso sem embalagemG`);
     // F30: a busca leva o produto à camada de produtos da área do atributo dele.
     if (!areaDoProduto(c, p.atributo)) erros.push(`${r}: nenhuma área mostra`);
   }
@@ -66,7 +82,9 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
       if (!p) erros.push(`${r}: produto "${i.produto}" não existe`);
       else if (p.atributo !== regras.atributoComida) erros.push(`${r}: "${i.produto}" não é produto de comida`);
       if (!positivo(i.gramas)) erros.push(`${r}: "${i.produto}" com gramas inválidas (${i.gramas})`);
+      else if (p?.dose && !Number.isInteger(i.gramas)) erros.push(`${r}: "${i.produto}" com doses quebradas (${i.gramas})`);
     }
+    for (const id of duplicados(k.ingredientes.map((i) => i.produto))) erros.push(`${r}: "${id}" repetido`);
   }
 
   const cardapiosVistos = new Set<Id>();
@@ -76,8 +94,11 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
     if (cardapiosVistos.has(k.fase)) erros.push(`${r}: repetido`);
     cardapiosVistos.add(k.fase);
     for (const f of k.refeicoes) {
+      if (!MOMENTOS.includes(f.momento)) erros.push(`${r}: "${f.id}" com momento "${f.momento}" inválido`);
+      if (f.dias.length === 0) erros.push(`${r}: "${f.id}" sem dia`);
       for (const d of f.dias) if (!Number.isInteger(d) || d < 0 || d > 6) erros.push(`${r}: "${f.id}" dia ${d} inválido`);
       if (!inteiroPositivo(f.porcoes)) erros.push(`${r}: "${f.id}" porções inválidas (${f.porcoes})`);
+      if (f.porcoesCasal !== undefined && !inteiroPositivo(f.porcoesCasal)) erros.push(`${r}: "${f.id}" porções do casal inválidas (${f.porcoesCasal})`);
       if ((f.receita !== undefined) === (f.rodizio !== undefined) || f.rodizio?.length === 0) {
         erros.push(`${r}: "${f.id}" precisa de receita ou rodízio (só um)`);
       }

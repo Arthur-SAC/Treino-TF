@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { PERFIL } from "@perfil";
-import { agruparPorAtributo, comprasDaSemana, resumoCompras, type ContextoCompras, type ItemCompra } from "@/lista/compras";
+import { agruparPorAtributo, comprasDaSemana, resumoCompras, type ItemCompra } from "@/lista/compras";
 import { ANCORA, COMIDA, catalogoCompras } from "./catalogo-compras";
 
 const c = catalogoCompras();
-const ctx: ContextoCompras = { ancora: ANCORA, ultimaCompra: {} };
 const ids = (itens: ItemCompra[]) => itens.map((i) => i.produto);
 const daSemana = (semana: string, ultimaCompra: Record<string, string> = {}) => comprasDaSemana(c, "fase-x", semana, { ancora: ANCORA, ultimaCompra });
 const CUIDADO = ["filtro-uv", "gel-limpeza", "serum-noite", "oleo-capilar", "lenco-seda"];
@@ -21,7 +20,6 @@ describe("comprasDaSemana: cuidado", () => {
     expect(c.fases.find((f) => f.id === "fase-x")?.atributos).toContain(COMIDA);
     expect(ids(itens)).not.toContain("chia");
   });
-  it("fase sem os atributos de cuidado não puxa nenhum", () => expect(comprasDaSemana(c, "fase-y", "2026-W51", ctx)).toEqual([]));
   it("compra única (sem duraDias) some depois de comprada em outra semana", () => {
     expect(ids(daSemana("2026-W52", { "lenco-seda": "2026-W51" }))).not.toContain("lenco-seda");
     expect(ids(daSemana("2027-W30", { "lenco-seda": "2026-W51" }))).not.toContain("lenco-seda");

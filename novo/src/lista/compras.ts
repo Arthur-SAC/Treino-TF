@@ -10,7 +10,8 @@ import { diasDaSemanaISO } from "./semana";
 
 export interface Origem {
   receita: Id;
-  vezes: number; // porções comidas na semana
+  vezes: number; // porções dela na semana
+  daCasa?: number; // porções do casal (Refeicao.porcoesCasal) na semana, só quando há (Task 26: separadas das dela)
   gramas: number; // quanto desse produto a receita pediu na semana (inteiro)
 }
 
@@ -29,6 +30,11 @@ export interface ItemCompra {
 export interface ContextoCompras {
   ancora: AncoraFimDeSemana;
   ultimaCompra: Record<Id, string /* semana "AAAA-Www" */>;
+  /**
+   * E6: o nível atual de cada atributo (ausente = 1). Com ele, produto com `nivelMin` só entra com o atributo nesse
+   * nível. Sem ele, ninguém é filtrado por nível (o comportamento da E5).
+   */
+  niveis?: Record<Id, number>;
 }
 
 /** Vendido a peso: compra em múltiplo de 50 g, pra cima. */
@@ -80,15 +86,32 @@ function precisaComprar(p: Produto, semana: string, ultima: string | undefined):
 
 interface Soma { origens: Map<Id, Origem> }
 
-/** Gramas da semana por produto e por receita de onde vieram, sem arredondar (cada origem arredonda uma vez, no item). */
+/**
+ * "2 porções" ou "2 porções + 1 da casa": as dela primeiro, as do casal à parte (Task 26). Número e palavra com espaço
+ * inquebrável, como o resto da Compras.
+ */
+export function porcoesDaOrigem(o: Origem): string {
+  const NB = "\u00a0";
+  const dela = o.vezes === 1 ? `1${NB}porção` : `${o.vezes}${NB}porções`;
+  return o.daCasa ? `${dela} + ${o.daCasa}${NB}da casa` : dela;
+}
+
+/**
+ * Gramas da semana por produto e por receita de onde vieram, sem arredondar (cada origem arredonda uma vez, no item).
+ * Conta as porções dela mais as do casal: o que se compra pra outra pessoa entra aqui e só aqui (as kcal e a proteína
+ * do dia, em `catalogo/cardapio.ts`, contam só `porcoes`).
+ */
 function somarIngredientes(refeicoes: { refeicao: Refeicao; receita: Receita }[]): Map<Id, Soma> {
   const somas = new Map<Id, Soma>();
   for (const { refeicao, receita } of refeicoes) {
+    const casal = refeicao.porcoesCasal ?? 0;
+    const porcoes = refeicao.porcoes + casal;
     for (const ing of receita.ingredientes) {
-      const gramas = (ing.gramas * refeicao.porcoes) / receita.porcoes;
+      const gramas = (ing.gramas * porcoes) / receita.porcoes;
       const soma = somas.get(ing.produto) ?? { origens: new Map<Id, Origem>() };
-      const origem = soma.origens.get(receita.id) ?? { receita: receita.id, vezes: 0, gramas: 0 };
+      const origem: Origem = soma.origens.get(receita.id) ?? { receita: receita.id, vezes: 0, gramas: 0 };
       origem.vezes += refeicao.porcoes;
+      if (casal > 0) origem.daCasa = (origem.daCasa ?? 0) + casal;
       origem.gramas += gramas;
       soma.origens.set(receita.id, origem);
       somas.set(ing.produto, soma);
@@ -134,6 +157,11 @@ function itemCuidado(p: Produto, semana: string, ultima: string | undefined): It
   return { produto: p.id, lugar: p.lugar, atributo: p.atributo, tipo: "cuidado", comprar: unidades(1, p), valor: centavos(p.precoRef), origens: [] };
 }
 
+/** O produto já vale no nível do atributo dele (sem `niveis`, todos valem: a E5 não conhecia nível). */
+export function chegouNoNivel(p: Produto, niveis: Record<Id, number> | undefined): boolean {
+  return p.nivelMin === undefined || niveis === undefined || (niveis[p.atributo] ?? 1) >= p.nivelMin;
+}
+
 /**
  * O que comprar na semana, na ordem do catálogo de produtos: o alimento sai das receitas que ela come na semana
  * (nunca só por ser do atributo de comida); o cuidado sai dos produtos dos atributos ativos na fase.
@@ -143,6 +171,7 @@ export function comprasDaSemana(c: Catalogo, fase: Id, semana: string, ctx: Cont
   const somas = somarIngredientes(refeicoesDaSemana(c, fase, semana, ctx.ancora));
   const itens: ItemCompra[] = [];
   for (const p of c.produtos) {
+    if (!chegouNoNivel(p, ctx.niveis)) continue;
     const ultima = ctx.ultimaCompra[p.id];
     let item: ItemCompra | null = null;
     if (p.atributo === PERFIL.atributoComida) {

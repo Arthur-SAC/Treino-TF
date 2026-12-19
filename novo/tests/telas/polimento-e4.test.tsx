@@ -10,6 +10,7 @@ vi.mock("@/rotina/data", async (original) => ({
   ...(await original<typeof import("@/rotina/data")>()),
   hojeISO: () => relogio.hoje,
   hojeDeMedir: () => relogio.hoje,
+  passouDaManha: () => false, // manhã: a abertura oferece o adiar
 }));
 vi.mock("@/ui/som", async (original) => ({ ...(await original<typeof import("@/ui/som")>()), tocarSom: vi.fn() }));
 vi.mock("@/ui/imagem", () => ({ comprimirImagem: async (b: Blob) => b }));
@@ -21,7 +22,7 @@ import { db } from "@/dados/banco";
 import { gravarFoto, VISTAS } from "@/dados/fotos";
 import { gravarMedicao, historico, semearPartida } from "@/dados/medicoes";
 import { PERFIL } from "@perfil";
-import { arquivosDe, conferirEscadaESemHas, movimentoReduzido } from "../ui/ajuda";
+import { arquivosDe, conferirEscadaESemHas, movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 const SEMANAL = "2026-12-23";
 const MENSAL = "2027-01-06";
@@ -127,6 +128,7 @@ const TELAS: [string, () => Promise<void>][] = [
       abrir("/ajustes");
       await within(await screen.findByRole("region", { name: "Dia de medir" })).findByText(/^Próxima: /);
       await screen.findByText(/^Último backup: /);
+      await screen.findByRole("switch", { name: "Pausas" }); // E6: a seção de lembretes entra nas varreduras
     },
   ],
 ];
@@ -134,8 +136,7 @@ const TELAS: [string, () => Promise<void>][] = [
 describe("polimento da entrega 4", () => {
   it.each(TELAS)("nenhum texto visível nem nome acessível expõe em %s", async (_nome, montar) => {
     await montar();
-    const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-    for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), t).toBe(false);
+    for (const t of textosParaDiscricao()) expect(expoe(t), t).toBe(false);
   });
 
   it.each(TELAS)("botões e links de %s têm área ≥ 44 px (min-h-toque)", async (nome, montar) => {

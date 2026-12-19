@@ -7,20 +7,24 @@ const DUAS_MEDIDAS = "2 medidas. Se a diferença passar de 0,5 cm, meça a 3ª e
 const NA_EXPIRACAO = "Meça no fim de uma expiração normal, sem prender o ar nem encolher.";
 const FITA_CERTA = "No espelho, a fita está reta e paralela ao chão em toda a volta, encostada sem afundar a pele.";
 const ERROS_DA_FITA = ["Fita torta (mais alta atrás).", "Apertar até afundar a pele.", "Encolher a barriga ou prender o ar."];
+// Braço e coxa: a fita dá a volta no membro, em ângulo reto com ele, e não com o chão. Respiração não mexe no número.
+const MEMBRO_SOLTO = "Meça com o músculo solto, sem contrair, e leia logo depois de relaxar.";
+const FITA_CERTA_MEMBRO = "A fita dá a volta reta, em ângulo reto com o membro (como um anel), encostada sem afundar a pele.";
+const ERROS_DA_FITA_MEMBRO = ["Fita inclinada na volta.", "Apertar até afundar a pele."];
 
 const COM_AJUDA = "Peça pra sua noiva segurar a fita atrás e conferir se ela está reta.";
 /** Como achar o mesmo ponto no mês seguinte; `referencia` é um lugar do corpo que não muda, perto da medida. */
 const repetirOPonto = (referencia: string) =>
   `Marque o ponto com caneta de olho e anote ${referencia}. No próximo mês, meça no mesmo lugar.`;
 
-/** Instrução de uma medida da fita: o ponto e a adaptação são próprios, as regras são as mesmas nas 11. */
-const daFita = (praQueServe: string, passos: string[], errosProprios: string[], maisDificil: string, maisFacil = COM_AJUDA): Instrucao => ({
+/** Instrução de uma medida da fita: o ponto e a adaptação são próprios; as regras são as do tronco, ou as do membro (braço e coxa). */
+const daFita = (praQueServe: string, passos: string[], errosProprios: string[], maisDificil: string, maisFacil = COM_AJUDA, membro = false): Instrucao => ({
   praQueServe,
   quanto: DUAS_MEDIDAS,
   passos,
-  praRenderMais: NA_EXPIRACAO,
-  comoSaberSeEstaCerto: FITA_CERTA,
-  errosComuns: [...errosProprios, ...ERROS_DA_FITA],
+  praRenderMais: membro ? MEMBRO_SOLTO : NA_EXPIRACAO,
+  comoSaberSeEstaCerto: membro ? FITA_CERTA_MEMBRO : FITA_CERTA,
+  errosComuns: [...errosProprios, ...(membro ? ERROS_DA_FITA_MEMBRO : ERROS_DA_FITA)],
   adaptar: { maisFacil, maisDificil },
 });
 
@@ -35,6 +39,8 @@ const coxa = (lado: "esquerda" | "direita", noDesenho: "esquerda" | "direita"): 
     ],
     ["Jogar o peso numa perna só."],
     repetirOPonto("quantos centímetros ele fica acima do osso do joelho"),
+    COM_AJUDA,
+    true,
   );
 
 const braco = (lado: "esquerdo" | "direito", sua: "esquerda" | "direita", noDesenho: "esquerda" | "direita"): Instrucao =>
@@ -49,6 +55,7 @@ const braco = (lado: "esquerdo" | "direito", sua: "esquerda" | "direita", noDese
     ["Contrair o braço na hora de ler."],
     repetirOPonto("quantos dedos ele fica acima da dobra do cotovelo"),
     "Peça pra sua noiva passar a fita e ler o número, com o seu braço solto.",
+    true,
   );
 
 export const INSTRUCOES_MEDIDAS: Record<Id, Instrucao> = {
@@ -74,7 +81,7 @@ export const INSTRUCOES_MEDIDAS: Record<Id, Instrucao> = {
 
   "i-medir-pescoco": daFita("Acompanhar a volta do pescoço. Junto com a cintura, ela ajuda a estimar quanto do peso é gordura.", [
     "Fique em pé, olhando pra frente, com a cabeça reta.",
-    "Passe a fita logo abaixo do pomo de adão.",
+    "Passe a fita no meio do pescoço, na parte mais fina, entre o queixo e a covinha entre as clavículas.",
   ], ["Levantar ou abaixar o queixo pra ler a fita."], repetirOPonto("quantos dedos ele fica acima da covinha entre as clavículas")),
 
   "i-medir-ombro": daFita("Acompanhar a volta dos ombros: mostra se o treino de cima está trabalhando costas e postura sem alargar o ombro.", [
@@ -92,13 +99,16 @@ export const INSTRUCOES_MEDIDAS: Record<Id, Instrucao> = {
   "i-medir-sob-busto": daFita("Acompanhar a volta das costelas. A diferença entre o busto e ela é o volume do peito.", [
     "Fique em pé, com os braços soltos.",
     "Passe a fita logo abaixo do peito, na linha onde ele termina.",
-  ], ["Descer demais e medir a barriga."], repetirOPonto("quantos centímetros ele fica acima do umbigo")),
+  ], ["Descer demais e medir a barriga."], repetirOPonto("quantos dedos ele fica acima ou abaixo da ponta de baixo do osso do meio do peito")),
 
-  "i-medir-cintura-fina": daFita("Acompanhar a cintura no ponto mais estreito. É a medida que conta pra fase e pra proporção entre cintura e quadril.", [
-    "Com os dedos na lateral do corpo, ache a última costela e, mais embaixo, o osso do quadril.",
-    "Passe a fita na parte mais estreita entre os dois.",
-    "Se nenhum ponto parecer mais fino, meça no meio do caminho entre eles.",
-  ], ["Medir na altura do umbigo: essa é a próxima medida."], repetirOPonto("quantos dedos ele fica acima do umbigo")),
+  // Sempre no meio do caminho entre os ossos: o "ponto mais fino" e o umbigo mudam de lugar quando a barriga
+  // diminui, e esta é a medida que decide a fase. Osso não muda.
+  "i-medir-cintura-fina": daFita("Acompanhar a cintura entre a costela e o quadril. É a medida que conta pra fase e pra proporção entre cintura e quadril.", [
+    "Com os dedos na lateral do corpo, ache a última costela e, mais embaixo, o topo do osso do quadril.",
+    "Marque com caneta de olho o meio do caminho entre os dois, dos dois lados.",
+    "Passe a fita por cima das duas marcas, reta em toda a volta.",
+  ], ["Procurar o ponto mais fino: ele muda de lugar quando a barriga diminui.", "Medir na altura do umbigo: essa é a próxima medida."],
+    "Todo mês, ache de novo a última costela e o osso do quadril e marque o meio. Não use o umbigo como guia: ele desce quando a barriga diminui."),
 
   "i-medir-cintura-umbigo": daFita("Acompanhar a barriga na altura do umbigo, que muda num ritmo próprio, separado do da cintura fina.", [
     "Fique em pé, com a barriga solta.",
@@ -128,7 +138,7 @@ export const INSTRUCOES_MEDIDAS: Record<Id, Instrucao> = {
       "Marque no chão, com uma fita ou um chinelo, onde você ficou e onde estava o celular.",
       "Se tirou pela câmera do celular, apague da galeria depois de pôr aqui: o Google Fotos copia pra nuvem.",
     ],
-    praRenderMais: "Mesmas marcas no chão, mesma luz e mesma roupa: as próximas fotos saem iguais, e aí dá pra comparar.",
+    praRenderMais: "Mesmas marcas no chão, mesma luz e a mesma roupa de baixo justa (ou o mesmo biquíni): as próximas fotos saem iguais, e aí dá pra comparar.",
     comoSaberSeEstaCerto: "O corpo aparece inteiro, da cabeça aos pés, com o contorno nítido contra a parede.",
     errosComuns: ["Encolher a barriga ou empinar.", "Janela atrás de você.", "Celular inclinado, alto ou baixo demais.", "Trocar o lado de um mês pro outro."],
     adaptar: {
@@ -142,9 +152,10 @@ export const INSTRUCOES_MEDIDAS: Record<Id, Instrucao> = {
     quanto: DUAS_MEDIDAS,
     ajusteAparelho: "Fita métrica de costura, a flexível. Trena de metal não serve.",
     passos: [
-      "Deixe a fita reta, paralela ao chão. Confira no espelho.",
+      "No tronco, deixe a fita reta e paralela ao chão. Confira no espelho.",
+      "No braço e na coxa, a fita dá a volta em ângulo reto com o membro, como um anel.",
       "Encoste sem apertar: ela não pode afundar a pele.",
-      NA_EXPIRACAO,
+      "No tronco, meça no fim de uma expiração normal, sem prender o ar nem encolher.",
       "Nas medidas de um lado só, faça os dois lados.",
     ],
     praRenderMais: "Meça logo cedo, depois da balança e das fotos, antes de água, café ou comida.",

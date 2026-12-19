@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import type { Momento, Receita } from "../../catalogo/tipos";
 import { CARD, PRESSIONA } from "../../ui/estilos";
 import { porcoes } from "../../lista/camadas";
-import { gramas, NOME_PRODUTO } from "./Receita";
+import { NOME_PRODUTO, pesoDePesar } from "./Receita";
 
 export const NOME_MOMENTO: Record<Momento, string> = {
   cafe: "Café",
@@ -46,7 +46,7 @@ export function CardapioDoDia({ refeicoes, variante, rotaReceita }: Props) {
               {receita.ingredientes.map((ing, j) => (
                 <li key={`${ing.produto}-${j}`} className="flex items-center justify-between gap-3 py-1.5 text-sm">
                   <span>{NOME_PRODUTO.get(ing.produto)}</span>
-                  <span className="tabular-nums text-texto-secundario">{gramas((ing.gramas * n) / receita.porcoes)}</span>
+                  <span className="whitespace-nowrap tabular-nums text-texto-secundario">{`${pesoDePesar(ing.produto, (ing.gramas * n) / receita.porcoes)} no prato`}</span>
                 </li>
               ))}
             </ul>

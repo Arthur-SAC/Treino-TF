@@ -9,11 +9,11 @@ import {
 const HEX = /#(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{3,4})\b/;
 
 // Ids de mentira: os auto-testes não dependem do perfil.
-const S = new Set(["jardins", "gingado", "abdutora", "peso", "inferior-a", "cobre", "academia"]);
+const S = new Set(["academia-1", "gingado", "abdutora", "peso", "inferior-a", "cobre", "academia"]);
 
 describe("varredura (auto-testes)", () => {
   it("acha id em string, segmento, chave, propriedade e rota", () => {
-    expect(idsCitados('const a = "jardins";', S)).toEqual(["jardins"]);
+    expect(idsCitados('const a = "academia-1";', S)).toEqual(["academia-1"]);
     expect(idsCitados('lerEstado("nivel:gingado")', S)).toEqual(["gingado"]);
     expect(idsCitados("const v = { abdutora: 1 };", S)).toEqual(["abdutora"]);
     expect(idsCitados("const k = ctx.medidas.peso;", S)).toEqual(["peso"]);
@@ -21,8 +21,10 @@ describe("varredura (auto-testes)", () => {
   });
 
   it("não acusa frase, caminho de import, comentário nem vocabulário do motor", () => {
-    expect(idsCitados('const t = "Treino na jardins hoje";', S)).toEqual([]); // frase com espaço
+    expect(idsCitados('const t = "Treino na academia-1 hoje";', S)).toEqual([]); // frase com espaço
     expect(idsCitados('import { x } from "../cobre/y";', S)).toEqual([]); // caminho de import
+    expect(idsCitados('vi.mock("@x/cobre", () => ({}));', S)).toEqual([]); // caminho de módulo do Vitest (Task 23)
+    expect(idsCitados('const m = await import("../cobre/y");', S)).toEqual([]); // import dinâmico
     expect(idsCitados("// a onda é cobre", S)).toEqual([]); // comentário
     expect(idsCitados('gravarEstado("academia", a)', S)).toEqual([]); // vocabulário do motor
   });
@@ -37,9 +39,9 @@ describe("varredura (auto-testes)", () => {
   });
 
   it("frase com espaço e nome com maiúscula não são id (revisão final, I1)", () => {
-    const M = new Set(["cinturaFina", "jardins", "fundacao", "gingado"]);
+    const M = new Set(["cinturaFina", "academia-1", "fundacao", "gingado"]);
     expect(idsCitados('const t = "Medir a cinturaFina de manhã";', M)).toEqual([]);
-    expect(idsCitados('expect(getByText("Jardins")).toBeTruthy();', M)).toEqual([]);
+    expect(idsCitados('expect(getByText("Academia 1")).toBeTruthy();', M)).toEqual([]);
     expect(idsCitados('const f = "Fundação";', M)).toEqual([]);
     expect(idsCitados("const t = `Na ${nome}: gingado leve`;", M)).toEqual([]);
   });
@@ -50,9 +52,9 @@ describe("varredura (auto-testes)", () => {
   });
 
   it("não se perde com regex, aspas dentro de template e comentário de bloco", () => {
-    expect(idsCitados('const r = /["\']/; const a = "jardins";', S)).toEqual(["jardins"]);
-    expect(idsCitados('/* "jardins" */ const x = `a ${"peso"} b`;', S)).toEqual(["peso"]);
-    expect(idsCitados('const u = "http://x"; const a = "jardins";', S)).toEqual(["jardins"]);
+    expect(idsCitados('const r = /["\']/; const a = "academia-1";', S)).toEqual(["academia-1"]);
+    expect(idsCitados('/* "academia-1" */ const x = `a ${"peso"} b`;', S)).toEqual(["peso"]);
+    expect(idsCitados('const u = "http://x"; const a = "academia-1";', S)).toEqual(["academia-1"]);
   });
 
   it("acha cor de atributo em classe (P6)", () => {
@@ -77,8 +79,8 @@ describe("varredura (auto-testes)", () => {
   });
 
   it("nome visível, com comentário", () => {
-    expect(nomesCitados("// nada de Jardins aqui", ["Jardins"])).toEqual(["Jardins"]);
-    expect(nomesCitados("const a = JardinsX;", ["Jardins"])).toEqual([]);
+    expect(nomesCitados("// nada de Academia aqui", ["Academia"])).toEqual(["Academia"]);
+    expect(nomesCitados("const a = AcademiaX;", ["Academia"])).toEqual([]);
     expect(nomesCitados("// a Fundação", ["Fundação"])).toEqual(["Fundação"]);
   });
 

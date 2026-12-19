@@ -148,7 +148,8 @@ describe("polimento do Início (E2)", () => {
 
   it("com movimento reduzido, marcar o último item mostra a comemoração sem transform e o chip não pulsa", async () => {
     movimentoReduzido(true);
-    const antes = CATALOGO.itens.filter((i) => i.periodo === CEDO && i.dias.includes(3));
+    const daFase = new Set(CATALOGO.fases.find((f) => f.id === PERFIL.faseInicial)!.itens);
+    const antes = CATALOGO.itens.filter((i) => daFase.has(i.id) && i.periodo === CEDO && i.dias.includes(3));
     for (const i of antes.slice(0, -1)) await marcar(i.id, "2026-12-16");
     montar();
     await pronto();

@@ -31,6 +31,10 @@ jobs:
       - run: echo "VITE_BUNDLE_VERSION=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - run: npm run build
       - run: npm run build:novo
+      # O precache do app novo só existe depois do build: aqui a guarda é exigente (sem sw.js, falha).
+      - run: npx vitest run --config novo/vite.config.ts novo/tests/build.test.ts
+        env:
+          EXIGIR_BUILD: "1"
       - run: npm run build:app
       - name: Pacote de atualização do APK
         run: |

@@ -2,7 +2,7 @@
 //
 // Existia uma cópia de `todayISO()` em ~15 arquivos, com DUAS semânticas
 // diferentes: umas montavam a data local com `getFullYear/getMonth/getDate`,
-// outras usavam `toISOString().slice(0, 10)`, que é UTC. Em Aracaju (UTC−3),
+// outras usavam `toISOString().slice(0, 10)`, que é UTC. No horário de Brasília (UTC−3),
 // das 21h em diante o UTC já virou o dia seguinte — então tudo o que é de
 // noite (voz, alongamento, diário, dormir) era gravado sob a data de amanhã,
 // e água/micro-pausas/passeio zeravam na tela com 1h30 de dia pela frente.

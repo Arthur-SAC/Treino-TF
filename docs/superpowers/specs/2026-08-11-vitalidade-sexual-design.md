@@ -114,7 +114,7 @@ Quase todas as alavancas já estão no plano:
 | Alavanca | De onde vem |
 |---|---|
 | Intervalo entre ejaculações (sobe até o 5º–7º dia) | **é o próprio streak** |
-| Hidratação | água do dia, já registrada — Aracaju + 5 km a pé torna isso a falha provável |
+| Hidratação | água do dia, já registrada — calor + 5 km a pé torna isso a falha provável |
 | Força e coordenação do assoalho | bulbocavernoso é o músculo que expulsa — é esta frente |
 | Sono e gordura abdominal | testosterona; a barriga converte T em estrogênio |
 | Zinco | castanha de caju, barata e local — ponteiro para a frente 5 |

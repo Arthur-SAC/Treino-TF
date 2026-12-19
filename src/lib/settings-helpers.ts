@@ -139,7 +139,7 @@ export const DEFAULTS: Settings = {
   activeBreakStartHour: 7,
   activeBreakEndHour: 16,
   hydrationIntervalMin: 60,
-  // 96 kg, 5 km a pé e treino em Aracaju: 2 L ficava curto (~35 ml/kg ≈ 3,4 L).
+  // 96 kg, 5 km a pé e treino no calor: 2 L ficava curto (~35 ml/kg ≈ 3,4 L).
   hydrationGoalMl: 3000,
   // O dia dela começa às 6h e ela deita às 22h30.
   quietHours: { from: "22:30", to: "06:00" },

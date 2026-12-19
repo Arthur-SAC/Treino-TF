@@ -3,12 +3,12 @@ import { AnimatePresence } from "motion/react";
 import { PERFIL } from "@perfil";
 import { Link, useNavigate } from "react-router-dom";
 import { CATALOGO } from "../catalogo";
-import type { Atributo, Fase, Id, ItemRotina } from "../catalogo/tipos";
+import type { Atributo, Fase, Id, ItemRotina, Periodo } from "../catalogo/tipos";
 import { useContextoAvaliacao } from "../dados/contexto";
 import { gravarEstado, lerEstado } from "../dados/estado";
-import { useMarcacoesOtimistas } from "../dados/marcacoes";
+import { useMarcacoesOtimistas, type MarcacoesOtimistas } from "../dados/marcacoes";
 import { useSituacaoDoDia } from "../medir/useSituacaoDoDia";
-import { diasEntre, semanaISO } from "../rotina/data";
+import { diasEntre, hojeDaNoite, semanaISO } from "../rotina/data";
 import { gestoFechaPeriodo, PERIODOS } from "../rotina/do-dia";
 import { noiteLivre, rotuloPeriodo } from "../rotina/fim-de-semana";
 import { faseSeguinte } from "../rotina/niveis";
@@ -28,7 +28,7 @@ import { FolhaAtributo } from "./inicio/FolhaAtributo";
 import { FolhaFase } from "./inicio/FolhaFase";
 import { Topo } from "./inicio/Topo";
 import { rotaDoItem } from "../rotina/rota-item";
-import { useDia } from "../rotina/useDia";
+import { useDia, type Dia } from "../rotina/useDia";
 import { useFestaPeriodo } from "../rotina/useFestaPeriodo";
 
 /** Medição adiada: o app está solto, mas a pendência fica à vista, com o caminho curto pra medir hoje. */
@@ -55,11 +55,19 @@ function useUltimo<T>(valor: T | null): T | null {
 export function Inicio() {
   const navigate = useNavigate();
   const { avisar } = useDesfazer();
-  const hoje = useHoje(); // o único "hoje" desta tela
+  const hoje = useHoje(); // o "hoje" desta tela; só o período de antes de dormir pode ler a noite (abaixo)
 
   const dia = useDia(hoje);
   const ctx = useContextoAvaliacao(hoje);
-  const { marcadas, alternar } = useMarcacoesOtimistas(hoje);
+  const doCalendario = useMarcacoesOtimistas(hoje);
+  const { marcadas } = doCalendario;
+  // G9: entre 00:00 e 04:00 o período de antes de dormir ainda é o da noite anterior (itens, marcas, rótulo e noite
+  // livre); o resto do dia segue o calendário. Fora dessa janela, `noite === hoje` e tudo vem de `hoje`.
+  const noite = useHoje(hojeDaNoite);
+  const diaDaNoite = useDia(noite);
+  const daNoite = useMarcacoesOtimistas(noite);
+  const fonte = (p: Periodo): { data: string; dia: Dia | undefined; m: MarcacoesOtimistas } =>
+    p === PERFIL.periodos.noiteLivre && noite !== hoje ? { data: noite, dia: diaDaNoite, m: daNoite } : { data: hoje, dia, m: doCalendario };
   const { comemorar, tirar, festa } = useFestaPeriodo();
 
   const semana = dia ? Math.max(1, Math.floor(diasEntre(dia.faseDesde, hoje) / 7) + 1) : 1;
@@ -136,8 +144,10 @@ export function Inicio() {
   }
 
   function aoMarcar(item: ItemRotina, feito: boolean) {
+    // O desfazer vale pro dia do toque (o da noite, no período de antes de dormir), mesmo que vire meia-noite.
+    const { data, dia, m } = fonte(item.periodo);
+    const { marcadas, alternar } = m;
     if (!dia || !marcadas) return;
-    const data = hoje; // o desfazer vale pro dia do toque, mesmo que vire meia-noite
     const falhou = () => {
       tirar(item.id);
       avisar(AVISO_FALHA_AO_SALVAR);
@@ -157,8 +167,6 @@ export function Inicio() {
     if (fechou) comemorar(item.id, `${rotuloPeriodo(item.periodo, data)} fechado`);
   }
 
-  const sexta = noiteLivre(hoje);
-
   return (
     // Reserva do toast a mais que a casca: rolando até o fim, o último check fica acima do "Desfazer".
     <div className={`space-y-3 ${RESERVA_TOAST}`}>
@@ -172,16 +180,18 @@ export function Inicio() {
       {dia &&
         marcadas &&
         PERIODOS.map((p) => {
-          const itens = dia.doDia[p];
-          const livre = sexta && p === PERFIL.periodos.noiteLivre;
+          const f = fonte(p);
+          if (!f.dia || !f.m.marcadas) return null;
+          const itens = f.dia.doDia[p];
+          const livre = noiteLivre(f.data) && p === PERFIL.periodos.noiteLivre;
           if (itens.length === 0 && !livre) return null;
           return (
             <CardPeriodo
               key={p}
               periodo={p}
-              rotulo={rotuloPeriodo(p, hoje)}
+              rotulo={rotuloPeriodo(p, f.data)}
               itens={itens}
-              marcadas={marcadas}
+              marcadas={f.m.marcadas}
               noiteLivre={livre}
               onMarcar={aoMarcar}
               onAbrir={(item) => navigate(rotaDoItem(item))}

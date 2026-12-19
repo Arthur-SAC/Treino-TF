@@ -46,12 +46,14 @@ import { CATALOGO, expoe } from "@/catalogo";
 import { db } from "@/dados/banco";
 import { adicionarImagem } from "@/dados/mural";
 import { reiniciarEntradaDaGrade } from "@/telas/Lista";
-import { arquivosDe, conferirEscadaESemHas, movimentoReduzido } from "../ui/ajuda";
+import { arquivosDe, conferirEscadaESemHas, movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 const SEGUNDA = new Date(2026, 11, 14, 9, 0, 0);
 const PRODUTO = CATALOGO.produtos.find((p) => p.id === "locao")!;
 const ALVOS = "a, button, [role=checkbox], [role=tab]";
-const TOQUE = /(^|\s)min-h-toque(\s|$)/;
+// O toque de 44 px: no próprio alvo (min-h-toque) ou numa área invisível por cima (TOQUE_INVISIVEL, Task 26: as
+// alternativas do treino do dia, que não podem abrir um vão de ~24 px entre as linhas).
+const TOQUE = /(^|\s)(before:)?min-h-toque(\s|$)/;
 
 beforeEach(async () => {
   window.history.replaceState(null, "");
@@ -115,8 +117,7 @@ describe("polimento da Lista e das Compras", () => {
   it.each(TELAS)("nenhum texto visível nem nome acessível de %s casa com a lista de discrição (exemplo)", async (caminho, pronto) => {
     montar(caminho);
     await pronto();
-    const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-    for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), `${caminho}: ${t}`).toBe(false);
+    for (const t of textosParaDiscricao()) expect(expoe(t), `${caminho}: ${t}`).toBe(false);
   });
 
   it("nenhum z- fora da escada da E2 e nenhum :has nas telas novas", () => {
@@ -133,6 +134,25 @@ describe("polimento da Lista e das Compras", () => {
     expect(arquivos.length).toBeGreaterThan(40);
     const comLiteral = arquivos.filter((a) => readFileSync(path.resolve(__dirname, "../../src", a), "utf-8").includes("shadow-[0_1px_6px_rgba(80,40,20,0.08)]"));
     expect(comLiteral).toEqual(["ui/estilos.ts"]);
+    // Task 26: nenhuma sombra literal fora dos tokens (Chips, FolhaAtributo, FolhaFase e BarraAbas tinham as suas).
+    const comSombraPropria = arquivos.filter((a) => a !== "ui/estilos.ts" && /shadow-\[/.test(readFileSync(path.resolve(__dirname, "../../src", a), "utf-8")));
+    expect(comSombraPropria).toEqual([]);
+  });
+});
+
+describe("alternativas do treino do dia (Ajuste pós-E5, Task 26)", () => {
+  it("o link da alternativa não cresce (sem o vão de ~24 px): o toque de 44 px é uma área invisível por cima", async () => {
+    montar("/lista/corpo/etapa-um/treino/quinta");
+    await screen.findByRole("list", { name: "Exercícios" });
+    const links = Array.from(document.querySelectorAll<HTMLElement>("[data-alternativas] a"));
+    expect(links.length).toBeGreaterThan(0);
+    for (const a of links) {
+      expect(a.className, a.textContent ?? "").not.toMatch(/(^|\s)min-h-toque(\s|$)/);
+      expect(a.className).toMatch(/(^|\s)relative(\s|$)/);
+      expect(a.className).toMatch(/(^|\s)before:absolute(\s|$)/);
+      expect(a.className).toMatch(/(^|\s)before:min-h-toque(\s|$)/);
+      expect(a.className).toMatch(/(^|\s)touch-manipulation(\s|$)/);
+    }
   });
 });
 
@@ -242,15 +262,15 @@ describe("primeiro toque", () => {
 });
 
 describe("quebras de linha (o que dá pra garantir sem o olho)", () => {
-  it("receita: '… na panela ·' e '… por porção' não quebram por dentro; a quebra só cabe depois do '·'", async () => {
+  it("receita: '… por porção ·' e '… na panela' não quebram por dentro; a quebra só cabe depois do '·'", async () => {
     montar("/lista/cozinha/etapa-um/receitas/sopa-lentilha");
     const lista = await screen.findByRole("list", { name: "Ingredientes" });
     const item = within(lista).getAllByRole("listitem")[0];
     const pedacos = Array.from(item.querySelectorAll<HTMLElement>(".whitespace-nowrap")).map((e) => e.textContent);
     expect(pedacos).toHaveLength(2);
-    expect(pedacos[0]).toMatch(/^\d[\d.]* g na panela ·$/);
-    expect(pedacos[1]).toMatch(/^\d[\d.]* g por porção$/);
-    expect(item).toHaveTextContent(/\d g na panela · \d+ g por porção/);
+    expect(pedacos[0]).toMatch(/^\d[\d.]* g( cozida)? no prato ·$/);
+    expect(pedacos[1]).toMatch(/^\d[\d.]* g( cru)? na panela$/);
+    expect(item).toHaveTextContent(/\d g( cozida)? no prato · \d[\d.]* g( cru)? na panela/);
   });
 
   it("receita: todo ingrediente empilha (nome em cima, gramas embaixo), sem alternar entre uma e duas linhas", async () => {

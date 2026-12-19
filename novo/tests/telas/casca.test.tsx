@@ -9,10 +9,12 @@ import { rotas } from "@/rotas";
 import { CATALOGO, expoe } from "@/catalogo";
 import { db } from "@/dados/banco";
 import { PERFIL } from "@perfil";
+import { textosParaDiscricao } from "../ui/ajuda";
 
-// Segunda-feira; a contagem de cada período vem do catálogo.
+// Segunda-feira; a contagem de cada período vem do catálogo (os itens da fase inicial).
 const SEGUNDA = new Date(2026, 11, 14, 9, 0, 0);
-const NO_PERIODO = (p: string) => CATALOGO.itens.filter((i) => i.periodo === p && i.dias.includes(SEGUNDA.getDay())).length;
+const DA_FASE = new Set(CATALOGO.fases.find((f) => f.id === PERFIL.faseInicial)!.itens);
+const NO_PERIODO = (p: string) => CATALOGO.itens.filter((i) => DA_FASE.has(i.id) && i.periodo === p && i.dias.includes(SEGUNDA.getDay())).length;
 const ANTES = NO_PERIODO(PERFIL.periodos.ids[0]);
 const ROTULOS = PERFIL.periodos.rotulos.util;
 const FASE_UM = PERFIL.catalogo.fases[0].nome;
@@ -114,7 +116,7 @@ describe("casca de 3 abas", () => {
     for (const caminho of ["/", `/item/${ITEM_ABERTO}`, "/lista", "/progresso", "/item/nao-existe"]) {
       montar(caminho);
       await pronto(caminho);
-      expect(expoe(document.body.textContent ?? "")).toBe(false);
+      expect(textosParaDiscricao().some((t) => expoe(t))).toBe(false);
       cleanup();
     }
   });

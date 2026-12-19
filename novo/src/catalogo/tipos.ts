@@ -14,6 +14,11 @@ export interface Video {
 }
 
 export interface Instrucao {
+  /**
+   * E6 (Task 5b): o h1 de /guia/:id e o que a busca indexa. Exigido (não vazio, sem expor: é rótulo visível) em toda
+   * instrução usada como guia de atributo, posição (PERFIL.posicoes.ordem) ou instrução de produto.
+   */
+  titulo?: string;
   praQueServe: string;
   quanto: string;
   ajusteAparelho?: string;
@@ -26,6 +31,11 @@ export interface Instrucao {
   video?: Video;
   esperas?: { passo: number /* índice 0-based em passos */; segundos: number /* inteiro 5..3600 */ }[];
   praVoces?: string; // E6 preenche: aparece sob "Pra vocês duas", só com a tela aberta
+  /**
+   * E6 (Task 26): desenho do perfil (SVG inline, como `Medida.figura`), mostrado no "Passo a passo", antes dos passos.
+   * Só onde o desenho evita um erro que o texto sozinho deixa passar. O validador recusa desenho com código.
+   */
+  figura?: string;
 }
 
 export interface ItemRotina {
@@ -37,7 +47,19 @@ export interface ItemRotina {
   instrucao: Id;
   atributo: Id;
   variante?: "A" | "B"; // E2 valida e filtra: só em itens de sábado/domingo
-  alvo?: { tipo: "treino"; treino: Id } | { tipo: "medir" }; // E3: o que o toque abre (a E6 estende a união)
+  /**
+   * E6 (Task 12): item sem cobrança. Aparece e marca como os outros, mas não entra no "x de y" nem segura o "feito"
+   * do período, e marcá-lo não fecha período. Não pode ser o item de `dias-feitos` (o validador acusa).
+   */
+  opcional?: true;
+  /** O que o toque abre (E3: treino e medir; E6: refeição do momento, sono, posição da vez, tom). */
+  alvo?:
+    | { tipo: "treino"; treino: Id }
+    | { tipo: "medir" }
+    | { tipo: "refeicao"; momento: Momento }
+    | { tipo: "sono" }
+    | { tipo: "posicao" }
+    | { tipo: "tom" };
 }
 
 export interface Exercicio {
@@ -75,7 +97,8 @@ export type RegraCalculada =
   | { tipo: "medida-min"; medida: IdMedida; valor: number }
   | { tipo: "razao-max"; num: IdMedida; den: IdMedida; valor: number }
   | { tipo: "carga-relativa"; exercicio: Id; fatorPeso: number; reps: number }
-  | { tipo: "treinos-semana"; minimo: number; semanasSeguidas: number }
+  // `treinos`: só sessões desses treinos contam (datas distintas); sem ele, qualquer treino.
+  | { tipo: "treinos-semana"; minimo: number; semanasSeguidas: number; treinos?: Id[] }
   | { tipo: "dias-feitos"; item: Id; dias: number; janelaDias: number }
   | { tipo: "qualquer"; regras: RegraCalculada[] };
 
@@ -88,7 +111,16 @@ export interface Atributo {
   niveis: Nivel[];
   guias?: Id[]; // E6 preenche: instruções avulsas do atributo
 }
-export interface Fase { id: Id; nome: string; descricao: string; atributos: Id[]; itens: Id[]; criteriosSaida: Criterio[] }
+export interface Fase {
+  id: Id;
+  nome: string;
+  descricao: string;
+  atributos: Id[];
+  itens: Id[];
+  criteriosSaida: Criterio[];
+  /** O conteúdo é a melhor estimativa de hoje: ao chegar na fase, o app mostra PERFIL.textos.revisarAoChegar (E6). */
+  revisarAoChegar?: true;
+}
 
 /** As 3 fotos do dia de medir; o rótulo visível de "tras" é "Costas". */
 export type Vista = "frente" | "lado" | "tras";
@@ -114,13 +146,30 @@ export interface Produto {
   atributo: Id; // o atributo de comida do perfil (PERFIL.atributoComida) = comida; o resto é cuidado e conta na verba
   duraDias?: number; // reposição: quantos dias 1 unidade dura
   embalagemG?: number; // gramas de 1 pacote; obrigatório em pacote usado em receita
+  // Comida que muda de peso no preparo: peso pronto ÷ peso cru e como fica ("cozido", "grelhado"). A receita e a
+  // compra contam cru; a tela de comer mostra o pronto, que é o que vai pra balança na hora de montar o prato.
+  pronto?: { fator: number; estado: string };
+  /** E6: só entra na compra com o atributo do produto nesse nível (inteiro ≥ 2, até o último nível do atributo). */
+  nivelMin?: number;
+  /** E6: instrução própria (com título), aberta na tela do produto. A marca ou o nome real mora no texto dela. */
+  instrucao?: Id;
+  /**
+   * Produto contado em doses, não em gramas (suplemento em cápsula): na receita, `gramas` do ingrediente é o número
+   * inteiro de doses, e a tela mostra "1 cápsula". Exige `duraDias` (a compra repõe pela unidade); sem `pronto` e sem
+   * `embalagemG`.
+   */
+  dose?: { singular: string; plural: string };
 }
 
 export interface Receita {
   id: Id;
   nome: string;
   porcoes: number; // quantas porções a panela rende
-  ingredientes: { produto: Id; gramas: number /* da panela inteira, cru */ }[];
+  /**
+   * `gramas`: da panela inteira, cru (pra comprar). O peso "no prato" (pronto, pra pesar a marmita) não é campo da
+   * receita: sai do `Produto.pronto` de cada ingrediente (E6 Task 5: vence `pronto`, o `noPrato` saiu).
+   */
+  ingredientes: { produto: Id; gramas: number }[];
   passos: string[];
   kcalPorcao: number;
   proteinaPorcao: number;
@@ -132,7 +181,8 @@ export interface Refeicao {
   id: Id;
   momento: Momento;
   dias: number[]; // 0 = domingo
-  porcoes: number; // porções que ela come naquele dia
+  porcoes: number; // porções que ela come naquele dia (kcal e proteína do dia contam só estas)
+  porcoesCasal?: number; // E6: porções a mais compradas pra outra pessoa (inteiro ≥ 1); entram só na compra
   receita?: Id; // exatamente um de receita e rodizio
   rodizio?: Id[];
   fimDeSemana?: "A" | "B"; // só com dias em sábado/domingo
@@ -141,7 +191,7 @@ export interface Refeicao {
 /** Um por fase. Jantar nunca na sexta (noite livre). */
 export interface Cardapio { fase: Id; refeicoes: Refeicao[] }
 
-export type Secao = "treino" | "cardapio" | "receitas" | "rotina" | "produtos" | "mural";
+export type Secao = "treino" | "cardapio" | "receitas" | "rotina" | "produtos" | "mural" | "guias" /* E6: os guias dos atributos da área */;
 
 export interface Area {
   id: Id; // nunca "compras" (é rota)

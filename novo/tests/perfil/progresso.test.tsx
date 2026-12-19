@@ -17,7 +17,7 @@ import { db } from "@/dados/banco";
 import { gravarEstado } from "@/dados/estado";
 import { gravarMedicao, semearPartida } from "@/dados/medicoes";
 import { expoe, METAS_FASE, PARTIDA } from "@perfil";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 const v = (x: number) => String(x).replace(".", ",");
 const NOMES = [
@@ -104,8 +104,7 @@ describe("Progresso dela", () => {
     for (const caminho of ["/progresso", "/progresso/medidas"]) {
       const { unmount } = montar(caminho);
       await screen.findByText(caminho === "/progresso" ? "0,91" : "94,8 kg");
-      const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-      for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), `${caminho}: ${t}`).toBe(false);
+      for (const t of textosParaDiscricao()) expect(expoe(t), `${caminho}: ${t}`).toBe(false);
       unmount();
     }
   });

@@ -1291,7 +1291,7 @@ Co-Authored-By: Claude Opus 5 (1M context) <noreply@anthropic.com>"
 
 Acrescentada em 2026-08-11, durante a execução. A Task 6 escreveu **2.300 kcal** nos marcos, mas `src/data/meal-plan-seed.ts` tem comida real somando **2.200** — o número que foi calculado sem saber que ela caminha 5 km por dia. Duas metas calóricas em telas diferentes é exatamente o defeito que esta frente existe para eliminar.
 
-Isto **não** é a reforma de comida da frente 5 (tirar ultraprocessado, receita preguiçosa de Aracaju). Aqui só se recalibra a quantidade.
+Isto **não** é a reforma de comida da frente 5 (tirar ultraprocessado, receita preguiçosa daqui). Aqui só se recalibra a quantidade.
 
 **Files:**
 - Modify: `src/data/meal-plan-seed.ts` (`INITIAL_PLAN` e os slots do plano de déficit)

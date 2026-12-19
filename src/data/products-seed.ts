@@ -1,10 +1,10 @@
 import type { Product } from "../lib/db";
 
-// Kit de custo-benefício pro clima de Aracaju (calor, umidade, sol forte,
+// Kit de custo-benefício pro clima do litoral (calor, umidade, sol forte,
 // maresia) — pesquisa de 2026-11-09/10. É o MESMO kit que as rotinas de
 // skincare-routines-seed.ts usam; o kit caro antigo (CeraVe, La Roche,
 // SkinCeuticals…) saiu porque contradizia as rotinas. Preços de loja online,
-// variam ~30% em Aracaju.
+// variam ~30% aqui.
 export const PRODUCTS: Omit<Product, "id">[] = [
   // === ROSTO ===
   {
@@ -103,7 +103,7 @@ export const PRODUCTS: Omit<Product, "id">[] = [
   {
     name: "Gel de fixação",
     category: "haircare",
-    notes: "Última camada, nunca pula: é a capa contra a umidade de Aracaju. #todecacho Mix Verde 550 g (~R$ 31) é o custo-benefício; gelatina Juba 500 g (~R$ 52) se preferir a linha. Se arrepiar em dia úmido, troca pela outra.",
+    notes: "Última camada, nunca pula: é a capa contra a umidade daqui. #todecacho Mix Verde 550 g (~R$ 31) é o custo-benefício; gelatina Juba 500 g (~R$ 52) se preferir a linha. Se arrepiar em dia úmido, troca pela outra.",
   },
   {
     name: "Óleo (blend Juba)",

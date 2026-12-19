@@ -21,8 +21,10 @@ function CheckFeito() {
 }
 
 export function CardPeriodo({ periodo, rotulo, itens, marcadas, noiteLivre, onMarcar, onAbrir }: Props) {
-  const feitos = itens.filter((i) => marcadas.has(i.id)).length;
-  const completo = itens.length > 0 && feitos === itens.length;
+  // O item opcional (E6, Task 12) aparece e marca, mas fica fora da conta e do "feito".
+  const cobrados = itens.filter((i) => !i.opcional);
+  const feitos = cobrados.filter((i) => marcadas.has(i.id)).length;
+  const completo = cobrados.length > 0 && feitos === cobrados.length;
   const idTitulo = `periodo-${periodo}`;
   return (
     <section aria-labelledby={idTitulo} className={`${CARD} px-3 py-2`}>
@@ -39,9 +41,9 @@ export function CardPeriodo({ periodo, rotulo, itens, marcadas, noiteLivre, onMa
             feito
           </span>
         ) : (
-          itens.length > 0 && (
+          cobrados.length > 0 && (
             <span className="shrink-0 text-xs text-texto-secundario">
-              {feitos} de {itens.length}
+              {feitos} de {cobrados.length}
             </span>
           )
         )}

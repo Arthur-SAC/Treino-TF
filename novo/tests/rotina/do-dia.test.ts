@@ -84,6 +84,28 @@ describe("gestoFechaPeriodo", () => {
   it("não fecha quando falta outro item", () => {
     expect(gestoFechaPeriodo(itens, new Set([a]), c)).toBe(false);
   });
+  it("item opcional não segura nem fecha o período (E6, Task 12: sem cobrança)", () => {
+    const opc = { ...itens[2], id: "opc", opcional: true as const };
+    const comOpc = [itens[0], itens[1], opc];
+    // o opcional desmarcado não impede de fechar
+    expect(gestoFechaPeriodo(comOpc, new Set([a]), b)).toBe(true);
+    // marcar o opcional nunca fecha (nem comemora de novo)
+    expect(gestoFechaPeriodo(comOpc, new Set([a, b]), "opc")).toBe(false);
+    // período só com opcional não fecha
+    expect(gestoFechaPeriodo([opc], new Set(), "opc")).toBe(false);
+  });
+  it("no exemplo: o domingo cedo tem o opcional, e o período fecha sem ele", () => {
+    const DOMINGO = new Date(2026, 11, 13); // getDay 0
+    const tarde = itensDoDia(CATALOGO, CATALOGO.fases[0].id, DOMINGO)["cedo"];
+    const opc = tarde.find((i) => i.opcional);
+    expect(opc?.id).toBe("cantar-livre");
+    const cobrados = tarde.filter((i) => !i.opcional).map((i) => i.id);
+    expect(cobrados.length).toBeGreaterThan(0);
+    const ultimo = cobrados.at(-1)!;
+    expect(gestoFechaPeriodo(tarde, new Set(cobrados.slice(0, -1)), ultimo)).toBe(true);
+    expect(gestoFechaPeriodo(tarde, new Set(cobrados), "cantar-livre")).toBe(false);
+  });
+
   it("item que não é do período não fecha nada", () => {
     expect(gestoFechaPeriodo(itens.slice(0, 2), new Set([a, b]), c)).toBe(false);
     expect(gestoFechaPeriodo([], new Set(), a)).toBe(false);

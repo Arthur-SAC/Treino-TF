@@ -14,10 +14,12 @@ import { ProvedorDesfazer, useDesfazer } from "@/ui/Desfazer";
 import { TEMA } from "@/ui/tema";
 import { semPontoFinal } from "@/ui/texto";
 import tailwind from "../../tailwind.config";
+import { textosParaDiscricao } from "../ui/ajuda";
 
-// Segunda-feira; a contagem de cada período vem do catálogo.
+// Segunda-feira; a contagem de cada período vem do catálogo (os itens da fase inicial).
 const SEGUNDA = new Date(2026, 11, 14, 9, 0, 0);
-const NO_PERIODO = (p: string) => CATALOGO.itens.filter((i) => i.periodo === p && i.dias.includes(SEGUNDA.getDay())).length;
+const DA_FASE = new Set(CATALOGO.fases.find((f) => f.id === PERFIL.faseInicial)!.itens);
+const NO_PERIODO = (p: string) => CATALOGO.itens.filter((i) => DA_FASE.has(i.id) && i.periodo === p && i.dias.includes(SEGUNDA.getDay())).length;
 const ANTES = NO_PERIODO(PERFIL.periodos.ids[0]);
 const ROTULO = PERFIL.periodos.rotulos.util[PERFIL.periodos.ids[0]];
 const ROTULO_NOITE = PERFIL.periodos.rotulos.util[PERFIL.periodos.ids[3]];
@@ -140,8 +142,7 @@ describe("polimento da casca (E1)", () => {
 
   it("nenhum texto visível (nem nome acessível) da casca casa com EXPOE, também com o toast aberto", async () => {
     const conferir = (onde: string) => {
-      const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-      for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), `${onde}: ${t}`).toBe(false);
+      for (const t of textosParaDiscricao()) expect(expoe(t), `${onde}: ${t}`).toBe(false);
     };
     for (const caminho of CAMINHOS) {
       montar(caminho);

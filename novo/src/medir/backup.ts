@@ -1,7 +1,12 @@
 import type { Table } from "dexie";
 import { db } from "../dados/banco";
+import { PERFIL } from "@perfil";
+import { traduzirEstado, traduzirSessao } from "../dados/academias-renomeadas";
 import { VISTAS } from "../dados/fotos";
+import { linhaDeLembreteValida } from "../dados/lembretes";
 import { semearPartida } from "../dados/medicoes";
+import { pedirArmazenamentoPersistente } from "../dados/armazenamento";
+import { ehData } from "../rotina/data";
 import { base64ParaBytes, bytesParaBase64, cifrar, decifrar } from "./cifra";
 
 // Backup local cifrado: a única cópia dos dados dela fora do celular. Cobre todas as tabelas de `db.tables`
@@ -47,6 +52,7 @@ export const ROTULO_TABELA: Record<string, string> = {
   series: "Séries",
   comprados: "Compras marcadas",
   imagensMural: "Imagens do mural",
+  lembretes: "Lembretes",
 };
 
 export const rotuloDaTabela = (nome: string) => ROTULO_TABELA[nome] ?? `Outros dados (${nome})`;
@@ -62,7 +68,6 @@ function ehObjetoSimples(v: unknown): v is Linha {
   return proto === Object.prototype || proto === null;
 }
 
-const ehData = (v: unknown) => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const ehTexto = (v: unknown) => typeof v === "string" && v.length > 0;
 const ehSemana = (v: unknown) => typeof v === "string" && /^\d{4}-W\d{2}$/.test(v);
 const ehNumero = (v: unknown) => typeof v === "number" && Number.isFinite(v);
@@ -254,6 +259,8 @@ const LINHA_VALIDA: Record<string, (l: Linha) => boolean> = {
   fotos: (l) => ehData(l.data) && (VISTAS as unknown[]).includes(l.vista) && l.blob instanceof Blob,
   comprados: (l) => ehTexto(l.produto) && ehSemana(l.semana) && l.id === `${l.produto}@${l.semana}` && ehData(l.em) && ehNumero(l.valor),
   imagensMural: (l) => ehTexto(l.mural) && ehData(l.em) && l.blob instanceof Blob,
+  // E6: a mesma forma que salvarConfigLembrete grava (id "geral" ou de TIPOS_LEMBRETE, importada; G6).
+  lembretes: linhaDeLembreteValida,
 };
 
 /** Chave primária: autoincremento aceita ausente ou inteiro; chave de texto/número tem que existir. */
@@ -311,6 +318,14 @@ interface Preparado {
   naoRestauradas: { tabela: string; descartadas: number }[];
 }
 
+/** Backup de antes de a academia ser renomeada no perfil entra com o id novo (a mesma tradução do upgrade v6). */
+function traduzirAcademia(tabela: string, l: Linha): Linha {
+  const mapa = PERFIL.academias.renomeadas;
+  if (tabela === "estado") return traduzirEstado(l, mapa);
+  if (tabela === "sessoes") return traduzirSessao(l, mapa);
+  return l;
+}
+
 /** O resumo e o restaurar do mesmo conteúdo usam a mesma preparação (os Blobs não são refeitos). */
 const PREPARADOS = new WeakMap<ConteudoBackup, Preparado>();
 
@@ -344,7 +359,7 @@ function prepararRestauracao(c: ConteudoBackup): Preparado {
       p.naoRestauradas.push({ tabela: t.name, descartadas });
       continue;
     }
-    p.tabelas.set(t.name, semDuplicatas(t, validas));
+    p.tabelas.set(t.name, semDuplicatas(t, validas.map((l) => traduzirAcademia(t.name, l))));
     p.descartadas.set(t.name, descartadas);
   }
   PREPARADOS.set(c, p);
@@ -370,4 +385,6 @@ export async function restaurarBackup(c: ConteudoBackup): Promise<void> {
   // Fora da transação. Os dados já voltaram: se a semente falhar, a abertura do app a refaz
   // (e `contextoAvaliacao` cobre a partida ausente), então não vira erro do restaurar.
   await semearPartida().catch((e: unknown) => console.error(e));
+  // Celular novo: os dados restaurados também não podem ser limpos pelo navegador.
+  void pedirArmazenamentoPersistente();
 }

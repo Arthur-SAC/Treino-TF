@@ -8,6 +8,7 @@ vi.mock("@/rotina/data", async (original) => ({
   ...(await original<typeof import("@/rotina/data")>()),
   hojeISO: () => relogio.hoje,
   hojeDeMedir: () => relogio.hoje,
+  passouDaManha: () => false, // manhã: a abertura oferece o adiar
 }));
 // Mock parcial (P24): a preferência de som é a de verdade; só o áudio é espião.
 vi.mock("@/ui/som", async (original) => ({
@@ -413,7 +414,7 @@ describe("/ajustes — backup, importar", () => {
     expect(within(cartao).queryByText("O que está neste celular e não está no arquivo some.")).toBeNull();
   });
 
-  it("restaurou e a trava levou pra /medir: 'Backup restaurado.' aparece lá", async () => {
+  it("restaurou e a trava voltou: Ajustes fica aberto com o aviso, e a próxima aba leva pra /medir com 'Backup restaurado.'", async () => {
     relogio.hoje = "2026-12-23"; // dia de medir do exemplo
     const arquivo = await arquivoDeBackup();
     await adiar("2026-12-23", "2026-12-23"); // o app está solto; o backup não tem o adiamento
@@ -421,6 +422,8 @@ describe("/ajustes — backup, importar", () => {
     const cartao = await within(backup).findByRole("group", { name: "Vai substituir" }, { timeout: 5000 });
     await user.click(within(cartao).getByRole("button", { name: "Substituir tudo" }));
     await user.click(within(cartao).getByRole("button", { name: "Sim, substituir tudo" }));
+    expect(await within(backup).findByText("Backup restaurado.", undefined, { timeout: 5000 })).toBeVisible();
+    await user.click(within(screen.getByRole("navigation", { name: "Abas" })).getAllByRole("link")[0]);
     expect(await screen.findByRole("button", { name: "Começar" }, { timeout: 5000 })).toBeVisible();
     expect(screen.getByText("Backup restaurado.")).toBeVisible();
   });

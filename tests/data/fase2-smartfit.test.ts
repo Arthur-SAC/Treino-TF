@@ -9,7 +9,7 @@ import { FAIXA, foraDaFaixa } from "./faixas";
 import { EXERCISES } from "../../src/data/exercises-seed";
 import { PROIBIDO } from "./faixas";
 
-// Régua da fase 2 na Smartfit Jardins (docs/OBJETIVO.md §8.3), irmã da
+// Régua da fase 2 na Smartfit (docs/OBJETIVO.md §8.3), irmã da
 // tests/data/fase1-chun-li.test.ts. Hipertrofia no topo, refinamento no meio,
 // manutenção nunca deixa o glúteo médio abaixo de 12.
 const doCiclo = (c: string) => CYCLE_TEMPLATES.filter((t) => t.cycle === c);
@@ -19,7 +19,7 @@ const REFINAMENTO = doCiclo("refinamento");
 const MANUTENCAO = doCiclo("manutencao");
 const FASE2 = [...HIPERTROFIA, ...REFINAMENTO, ...MANUTENCAO];
 
-describe("fase 2 — Smartfit Jardins", () => {
+describe("fase 2 — Smartfit", () => {
   it("são 5 sessões por ciclo, de segunda a sexta", () => {
     for (const ts of [HIPERTROFIA, REFINAMENTO, MANUTENCAO]) {
       expect(ts.map((t) => t.dayOfWeek).sort()).toEqual([1, 2, 3, 4, 5]);

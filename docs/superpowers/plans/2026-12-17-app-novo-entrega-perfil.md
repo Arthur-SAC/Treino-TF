@@ -36,11 +36,11 @@
 
 ## Review Focus
 
-1. **Banco do celular dela, com ou sem registro de fase e academia.** Esperado: com `faseAtual = "construcao"` gravado, continua na Construção; sem registro, abre na Fundação e na Jardins, como hoje; academia gravada inválida cai na Jardins. Teste na Task 3 (`tests/dados/academia.test.ts`, sem id dela) e na Task 5 (`tests/perfil/telas.test.tsx`).
+1. **Banco do celular dela, com ou sem registro de fase e academia.** Esperado: com `faseAtual = "construcao"` gravado, continua na Construção; sem registro, abre na Fundação e na Academia 1, como hoje; academia gravada inválida cai na Academia 1. Teste na Task 3 (`tests/dados/academia.test.ts`, sem id dela) e na Task 5 (`tests/perfil/telas.test.tsx`).
 2. **Alias apontando pro perfil errado** (build com o de exemplo, ou o projeto `motor` rodando com o dela). Esperado: o app gerado tem "Fundação" e não tem "Etapa um"; o projeto `motor` vê `PERFIL.faseInicial === "etapa-um"`. Teste na Task 6 (`tests/exemplo/alias.test.ts`) e grep no `dist` na Task 10.
 3. **Perfil incoerente** (fase inicial ou fase da grande que não existe, academia padrão fora da lista, data da partida inválida, atributo sem ícone). Esperado: `validarPerfil` devolve erro legível em pt-BR e o deploy para no `test:novo`. Teste na Task 2 e na Task 4 (`tests/catalogo/validar-perfil.test.ts`).
 4. **Primeira pintura e ícone instalado.** Esperado: a cor de fundo da primeira tela, o `theme-color`, o título, o nome do manifesto e os PNGs são os mesmos de antes (nada injetado em tempo de execução). Teste na Task 4 (`tests/perfil/marca.test.ts`) e comparação do build na Task 10.
-5. **Furo na fronteira** (chave sem aspas `{ abdutora: … }`, segmento `"nivel:gingado"`, acesso `ctx.medidas.peso`, rota `"/treino/inferior-a"`, comentário com "Jardins"). Esperado: o teste de fronteira acusa todos; frase com espaço e caminho de import não acusam. Teste na Task 3 (auto-testes do `varredura.ts`).
+5. **Furo na fronteira** (chave sem aspas `{ abdutora: … }`, segmento `"nivel:gingado"`, acesso `ctx.medidas.peso`, rota `"/treino/inferior-a"`, comentário com "Academia 1"). Esperado: o teste de fronteira acusa todos; frase com espaço e caminho de import não acusam. Teste na Task 3 (auto-testes do `varredura.ts`).
 
 ---
 
@@ -135,7 +135,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: `Perfil`, `PERFIL` (Task 1).
-- Produces (`perfil/vocabulario.ts`, sem nenhum import; valores copiados de onde estão hoje): `ACADEMIAS = ["jardins", "siqueira"] as const`, `NOMES_ACADEMIA = { jardins: "Jardins", siqueira: "Siqueira" }`, `ACADEMIA_PADRAO = "jardins"`, `GRUPOS` (a lista `as const` de `catalogo/tipos.ts` no HEAD, sem mudar), `MEDIDAS = ["peso", "pescoco", "ombro", "busto", "sobBusto", "cinturaFina", "cinturaUmbigo", "quadril", "coxaE", "coxaD", "bracoE", "bracoD"] as const`, `UNIDADE_MEDIDA` (`peso: "kg"`, as outras `"cm"`), `MEDIDA_PESO_CORPORAL = "peso"`, `FASE_INICIAL = "fundacao"`, `FASE_DA_GRANDE = "preparacao"`.
+- Produces (`perfil/vocabulario.ts`, sem nenhum import; valores copiados de onde estão hoje): `ACADEMIAS = ["academia-1", "academia-2"] as const`, `NOMES_ACADEMIA = { academia-1: "Academia 1", academia-2: "Academia 2" }`, `ACADEMIA_PADRAO = "academia-1"`, `GRUPOS` (a lista `as const` de `catalogo/tipos.ts` no HEAD, sem mudar), `MEDIDAS = ["peso", "pescoco", "ombro", "busto", "sobBusto", "cinturaFina", "cinturaUmbigo", "quadril", "coxaE", "coxaD", "bracoE", "bracoD"] as const`, `UNIDADE_MEDIDA` (`peso: "kg"`, as outras `"cm"`), `MEDIDA_PESO_CORPORAL = "peso"`, `FASE_INICIAL = "fundacao"`, `FASE_DA_GRANDE = "preparacao"`.
 - Produces (`perfil/index.ts`): `export type Academia = (typeof ACADEMIAS)[number]`, `Grupo`, `IdMedida` do mesmo jeito; `PERFIL` ganha os campos abaixo.
 - Produces (`catalogo/perfil.ts`), acréscimos:
 
@@ -157,11 +157,11 @@ faseDaGrande: Id; // a fase cujo fechamento dispara "Você chegou lá"
 ```ts
 import { PERFIL, type Academia, type IdMedida, type Grupo } from "@perfil";
 it("academias, medidas e grupos são os de antes", () => {
-  expectTypeOf<Academia>().toEqualTypeOf<"jardins" | "siqueira">();
+  expectTypeOf<Academia>().toEqualTypeOf<"academia-1" | "academia-2">();
   expectTypeOf<IdMedida>().toEqualTypeOf<"peso" | "pescoco" | "ombro" | "busto" | "sobBusto" | "cinturaFina" | "cinturaUmbigo" | "quadril" | "coxaE" | "coxaD" | "bracoE" | "bracoD">();
   expectTypeOf<Grupo>().toEqualTypeOf<(typeof PERFIL.grupos)[number]>();
   expect(PERFIL.grupos).toEqual([/* a lista GRUPOS de catalogo/tipos.ts no HEAD, copiada literal */]);
-  expect(PERFIL.academias).toEqual({ ids: ["jardins", "siqueira"], nomes: { jardins: "Jardins", siqueira: "Siqueira" }, padrao: "jardins" });
+  expect(PERFIL.academias).toEqual({ ids: ["academia-1", "academia-2"], nomes: { academia-1: "Academia 1", academia-2: "Academia 2" }, padrao: "academia-1" });
   expect([PERFIL.faseInicial, PERFIL.faseDaGrande, PERFIL.medidas.pesoCorporal]).toEqual(["fundacao", "preparacao", "peso"]);
 });
 ```
@@ -201,7 +201,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 
 **Interfaces:**
 - Consumes: `PERFIL.academias`, `PERFIL.faseInicial`, `PERFIL.faseDaGrande`, `PERFIL.medidas` (Task 2).
-- Produces (motor, assinaturas iguais): `NOME_ACADEMIA = PERFIL.academias.nomes`; `lerAcademia()` cai em `PERFIL.academias.padrao` sem registro ou com valor fora de `PERFIL.academias.ids`; `Sessao.tsx` usa `PERFIL.academias.ids`; `useSessao` usa `PERFIL.academias.padrao` no lugar de `"jardins"`; `useDia` usa `useEstadoOuCarregando<string>("faseAtual", PERFIL.faseInicial)`; `useConquistas` usa `PERFIL.faseDaGrande`; `niveis.ts` usa `ctx.medidas[PERFIL.medidas.pesoCorporal]` na `carga-relativa` e `PERFIL.medidas.unidade[medida]` na `linhaMeta`.
+- Produces (motor, assinaturas iguais): `NOME_ACADEMIA = PERFIL.academias.nomes`; `lerAcademia()` cai em `PERFIL.academias.padrao` sem registro ou com valor fora de `PERFIL.academias.ids`; `Sessao.tsx` usa `PERFIL.academias.ids`; `useSessao` usa `PERFIL.academias.padrao` no lugar de `"academia-1"`; `useDia` usa `useEstadoOuCarregando<string>("faseAtual", PERFIL.faseInicial)`; `useConquistas` usa `PERFIL.faseDaGrande`; `niveis.ts` usa `ctx.medidas[PERFIL.medidas.pesoCorporal]` na `carga-relativa` e `PERFIL.medidas.unidade[medida]` na `linhaMeta`.
 - Produces (`novo/tests/perfil/varredura.ts`, usado aqui e nas Tasks 4–9):
 
 ```ts
@@ -217,19 +217,19 @@ export const VOCABULARIO_DO_MOTOR: ReadonlySet<string>;
 
 - [ ] **Step 1: Escrever os testes que falham**
 
-`novo/tests/perfil/fronteira.test.ts`, primeiro os auto-testes da varredura (com ids de mentira, `new Set(["jardins", "gingado", "abdutora", "peso", "inferior-a", "cobre", "academia"])`):
+`novo/tests/perfil/fronteira.test.ts`, primeiro os auto-testes da varredura (com ids de mentira, `new Set(["academia-1", "gingado", "abdutora", "peso", "inferior-a", "cobre", "academia"])`):
 
 ```ts
-expect(idsCitados('const a = "jardins";', S)).toEqual(["jardins"]);
+expect(idsCitados('const a = "academia-1";', S)).toEqual(["academia-1"]);
 expect(idsCitados('lerEstado("nivel:gingado")', S)).toEqual(["gingado"]);
 expect(idsCitados("const v = { abdutora: 1 };", S)).toEqual(["abdutora"]);
 expect(idsCitados("const k = ctx.medidas.peso;", S)).toEqual(["peso"]);
 expect(idsCitados('navigate("/treino/inferior-a")', S)).toEqual(["inferior-a"]);
-expect(idsCitados('const t = "Treino na jardins hoje";', S)).toEqual([]);   // frase com espaço
+expect(idsCitados('const t = "Treino na academia-1 hoje";', S)).toEqual([]);   // frase com espaço
 expect(idsCitados('import { x } from "../cobre/y";', S)).toEqual([]);         // caminho de import
 expect(idsCitados("// a onda é cobre", S)).toEqual([]);                        // comentário
 expect(idsCitados('gravarEstado("academia", a)', S)).toEqual([]);            // vocabulário do motor
-expect(nomesCitados("// nada de Jardins aqui", ["Jardins"])).toEqual(["Jardins"]);
+expect(nomesCitados("// nada de Academia 1 aqui", ["Academia 1"])).toEqual(["Academia 1"]);
 expect(importsProibidos('import { X } from "../perfil/conteudo";')).toHaveLength(1);
 expect(importsProibidos('import { PERFIL, METAS_FASE } from "@perfil";')).toEqual(['"@perfil": METAS_FASE']);
 ```
@@ -241,7 +241,7 @@ Depois, os dois testes de verdade: "nenhum arquivo do motor importa de dentro do
 - [ ] **Step 2: Rodar e ver falhar**
 
 Run: `npm run test:novo -- novo/tests/perfil/fronteira.test.ts novo/tests/dados/academia.test.ts`
-Expected: FAIL — `varredura.ts` não existe; depois de criada, o teste do motor acusa ao menos `src/rotina/useDia.ts: fundacao`, `src/rotina/useConquistas.ts: preparacao`, `src/dados/academia.ts: jardins`, `src/treino/useSessao.ts: jardins`, `src/rotina/niveis.ts: peso` e nomes em comentário ("Fundação", "Preparação", "Jardins").
+Expected: FAIL — `varredura.ts` não existe; depois de criada, o teste do motor acusa ao menos `src/rotina/useDia.ts: fundacao`, `src/rotina/useConquistas.ts: preparacao`, `src/dados/academia.ts: academia-1`, `src/treino/useSessao.ts: academia-1`, `src/rotina/niveis.ts: peso` e nomes em comentário ("Fundação", "Preparação", "Academia 1").
 
 - [ ] **Step 3: Implementar `varredura.ts`**
 
@@ -385,7 +385,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 `novo/tests/perfil/telas.test.tsx` fixa as telas dela antes de os testes de tela irem pro perfil de exemplo (relógio falso, banco limpo, como em `telas/inicio.test.tsx` e `telas/sessao.test.tsx`):
 - Início na segunda 2026-12-21, sem registro: mostra `"Fundação"`, a linha `` `Meta: cintura fina até ${v(METAS_FASE.fundacao.cinturaFinaMax)} cm · hoje ${v(PARTIDA.medidas.cinturaFina)} cm` `` (com `const v = (x: number) => String(x).replace(".", ",")`, como o `inicio.test.tsx` de hoje) e o nome de todo item de `itensDoDia(PERFIL.catalogo, "fundacao", segunda)`;
 - com `faseAtual = "construcao"` gravado: mostra `"Construção"`;
-- `/treino/inferior-a`: 6 blocos, com os nomes das preferidas do treino `inferior-a` na ordem, e o segmentado com `"Jardins"` pressionado;
+- `/treino/inferior-a`: 6 blocos, com os nomes das preferidas do treino `inferior-a` na ordem, e o segmentado com `"Academia 1"` pressionado;
 - `useConquistas(PERFIL.catalogo, "preparacao", ctx com as duas declarações de saída)`: `{ texto: "Você chegou lá", subtexto: "Todos os critérios da Preparação cumpridos." }`.
 
 - [ ] **Step 2: Rodar e ver falhar**
@@ -441,7 +441,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 | treino `inferior-b` | `pernas-qua` · Pernas B (qua) | `dobra-deitada`[`levantamento-halter`] · `prensa-sentada`[`afundo-banco`] · `abertura`[`abertura-polia`], as duas primeiras com `parciaisNaUltima` |
 | treino `inferior-c` | `pernas-sex` · Pernas C (sex) | `prensa`[`agachamento-halter`] · `elevacao-maquina`[`elevacao-barra`, `elevacao-chao`], ambas com `parciaisNaUltima` |
 | exercícios dela usados nos testes | `hip-thrust-maquina` → `elevacao-maquina` · Elevação de quadril na máquina; `hip-thrust` → `elevacao-barra` · Elevação de quadril com barra; `ponte-barra-chao` → `elevacao-chao` · Elevação de quadril no chão; `ponte-unilateral` → `ponte-um-lado` · Ponte de um lado; `leg-press` → `prensa` · Prensa 45°; `leg-press-horizontal` → `prensa-sentada` · Prensa sentada; `abdutora` → `abertura` · Cadeira de abrir; `abducao-polia` → `abertura-polia` · Abertura na polia; `flexora-sentada` → `dobra-sentada` · Dobra de joelho sentada; `flexora-deitada` → `dobra-deitada` · Dobra de joelho deitada; `stiff-halteres` → `levantamento-halter` · Levantamento com halter; `agachamento-bulgaro` → `afundo-banco` · Afundo com o pé no banco; `agachamento-goblet` → `agachamento-halter` · Agachamento com halter; `remada-baixa` → `remada-polia` · Remada na polia | `semParciais` nos três de peso livre, como os dela |
-| academias `jardins`, `siqueira`; cores `tijolo`, `floresta`, `cobre` | `norte` · Norte, `sul` · Sul; `vinho`, `musgo`, `musgo` | — |
+| academias `academia-1`, `academia-2`; cores `tijolo`, `floresta`, `cobre` | `norte` · Norte, `sul` · Sul; `vinho`, `musgo`, `musgo` | — |
 
 - [ ] **Step 1: Escrever o teste que falha**
 
@@ -641,7 +641,7 @@ Expected: nenhuma diferença. Se o HEAD gravado em `perfil-antes/HEAD` não é a
 
 - [ ] **Step 4: Conferência à mão**
 
-Run: `npm run dev:novo` e abrir em 360×740: Início (fase, chips com ícone e cor, meta), um item aberto, `/treino/inferior-a` (segmentado Jardins/Siqueira) e a cor de fundo antes do JavaScript carregar (recarregar com a rede lenta).
+Run: `npm run dev:novo` e abrir em 360×740: Início (fase, chips com ícone e cor, meta), um item aberto, `/treino/inferior-a` (segmentado Academia 1/Academia 2) e a cor de fundo antes do JavaScript carregar (recarregar com a rede lenta).
 Expected: igual ao app de antes da Task 1.
 
 ---

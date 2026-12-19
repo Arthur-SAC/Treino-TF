@@ -1,9 +1,9 @@
-# Frente 5 — Comida de verdade em Aracaju · plano de implementação
+# Frente 5 — Comida de verdade, local · plano de implementação
 
 > **Para agentes:** este plano é executado tarefa a tarefa, com verificação entre
 > cada uma. Os passos usam checkbox (`- [ ]`) para acompanhamento.
 
-**Goal:** trocar o ultraprocessado do cardápio por comida local de Sergipe, dar
+**Goal:** trocar o ultraprocessado do cardápio por comida local do Nordeste, dar
 proteína de verdade ao lanche das 15h30, transformar a "Marmita da semana" num
 roteiro com ordem de execução, e pagar a dívida calórica de manutenção e
 superávit registrada na frente 1.
@@ -542,7 +542,7 @@ Em `cafe-2`, depois do café preto, acrescentar ao array `foods`:
             // A opção 2 somava 472 kcal contra um alvo de 550 — 14,2% de
             // desvio, o pior do cardápio: escolher tapioca em vez de cuscuz
             // custava 78 kcal do dia sem nada avisar. O caju fecha a conta e é
-            // produto de Sergipe, barato na feira. É uma fonte de zinco entre as
+            // produto do Nordeste, barato na feira. É uma fonte de zinco entre as
             // que já estão no plano (carne, ovo, peixe) — não substitui nenhuma.
             name: "Castanha de caju (15g, um punhado pequeno)",
             qtyG: 15,
@@ -1433,7 +1433,7 @@ describe("plano alimentar", () => {
     await db.settings.clear();
   });
 
-  it("o cardápio de Aracaju alcança quem estava na versão anterior", async () => {
+  it("o cardápio local alcança quem estava na versão anterior", async () => {
     // Reconstrói o banco dela: plano já semeado, parado na versão anterior —
     // com o peito de peru no lanche e a manutenção descalibrada.
     await db.settings.put({ key: "pathSeeded", value: true });
@@ -1506,7 +1506,7 @@ Em `tests/lib/shopping-list.test.ts`, acrescentar ao final:
 // ingrediente correspondente faz a lista de compras divergir da receita — erro
 // já cometido e pego na frente 1. A lista é o que ela leva pra feira; se o
 // atum não estiver nela, o patê não existe na quarta-feira.
-describe("a lista de compras acompanha o cardápio de Aracaju", () => {
+describe("a lista de compras acompanha o cardápio local", () => {
   it("traz os ingredientes que esta frente introduziu e não traz os que ela tirou", () => {
     const lista = buildShoppingList({ ...INITIAL_PLAN, id: 1 } as never).map((i) => i.item.toLowerCase());
     expect(lista.some((i) => i.includes("atum"))).toBe(true);
@@ -1544,7 +1544,7 @@ Reverter para 9.
 
 ```bash
 git add src/lib/path-seed.ts tests/lib/seeds-chegam-no-aparelho.test.ts tests/lib/shopping-list.test.ts
-git commit -m "fix(seed): o cardápio de Aracaju chega no aparelho dela"
+git commit -m "fix(seed): o cardápio local chega no aparelho dela"
 ```
 
 ---

@@ -13,6 +13,7 @@ import { Progresso } from "./telas/Progresso";
 import { ProgressoFotos } from "./telas/ProgressoFotos";
 import { ProgressoMedidas } from "./telas/ProgressoMedidas";
 import { Sessao } from "./telas/Sessao";
+import { TelaGuia } from "./telas/TelaGuia";
 import { TravaDeMedir } from "./medir/TravaDeMedir";
 import { ProvedorDesfazer } from "./ui/Desfazer";
 
@@ -37,6 +38,7 @@ export const rotas: RouteObject[] = [
       { path: "/progresso/medidas", element: <ProgressoMedidas /> },
       { path: "/progresso/fotos/:data", element: <ProgressoFotos /> },
       { path: "/ajustes", element: <Ajustes /> },
+      { path: "/guia/:id", element: <TelaGuia /> },
       // Caminho que não existe (link velho, digitado errado): cai no Início sem empilhar.
       { path: "*", element: <Navigate to="/" replace /> },
     ],

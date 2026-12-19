@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CATALOGO } from "../../catalogo";
 import type { Treino } from "../../catalogo/tipos";
 import { prescricaoEmTexto } from "../../treino/linhas";
-import { CARD, PRESSIONA } from "../../ui/estilos";
+import { CARD, PRESSIONA, TOQUE_INVISIVEL } from "../../ui/estilos";
 
 const nome = new Map(CATALOGO.exercicios.map((e) => [e.id, e.nome]));
 
@@ -25,16 +25,17 @@ export function TreinoDoDia({ treino }: { treino: Treino }) {
                 ›
               </span>
             </Link>
-            {/* Uma caixa por alternativa (flex-wrap): a linha quebra entre itens, cada um com o toque de 44 px, e o
-                "ou"/"·" vai junto do item que ele apresenta, nunca pendurado no fim da linha de cima. */}
-            <p data-alternativas className="flex flex-wrap items-center gap-x-1 text-sm text-texto-secundario">
+            {/* Uma caixa por alternativa (flex-wrap): a linha quebra entre itens e o "ou"/"·" vai junto do item que ele
+                apresenta, nunca pendurado no fim da linha de cima. O toque de 44 px é a área invisível do TOQUE_INVISIVEL
+                (Task 26): com min-h-toque cada linha ganhava ~24 px de vão. */}
+            <p data-alternativas className="flex flex-wrap items-center gap-x-1 pb-1.5 text-sm leading-6 text-texto-secundario">
               {p.alternativas.map((id, i) => (
                 <Fragment key={id}>
                   {/* Espaço só pro texto lido (leitor de tela): no flex, texto só de espaço não ocupa lugar; o vão é o gap. */}
                   {i > 0 && " "}
                   <span className="flex min-w-0 items-center">
                     <span className="whitespace-pre">{i === 0 ? "ou " : "· "}</span>
-                    <Link to={`/exercicio/${id}`} className={`${PRESSIONA} flex min-w-0 items-center font-semibold text-texto`}>
+                    <Link to={`/exercicio/${id}`} className={`${TOQUE_INVISIVEL} flex min-w-0 items-center font-semibold text-texto`}>
                       {nome.get(id)}
                     </Link>
                   </span>

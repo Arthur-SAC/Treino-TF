@@ -33,6 +33,15 @@ describe("buscar", () => {
     expect(buscar(c, "elevacao lentilha", f)).toEqual([]);
   });
 
+  it("o texto de praVoces não entra no índice: buscar uma palavra que só existe nele não acha nada (Task 26)", () => {
+    const cat = copia();
+    const alvo = cat.itens[0];
+    cat.instrucoes[alvo.instrucao].praVoces = "Xilofonezinho só pra vocês.";
+    expect(buscar(cat, "xilofonezinho", f)).toEqual([]);
+    cat.instrucoes[alvo.instrucao].passos = [...cat.instrucoes[alvo.instrucao].passos, "Xilofonezinho no passo."];
+    expect(buscar(cat, "xilofonezinho", f).map((r) => r.id)).toContain(alvo.id);
+  });
+
   it("acha pela instrução e devolve o dono, com o rótulo neutro", () => {
     const r = buscar(c, "incline o TRONCO pro lado", f); // passo da instrução de alongar-cedo
     expect(r[0]).toEqual({ tipo: "item", id: "alongar-cedo", titulo: "Alongar cedo", rota: "/item/alongar-cedo" });
@@ -52,7 +61,11 @@ describe("buscar", () => {
     expect(buscar(c, "prensa sentada", f)).toContainEqual({ tipo: "exercicio", id: "prensa-sentada", titulo: "Prensa sentada", rota: "/exercicio/prensa-sentada" });
     // Item de treino abre a sessão (rotaDoItem), nunca /item/.
     expect(buscar(c, "treino pernas a", f)).toContainEqual({ tipo: "item", id: "treino-pernas-seg", titulo: "Treino · Pernas A", rota: "/treino/pernas-seg" });
-    expect(buscar(c, "pernas a (seg)", f)).toContainEqual({ tipo: "treino", id: "pernas-seg", titulo: "Pernas A (seg)", rota: "/lista/corpo/etapa-um/treino/segunda" });
+    expect(buscar(c, "pernas a (seg)", f)).toContainEqual({ tipo: "treino", id: "pernas-seg", titulo: "Pernas A (seg) · Etapa um", rota: "/lista/corpo/etapa-um/treino/segunda" });
+    // Task 26: o nome do treino se repete entre fases; o resultado leva a fase pra ela saber qual abre.
+    const outra = copia();
+    outra.treinos.push({ ...outra.treinos[0], id: "pernas-seg-2", fase: "etapa-dois" });
+    expect(titulos(buscar(outra, "pernas a (seg)", f).filter((r) => r.tipo === "treino"))).toEqual(["Pernas A (seg) · Etapa um", "Pernas A (seg) · Etapa dois"]);
     expect(buscar(c, "locao", f)).toContainEqual({ tipo: "produto", id: "locao", titulo: "Loção", rota: "/lista/cuidados/etapa-um/produtos/locao" });
     expect(buscar(c, "panqueca", f)).toContainEqual({ tipo: "receita", id: "panqueca-aveia", titulo: "Panqueca de aveia", rota: "/lista/cozinha/etapa-um/receitas/panqueca-aveia" });
     expect(buscar(c, "volta da cintura", f)).toContainEqual({ tipo: "medida", id: "volta-cintura", titulo: "Volta da cintura", rota: "/progresso/medidas" });

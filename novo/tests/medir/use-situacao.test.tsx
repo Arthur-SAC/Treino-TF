@@ -12,6 +12,7 @@ vi.mock("@/rotina/data", async (original) => ({
   ...(await original<typeof import("@/rotina/data")>()),
   hojeISO: () => relogio.hoje,
   hojeDeMedir: () => relogio.hoje,
+  passouDaManha: () => false, // manhã: a abertura oferece o adiar
 }));
 
 beforeEach(async () => {

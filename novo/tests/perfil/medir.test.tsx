@@ -9,6 +9,7 @@ vi.mock("@/rotina/data", async (original) => ({
   ...(await original<typeof import("@/rotina/data")>()),
   hojeISO: () => relogio.hoje,
   hojeDeMedir: () => relogio.hoje,
+  passouDaManha: () => false, // manhã: a abertura oferece o adiar
 }));
 vi.mock("@/ui/som", () => ({ tocarSom: vi.fn() }));
 vi.mock("@/ui/imagem", () => ({ comprimirImagem: async (b: Blob) => b }));
@@ -19,7 +20,7 @@ import { db } from "@/dados/banco";
 import { gravarFoto, VISTAS } from "@/dados/fotos";
 import { gravarMedicao, historico, semearPartida } from "@/dados/medicoes";
 import { formatarNumero } from "@/medir/valor";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 const SEMANAL = "2026-12-23";
 const MENSAL = "2027-01-13";
@@ -51,8 +52,7 @@ const digitar = async (texto: string) => {
 };
 /** Textos visíveis e nomes acessíveis passam no filtro de discrição dela. */
 const conferirDiscricao = (onde: string) => {
-  const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-  for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), `${onde}: ${t}`).toBe(false);
+  for (const t of textosParaDiscricao()) expect(expoe(t), `${onde}: ${t}`).toBe(false);
 };
 
 describe("quarta de pesagem", () => {

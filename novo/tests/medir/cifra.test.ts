@@ -3,6 +3,12 @@ import { base64ParaBytes, bytesParaBase64, cifrar, decifrar } from "../../src/me
 
 describe("cifra", () => {
   it("ida e volta", async () => expect(await decifrar(await cifrar("oi", "segredo1"), "segredo1")).toBe("oi"));
+  it("senha com acento abre igual, digitada em qualquer teclado (NFC × NFD)", async () => {
+    const composta = "coração".normalize("NFC");
+    const decomposta = "coração".normalize("NFD");
+    expect(composta).not.toBe(decomposta);
+    expect(await decifrar(await cifrar("oi", decomposta), composta)).toBe("oi");
+  });
   it("senha errada lança", async () => await expect(decifrar(await cifrar("oi", "segredo1"), "outra123")).rejects.toThrow());
   it("acentos e texto longo voltam iguais", async () => {
     const texto = "Medições: ação, coração. ".repeat(5000);

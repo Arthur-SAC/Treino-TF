@@ -127,7 +127,7 @@ const CREATINA: RoutineItem = {
 
 /** Os 5 km também no sábado e no domingo (decisão dela, 2026-09-23): é o
  *  acelerador que tira ~1 mês da fase 1 sem cortar comida. De manhã, antes
- *  do calor de Aracaju. Credita os 60 min como a do trabalho. */
+ *  do calor daqui. Credita os 60 min como a do trabalho. */
 const CAMINHADA_FDS: RoutineItem = {
   id: "caminhada-fds", block: "manha", label: "Caminhada · 5 km (fim de semana)",
   subtitle: "~1h em ritmo de zona 2 — o mesmo da volta do trabalho",

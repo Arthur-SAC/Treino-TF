@@ -120,6 +120,19 @@ describe("treinos-semana e dias-feitos", () => {
     expect(criterioCumprido(regra, ctx({ treinosPorSemana: t }))).toBe(true);
     expect(progressoCriterio(regra, ctx({ treinosPorSemana: t }))).toBe(1);
   });
+  it("treinos-semana com `treinos` conta só as datas desses treinos (dia com dois deles conta 1)", () => {
+    const so = calc("s", { tipo: "treinos-semana", minimo: 2, semanasSeguidas: 1, treinos: ["t-a", "t-b"] });
+    const seg = somarDias(HOJE, -2);
+    const ter = somarDias(HOJE, -1);
+    // Semana cheia de treinos no total, mas só 1 data dos treinos pedidos: não cumpre.
+    const um = { "t-a": [seg], "t-c": [ter, HOJE] };
+    expect(criterioCumprido(so, ctx({ treinosPorSemana: { [semanaISO(HOJE)]: 3 }, datasPorTreino: um }))).toBe(false);
+    // t-a e t-b no mesmo dia contam 1; com outro dia, 2.
+    expect(criterioCumprido(so, ctx({ datasPorTreino: { "t-a": [seg], "t-b": [seg] } }))).toBe(false);
+    expect(criterioCumprido(so, ctx({ datasPorTreino: { "t-a": [seg], "t-b": [ter] } }))).toBe(true);
+    // Sem `datasPorTreino` no contexto, nada conta (nunca cai no total geral).
+    expect(progressoCriterio(so, ctx({ treinosPorSemana: { [semanaISO(HOJE)]: 5 } }))).toBe(0);
+  });
   it("treinos-semana com mínimo 0 (catálogo inválido) termina e não passa de 1", { timeout: 2000 }, () => {
     const zero = calc("z", { tipo: "treinos-semana", minimo: 0, semanasSeguidas: 3 });
     expect(progressoCriterio(zero, ctx())).toBe(1);

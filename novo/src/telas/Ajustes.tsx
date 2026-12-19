@@ -15,6 +15,7 @@ import { AVISO_FALHA_AO_SALVAR } from "../ui/texto";
 import { Toque } from "../ui/Toque";
 import { Secao, segmento } from "./ajustes/Secao";
 import { SecaoBackup } from "./ajustes/SecaoBackup";
+import { SecaoLembretes } from "./ajustes/SecaoLembretes";
 import { SecaoSons } from "./ajustes/SecaoSons";
 
 const SIGLA_DIA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"] as const;
@@ -85,7 +86,7 @@ function SecaoAcademia() {
 }
 
 /**
- * Dia de medir, academia, sons e backup. Aberta pelo Progresso; o lembrete de backup traz direto pra `#backup`
+ * Dia de medir, academia, sons, lembretes (E6) e backup. Aberta pelo Progresso; o lembrete de backup traz direto pra `#backup`
  * (quem rola até a âncora é o `ScrollRestoration` da casca: a seção existe desde o primeiro quadro).
  */
 export function Ajustes() {
@@ -101,6 +102,7 @@ export function Ajustes() {
       <SecaoDiaDeMedir />
       <SecaoAcademia />
       <SecaoSons key={restauracoes} />
+      <SecaoLembretes />
       <SecaoBackup onRestaurado={() => setRestauracoes((n) => n + 1)} />
     </section>
   );

@@ -4,13 +4,14 @@ import { motion } from "motion/react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { PERFIL } from "@perfil";
 import { CATALOGO } from "../../catalogo";
+import { quantidadeEmDoses } from "../../catalogo/quantidade";
 import type { Id, Lugar } from "../../catalogo/tipos";
 import { desmarcarComprado, gastoCuidadoNoMes, marcarComprado, ultimasCompras, useCompradosDaSemana, valorComprado } from "../../dados/compras";
+import { useNiveisAtuais } from "../../dados/contexto";
 import { useAncoraFimDeSemana } from "../../dados/fim-de-semana";
 import { useOtimista } from "../../dados/otimista";
-import { agruparPorAtributo, comprasDaSemana, resumoCompras, type ItemCompra } from "../../lista/compras";
-import { mesDaSemana, rotuloDaSemana } from "../../lista/semana";
-import { semanaISO } from "../../rotina/data";
+import { agruparPorAtributo, comprasDaSemana, porcoesDaOrigem, resumoCompras, type ItemCompra } from "../../lista/compras";
+import { mesDaSemana, rotuloDaSemana, semanaDasCompras } from "../../lista/semana";
 import { varianteFimDeSemana } from "../../rotina/fim-de-semana";
 import { useDia } from "../../rotina/useDia";
 import { useHoje } from "../../rotina/useHoje";
@@ -55,7 +56,6 @@ const NB = "\u00a0";
 const reais = (v: number) => `R$${NB}${Math.round(v).toLocaleString("pt-BR")}`;
 /** Valor de referência da linha: arredondado a reais, nunca "R$ 0" pra o que custa algo. */
 const referencia = (v: number) => (v > 0 && v < 0.5 ? `~R$${NB}1` : `~${reais(v)}`);
-const porcoes = (n: number) => (n === 1 ? `1${NB}porção` : `${n}${NB}porções`);
 const gramas = (g: number) => `${g.toLocaleString("pt-BR")}${NB}g`;
 
 /**
@@ -132,7 +132,7 @@ function Linha({ item, fora, comprado, onMarcar }: PropsLinha) {
         <ul aria-label={`De onde vem: ${nome}`} className="mb-1 ml-[3.25rem] space-y-0.5 text-sm text-texto-secundario">
           {item.origens.map((o) => (
             <li key={o.receita}>
-              {RECEITA.get(o.receita)?.nome ?? o.receita} · {porcoes(o.vezes)} · {gramas(o.gramas)}
+              {RECEITA.get(o.receita)?.nome ?? o.receita} · {porcoesDaOrigem(o)} · {quantidadeEmDoses(PRODUTO.get(item.produto), o.gramas) ?? gramas(o.gramas)}
             </li>
           ))}
         </ul>
@@ -206,12 +206,14 @@ function Abas({ lugar, faltando, irPara, painel }: { lugar: Lugar; faltando: (l:
 
 export function Compras() {
   const hoje = useHoje();
-  const semana = semanaISO(hoje);
+  const semana = semanaDasCompras(hoje);
   const dia = useDia(hoje);
   const fase = dia?.fase.id;
   const ancora = useAncoraFimDeSemana();
   const banco = useCompradosDaSemana(semana);
   const ultima = useLiveQuery(() => ultimasCompras(), []);
+  // O nível atual de cada atributo: produto acima do nível não entra (e entra sozinho quando ela sobe).
+  const niveis = useNiveisAtuais(hoje);
   const mes = mesDaSemana(semana);
   const gasto = useLiveQuery(() => gastoCuidadoNoMes(mes, ehCuidado), [mes]);
   const { avisar } = useDesfazer();
@@ -220,8 +222,11 @@ export function Compras() {
   const antigos = useRef(new Map<Id, Promise<number | undefined>>());
 
   const derivados = useMemo(
-    () => (fase === undefined || ancora === undefined || ultima === undefined ? undefined : comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima })),
-    [fase, ancora, ultima, semana],
+    () =>
+      fase === undefined || ancora === undefined || ultima === undefined || niveis === undefined
+        ? undefined
+        : comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima, niveis }),
+    [fase, ancora, ultima, semana, niveis],
   );
   // O valor gravado é o da linha no momento do check.
   const valorDe = useMemo(() => new Map((derivados ?? []).map((i) => [i.produto, i.valor])), [derivados]);

@@ -638,7 +638,7 @@ it("voltar do navegador fecha a folha e não sai da tela", () => { /* window.his
 // instrucao-completa
 it("mostra as 7 seções na ordem da §5.3, sem seção 'Quanto'", () => { /* textos dos h3 em ordem */ });
 it("sem ajusteAparelho e sem nota, a seção não aparece");
-it("nota da academia aparece como 'Na Siqueira: …' dentro de 'Ajuste do aparelho'");
+it("nota da academia aparece como 'Na Academia 2: …' dentro de 'Ajuste do aparelho'");
 it("item aberto mostra o quanto como etiqueta abaixo do nome e não como seção");
 it("etiqueta com texto longo quebra linha, sem reticências");
 // cronômetro do passo (contagem.test.ts puro + cronometro-passo.test.tsx)

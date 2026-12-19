@@ -2,13 +2,47 @@ import { CATALOGO } from "../../catalogo";
 import type { Receita as TReceita } from "../../catalogo/tipos";
 import { porcoes } from "../../lista/camadas";
 import { gramasPorPorcao } from "../../lista/compras";
+import { quantidadeEmDoses } from "../../catalogo/quantidade";
 import { CARD } from "../../ui/estilos";
 
 /** "1.250 g": grama sempre inteira, com o separador de milhar. */
 export const gramas = (g: number) => `${Math.round(g).toLocaleString("pt-BR")} g`;
 export const NOME_PRODUTO = new Map(CATALOGO.produtos.map((p) => [p.id, p.nome]));
+const PRODUTO = new Map(CATALOGO.produtos.map((p) => [p.id, p]));
+const PRONTO = new Map(CATALOGO.produtos.flatMap((p) => (p.pronto ? [[p.id, p.pronto] as const] : [])));
 
-// A receita em gramas: a panela inteira e a porção, lado a lado. Nada de seletor de multiplicar.
+/**
+ * O peso que vai pra balança na hora de montar o prato: pronto (de 5 em 5 g) pra quem muda no preparo, com o
+ * estado escrito ("195 g cozido"); o resto, igual ao cru. Nunca mostra cru sem dizer que é cru.
+ */
+export function pesoDePesar(produto: string, gramasCru: number): string {
+  const doses = quantidadeEmDoses(PRODUTO.get(produto), gramasCru);
+  if (doses) return doses; // contado em cápsulas: nada de gramas
+  const pronto = PRONTO.get(produto);
+  if (!pronto) return gramas(gramasCru);
+  return `${gramas(Math.max(5, Math.round((gramasCru * pronto.fator) / 5) * 5))} ${pronto.estado}`;
+}
+/** O cru, dito cru quando o produto muda no preparo: é o que a compra conta. */
+export const pesoCru = (produto: string, g: number) =>
+  quantidadeEmDoses(PRODUTO.get(produto), g) ?? (PRONTO.has(produto) ? `${gramas(g)} cru` : gramas(g));
+
+/**
+ * As duas gramas de um ingrediente, no mesmo formato em toda tela de comida: "no prato · na panela" quando diferem
+ * (o que muda no preparo, ou a porção menor que a panela); uma linha só, "125 g", quando são a mesma (sardinha, tomate).
+ * Cabe numa linha ou quebra depois do "·", nunca no meio do número.
+ */
+export function PesosDoIngrediente({ prato, panela }: { prato: string; panela: string }) {
+  if (prato === panela) return <span className="whitespace-nowrap">{prato}</span>;
+  return (
+    <>
+      <span className="whitespace-nowrap">{`${prato} no prato ·`}</span> <span className="whitespace-nowrap">{`${panela} na panela`}</span>
+    </>
+  );
+}
+
+// A receita em gramas: "no prato" (uma porção, no peso de pesar, pronto quando muda no preparo) e "na panela" (o cru
+// da receita inteira), lado a lado. Os mesmos dois rótulos de toda tela de comida (Task 26).
+// Nada de seletor de multiplicar.
 export function Receita({ receita }: { receita: TReceita }) {
   const porPorcao = gramasPorPorcao(receita); // na mesma ordem dos ingredientes
   return (
@@ -27,8 +61,7 @@ export function Receita({ receita }: { receita: TReceita }) {
             <span className="min-w-0 break-words font-semibold">{NOME_PRODUTO.get(i.produto)}</span>
             {/* Cabe numa linha ou quebra depois do "·", nunca no meio do número. */}
             <span className="text-sm tabular-nums text-texto-secundario">
-              <span className="whitespace-nowrap">{`${gramas(i.gramas)} na panela ·`}</span>{" "}
-              <span className="whitespace-nowrap">{`${gramas(porPorcao[n].gramas)} por porção`}</span>
+              <PesosDoIngrediente prato={pesoDePesar(i.produto, porPorcao[n].gramas)} panela={pesoCru(i.produto, i.gramas)} />
             </span>
           </li>
         ))}

@@ -53,9 +53,9 @@ export const HAIR_GUIDE: GuideSection[] = [
     ],
   },
   {
-    id: "clima-aracaju",
-    title: "Clima de Aracaju (umidade, sol, maresia)",
-    intro: "O que mais desmancha o cacho aqui é a umidade alta, o sol forte e a maresia — não a água. O São Francisco é água mole.",
+    id: "clima-litoral",
+    title: "Clima do litoral (umidade, sol, maresia)",
+    intro: "O que mais desmancha o cacho aqui é a umidade alta, o sol forte e a maresia — não a água. A água daqui é mole.",
     tips: [
       "Gel de fixação forte SEMPRE por último: é a capa contra a umidade. Custo-benefício: #todecacho Mix Verde 550 g (~R$ 31); gelatina Juba 500 g (~R$ 52) se preferir a linha. Se arrepiar em dia úmido, troca pela outra.",
       "Shampoo antirresíduo a cada 2–4 semanas (ex.: 1º sábado do mês), antes da máscara: tira o acúmulo de gel, óleo e maresia que deixa o cacho pesado. Skala Anti Resíduos 325 ml, ~R$ 12.",

@@ -10,6 +10,19 @@ export async function gravarEstado(chave: string, valor: unknown): Promise<void>
   await db.estado.put({ chave, valor });
 }
 
+/**
+ * Grava só se não há registro (ou, com `valido`, se o que está lá não passa), numa transação: duas aberturas ao mesmo
+ * tempo não trocam o valor. Devolve se gravou.
+ */
+export async function gravarEstadoSeAusente(chave: string, valor: unknown, valido: (v: unknown) => boolean = () => true): Promise<boolean> {
+  return db.transaction("rw", db.estado, async () => {
+    const r = await db.estado.get(chave);
+    if (r !== undefined && valido(r.valor)) return false;
+    await db.estado.put({ chave, valor });
+    return true;
+  });
+}
+
 export async function apagarEstado(chave: string): Promise<void> {
   await db.estado.delete(chave);
 }

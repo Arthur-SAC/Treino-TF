@@ -84,7 +84,7 @@ export function comerForaDoModo(modo: ModoCaminhada): GuideSection[] {
       "Não pule refeição pra compensar. Chegar faminta no restaurante é exatamente como a noite sai do controle, e os seus dois pontos de falha já são 16h e o jantar.",
       "Principalmente não pule o lanche das 15h30. Ele existe pra segurar as sete horas e meia entre o almoço e o jantar, e foi aumentado justamente por isso.",
       "O que custa caro e não devolve prazer é líquido e fritura: refrigerante e suco passam sem saciar nada, e a fritura cobra o dobro pelo mesmo volume de comida.",
-      "A comida daqui joga a seu favor: peixe grelhado, carne, feijão, arroz, macaxeira, salada — quase tudo que se come fora em Aracaju já é parecido com o plano. Quem cobra caro é o copo e a frigideira.",
+      "A comida daqui joga a seu favor: peixe grelhado, carne, feijão, arroz, macaxeira, salada — quase tudo que se come fora aqui já é parecido com o plano. Quem cobra caro é o copo e a frigideira.",
       "Se der pra encaixar, treine no dia da refeição grande. Não é que o treino queime a comida — é que o músculo cheio de trabalho aproveita melhor o que chega.",
     ],
   },

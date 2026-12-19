@@ -1,7 +1,20 @@
-import { inicioDaSemanaISO, semanaISO, somarDias } from "../rotina/data";
+import { PERFIL } from "@perfil";
+import { diaSemana, inicioDaSemanaISO, semanaISO, somarDias } from "../rotina/data";
 
 // Semanas da lista e das compras ("AAAA-Www", segunda a domingo). A conversão semana → segunda-feira
 // é a de rotina/data.ts: aqui só se anda em cima dela.
+
+/** Posição na semana ISO: segunda = 0 … domingo = 6. */
+const posicao = (dia: number) => (dia + 6) % 7;
+
+/**
+ * A semana que a Compras mostra em `hoje`: do dia das compras do perfil até o domingo, já é a seguinte (comprar no
+ * domingo marca na semana em que a comida vai ser comida); antes dele, a do calendário. Segunda = sem antecipar.
+ */
+export function semanaDasCompras(hoje: string, diaDasCompras: number = PERFIL.diaDasCompras): string {
+  const antecipa = posicao(diaDasCompras) > 0 && posicao(diaSemana(hoje)) >= posicao(diaDasCompras);
+  return semanaISO(antecipa ? somarDias(hoje, 7) : hoje);
+}
 
 /** As 7 datas `AAAA-MM-DD` da semana, de segunda a domingo. */
 export function diasDaSemanaISO(semana: string): string[] {

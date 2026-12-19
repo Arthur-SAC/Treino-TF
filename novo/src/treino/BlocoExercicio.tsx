@@ -90,7 +90,7 @@ export function BlocoExercicio({ bloco, academia, erro, onTrocar, onEditar, onSo
         <ul className="flex flex-wrap gap-1.5 pb-2" aria-label="Resumo">
           <EtiquetaQuanto texto={prescricaoEmTexto(prescricao)} />
         </ul>
-        {instrucao && <InstrucaoCompleta instrucao={instrucao} nota={nota} />}
+        {instrucao && <InstrucaoCompleta instrucao={instrucao} nota={nota} semPraVoces />}
         {/* Navega no lugar de fechar (regra da <Folha>): o voltar da tela nova cai aqui, já fechada. */}
         <Toque onPress={() => navigate(`/exercicio/${exercicio.id}`)} className={`${LINK} mt-2 ${PERFIL.marca.classes.rotulo}`}>
           Abrir a tela do exercício ›

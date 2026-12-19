@@ -4,7 +4,7 @@
 
 ## 1. Intenção, nas palavras dela
 
-> "queria ir mudando meu guardaroupa aos pouco (perfumes seria legal tb) porem sem ir de cara sabe e por conta da academia n queria perder muita roupa então seria tipo o que comprar por fase as cores e tudo mais sabe ? desde acessorios langeries e roupas (lembre que moro em aracaju)"
+> "queria ir mudando meu guardaroupa aos pouco (perfumes seria legal tb) porem sem ir de cara sabe e por conta da academia n queria perder muita roupa então seria tipo o que comprar por fase as cores e tudo mais sabe ? desde acessorios langeries e roupas (lembre que moro aqui)"
 
 > "ah eu iria comprar aos poucos mesmo então n tem tanto problema ir devagar tipo um conjunto por mês pra ir experimentando, sobre langerie é o que pega pq moro com meus pais ainda"
 

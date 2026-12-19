@@ -1,8 +1,9 @@
 import { CATALOGO, validarCatalogo, validarPerfil } from "@/catalogo";
 import { PERFIL } from "@perfil";
 import { ehRosa } from "./cores";
+import { KCAL_DIA, PROTEINA_G } from "@/perfil/objetivo/metas";
 
-// O conteúdo provisório da Lista dela (novo/src/perfil/conteudo/lista.ts). Provisório até a E6.
+// A Lista dela: áreas, murais e o cardápio de verdade (novo/src/perfil/conteudo/comida.ts, E6 Task 6).
 
 const fundacao = () => CATALOGO.cardapios.find((c) => c.fase === "fundacao")!;
 const receita = (id: string) => CATALOGO.receitas.find((r) => r.id === id)!;
@@ -42,63 +43,100 @@ describe("lista dela", () => {
     }
   });
 
-  it("sábado A é a marmita do RPG e sábado B é a pizza; domingo a quinta têm jantar", () => {
-    const sabado = (v: "A" | "B") =>
-      fundacao().refeicoes.find((r) => r.momento === "jantar" && r.dias.includes(6) && r.fimDeSemana === v)!;
-    expect(sabado("A").receita).toBe("marmita-frango");
-    expect(sabado("B").rodizio).toEqual(["pizza-frigideira"]);
-    const jantar = fundacao().refeicoes.find((r) => r.id === "jantar")!;
-    expect(jantar.dias).toEqual([0, 1, 2, 3, 4]);
+  it("café e almoço todo dia; jantar todo dia menos a sexta; os dois lanches de segunda a sexta, como os itens", () => {
+    const dias = (pred: (r: { id: string; momento: string }) => boolean) =>
+      [...new Set(fundacao().refeicoes.filter(pred).flatMap((r) => r.dias))].sort();
+    expect(dias((r) => r.momento === "cafe")).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(dias((r) => r.momento === "almoco")).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(dias((r) => r.momento === "jantar")).toEqual([0, 1, 2, 3, 4, 6]);
+    expect(dias((r) => r.id === "lanche-pre")).toEqual(CATALOGO.itens.find((i) => i.id === "lanche-pre")!.dias);
+    expect(dias((r) => r.id === "lanche" || r.id === "lanche-sexta")).toEqual(CATALOGO.itens.find((i) => i.id === "lanche")!.dias);
   });
 
-  it("café e almoço todo dia; lanche de segunda a sexta, como o item da rotina (F19b, correção 1)", () => {
-    const dias = (momento: string) => [...new Set(fundacao().refeicoes.filter((r) => r.momento === momento).flatMap((r) => r.dias))].sort();
-    expect(dias("cafe")).toEqual([0, 1, 2, 3, 4, 5, 6]);
-    expect(dias("almoco")).toEqual([0, 1, 2, 3, 4, 5, 6]);
-    expect(dias("lanche")).toEqual([1, 2, 3, 4, 5]);
-    expect(dias("lanche")).toEqual(CATALOGO.itens.find((i) => i.id === "lanche")!.dias);
-  });
-
-  // Piso por dia: a lista fechada que ela segue não pode comprar menos comida que o objetivo (2.000–2.400 kcal, proteína
-  // ≥ 150 g). A sexta é isenta só do piso de kcal: a noite é livre, ela come fora e essa refeição não entra na lista.
-  // Fechar 2.000 sem jantar pediria duas marmitas no almoço, e com a refeição de fora o dia passaria do teto. A
-  // proteína da sexta fecha com o lanche em dobro, e o teto de kcal vale nela também.
-  it("todo dia, em A e em B, fica entre 2.000 e 2.400 kcal com proteína ≥ 150 g (sexta isenta do piso de kcal)", () => {
+  // Piso por dia (G15): a lista fechada que ela segue não pode comprar menos comida que o objetivo: entre 2.000 kcal e o
+  // teto da Fundação (KCAL_DIA[1], 2.200, decisão dela), proteína dentro de PROTEINA_G. A sexta é isenta só do piso de
+  // kcal: a noite é livre, ela come fora e essa refeição não entra na lista; o teto de kcal e a proteína valem nela.
+  // Aqui conta o pior caso do rodízio (cada opção somada com o resto do dia); o teste da área conta a semana real.
+  it("todo dia, em A e em B, fica entre 2.000 e KCAL_DIA[1] kcal com proteína dentro de PROTEINA_G (sexta isenta do piso de kcal)", () => {
     for (const variante of ["A", "B"] as const) {
       for (let dia = 0; dia <= 6; dia++) {
         const doDia = fundacao().refeicoes.filter((r) => r.dias.includes(dia) && (!r.fimDeSemana || r.fimDeSemana === variante));
+        const fixas = doDia.filter((r) => r.receita);
         let kcal = 0;
         let prot = 0;
-        for (const r of doDia) {
-          for (const id of r.receita ? [r.receita] : r.rodizio!) {
-            kcal += r.porcoes * receita(id).kcalPorcao;
-            prot += r.porcoes * receita(id).proteinaPorcao;
-          }
+        for (const r of fixas) {
+          kcal += r.porcoes * receita(r.receita!).kcalPorcao;
+          prot += r.porcoes * receita(r.receita!).proteinaPorcao;
         }
-        const quem = `dia ${dia}, ${variante}: ${kcal} kcal, ${prot} g`;
-        if (dia !== 5) expect(kcal, quem).toBeGreaterThanOrEqual(2000);
-        expect(kcal, quem).toBeLessThanOrEqual(2400);
-        expect(prot, quem).toBeGreaterThanOrEqual(150);
+        const rodizios = doDia.filter((r) => r.rodizio);
+        const opcoes = rodizios.length === 0 ? [[]] : rodizios[0].rodizio!.map((_, k) => rodizios.map((r) => ({ r, id: r.rodizio![k] })));
+        for (const escolha of opcoes) {
+          let k = kcal;
+          let p = prot;
+          for (const { r, id } of escolha) {
+            k += r.porcoes * receita(id).kcalPorcao;
+            p += r.porcoes * receita(id).proteinaPorcao;
+          }
+          const quem = `dia ${dia}, ${variante}: ${k} kcal, ${p} g`;
+          if (dia !== 5) expect(k, quem).toBeGreaterThanOrEqual(KCAL_DIA[0]);
+          expect(k, quem).toBeLessThanOrEqual(KCAL_DIA[1]);
+          expect(p, quem).toBeGreaterThanOrEqual(PROTEINA_G[0]);
+          // Teto: passar dele é proteína comprada à toa, sem ganho que se veja (OBJETIVO §9).
+          expect(p, quem).toBeLessThanOrEqual(PROTEINA_G[1]);
+        }
       }
     }
   });
 
-  it("sem whey, sem iogurte e sem proteína de soja", () => {
-    for (const p of CATALOGO.produtos) expect(p.nome, p.id).not.toMatch(/whey|iogurte|soja|\bPTS\b/i);
+  it("nada de óleo de soja nem PTS (G16)", () => {
+    for (const p of CATALOGO.produtos) expect(p.nome, p.id).not.toMatch(/óleo de soja|\bPTS\b/i);
   });
 
-  it("azeite que acaba em 8 semanas (F20)", () => expect(produto("azeite").duraDias).toBe(56));
+  it("azeite volta pra lista antes de acabar (o uso de uma semana inteira, com o domingo A)", () => {
+    const semana = fundacao().refeicoes
+      .filter((r) => r.receita && r.fimDeSemana !== "B")
+      .reduce((t, r) => t + r.dias.length * r.porcoes * (receita(r.receita!).ingredientes.find((i) => i.produto === "azeite")?.gramas ?? 0), 0);
+    expect(semana).toBeGreaterThan(0);
+    expect(produto("azeite").duraDias! / 7).toBeLessThan(produto("azeite").embalagemG! / semana);
+  });
 
-  // kcal e proteína por 100 g cru, tabela TACO (aproximada). As receitas declaram o que sai das gramas cruas.
+  it("o adapaleno (gel da noite) só entra na compra com o N2 de Pele (Task 7: produto com nivelMin)", () => {
+    expect(produto("adapaleno")).toMatchObject({ atributo: "pele", nivelMin: 2 });
+  });
+
+  // kcal e proteína por 100 g cru: tabela TACO (4ª ed.); o que ela não tem, do rótulo ou do IBGE (marcado).
   const TACO: Record<string, { kcal: number; prot: number }> = {
     frango: { kcal: 119, prot: 21.5 }, // peito sem pele, cru
+    acem: { kcal: 137, prot: 19.4 }, // carne bovina, acém, moído, cru
+    sardinha: { kcal: 285, prot: 15.9 }, // sardinha, conserva em óleo
+    ovos: { kcal: 143, prot: 13 }, // inteiro, cru
     arroz: { kcal: 358, prot: 7.2 }, // tipo 1, cru
     feijao: { kcal: 329, prot: 20 }, // carioca, cru
-    azeite: { kcal: 884, prot: 0 },
-    flocao: { kcal: 351, prot: 7.2 }, // farinha de milho flocada
-    ovos: { kcal: 143, prot: 13 }, // inteiro, cru
-    tomate: { kcal: 15, prot: 1.1 },
-    mussarela: { kcal: 330, prot: 22.6 },
+    flocao: { kcal: 351, prot: 7.2 }, // farinha de milho
+    cenoura: { kcal: 34, prot: 1.3 }, // crua
+    tomate: { kcal: 15, prot: 1.1 }, // com semente, cru
+    banana: { kcal: 98, prot: 1.3 }, // prata, crua
+    laranja: { kcal: 37, prot: 1.0 }, // pera, crua
+    azeite: { kcal: 884, prot: 0 }, // oliva, extra virgem
+    "pao-forma": { kcal: 253, prot: 9.4 }, // pão, trigo, forma, integral
+    whey: { kcal: 400, prot: 70 }, // rótulo: concentrado, ~70% de proteína (não está na TACO)
+    "aveia-flocos": { kcal: 394, prot: 13.9 }, // aveia, flocos, crua
+    "tortilha-trigo": { kcal: 300, prot: 8 }, // rótulo (não está na TACO)
+    mussarela: { kcal: 330, prot: 22.6 }, // queijo mussarela
+    amendoim: { kcal: 544, prot: 27.2 }, // grão, cru
+    "pao-frances": { kcal: 300, prot: 8 }, // pão, trigo, francês
+    mandioca: { kcal: 151, prot: 1.1 }, // crua
+    macarrao: { kcal: 371, prot: 10 }, // trigo, cru
+    "creme-leite": { kcal: 221, prot: 1.5 },
+    "farinha-rosca": { kcal: 371, prot: 11.4 },
+    "leite-condensado": { kcal: 313, prot: 7.7 },
+    leite: { kcal: 60, prot: 3.2 }, // IBGE: leite de vaca integral (a TACO não traz o líquido)
+    acucar: { kcal: 387, prot: 0.3 }, // refinado
+    chocolate: { kcal: 475, prot: 4.9 }, // meio amargo
+    maca: { kcal: 56, prot: 0.3 }, // fuji, com casca, crua
+    mel: { kcal: 309, prot: 0 },
+    creatina: { kcal: 0, prot: 0 }, // rótulo: monoidratada pura, sem kcal nem proteína contada
+    "vitamina-d": { kcal: 0, prot: 0 }, // cápsula (contada em doses): sem kcal nem proteína contada
   };
 
   it("kcal e proteína de cada receita saem das gramas cruas (±3%)", () => {
@@ -127,9 +165,9 @@ describe("lista dela", () => {
     }
   });
 
-  it("o mural de cores tem as 7 cores que funcionam em qualquer resultado", () => {
+  it("o mural de cores tem as 9 cores que funcionam em qualquer resultado (Task 10: + chocolate e verde-garrafa)", () => {
     const cores = CATALOGO.murais.find((m) => m.id === "mural-cores")!;
-    expect(cores.pinos).toHaveLength(7);
+    expect(cores.pinos).toHaveLength(9);
     for (const p of cores.pinos) {
       expect(p.cores, p.id).toHaveLength(1);
       expect(p.nota?.trim(), p.id).toBeTruthy();

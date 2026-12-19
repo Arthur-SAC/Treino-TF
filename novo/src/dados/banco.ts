@@ -1,5 +1,8 @@
 import Dexie, { type Table } from "dexie";
+import { PERFIL } from "@perfil";
+import { traduzirEstado, traduzirSessao } from "./academias-renomeadas";
 import type { Id } from "../catalogo";
+import type { ConfigLembrete } from "../nativo/tipos";
 import type { Serie, Sessao } from "../treino/tipos";
 import type { Comprado } from "./compras";
 import type { Foto } from "./fotos";
@@ -20,6 +23,7 @@ export type BancoNovo = Dexie & {
   fotos: Table<Foto, number>;
   comprados: Table<Comprado, string>;
   imagensMural: Table<ImagemMural, number>;
+  lembretes: Table<ConfigLembrete, string>;
 };
 
 export const db = new Dexie("trein-novo") as BancoNovo;
@@ -49,3 +53,27 @@ db.version(4).stores({
   comprados: "id, produto, semana",
   imagensMural: "++id, mural, em",
 });
+
+// E6: a configuração dos lembretes, uma linha por tipo ("geral" liga e desliga todos). Só o que ela ajustou; o resto
+// vem do padrão do perfil (dados/lembretes.ts mescla).
+db.version(5).stores({
+  lembretes: "id",
+});
+
+// Revisão da E6: academia renomeada no perfil (`PERFIL.academias.renomeadas`). Sem mudança de esquema; o upgrade
+// traduz o id antigo na academia atual, nas chaves das variantes (a chave primária muda: apaga e grava) e nas sessões.
+db.version(6)
+  .stores({})
+  .upgrade(async (tx) => {
+    const mapa = PERFIL.academias.renomeadas;
+    if (!mapa || Object.keys(mapa).length === 0) return;
+    const estado = tx.table<Estado, string>("estado");
+    for (const l of await estado.toArray()) {
+      const nova = traduzirEstado(l, mapa);
+      if (nova.chave !== l.chave) await estado.delete(l.chave);
+      if (nova !== l) await estado.put(nova);
+    }
+    await tx.table("sessoes").toCollection().modify((s: Record<string, unknown>) => {
+      Object.assign(s, traduzirSessao(s, mapa));
+    });
+  });

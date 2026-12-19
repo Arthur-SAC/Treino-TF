@@ -1,8 +1,12 @@
 import { Link } from "react-router-dom";
 import { PERFIL } from "@perfil";
+import { CATALOGO } from "../../catalogo";
 import type { Lugar, Produto as TProduto, Receita } from "../../catalogo/tipos";
+import { aPartirDoNivel } from "../../lista/camadas";
+import { EtiquetaQuanto } from "../../ui/EtiquetaQuanto";
 import { CARD, PRESSIONA } from "../../ui/estilos";
-import { gramas } from "./Receita";
+import { InstrucaoCompleta } from "../../ui/InstrucaoCompleta";
+import { pesoCru } from "./Receita";
 
 export const NOME_LUGAR: Record<Lugar, string> = { mercado: "Mercado", farmacia: "Farmácia", online: "Online" };
 
@@ -25,7 +29,10 @@ export function Produto({ produto, usadoEm, rotaReceita }: Props) {
     ["Onde comprar", NOME_LUGAR[produto.lugar]],
     ["Preço de referência", `${reais(produto.precoRef)} por ${produto.unidade}`],
     ["Quanto dura", quantoDura(produto)],
+    ...(produto.nivelMin !== undefined ? [["Entra na compra", aPartirDoNivel(produto.nivelMin)] as [string, string]] : []),
   ];
+  // A instrução própria (E6): o nome real ou a marca moram no texto dela, que só aparece com a tela aberta.
+  const instrucao = produto.instrucao !== undefined ? CATALOGO.instrucoes[produto.instrucao] : undefined;
   return (
     <div className="space-y-3">
       <ul aria-label="Sobre o produto" className={`${CARD} divide-y divide-divisoria px-3`}>
@@ -36,6 +43,17 @@ export function Produto({ produto, usadoEm, rotaReceita }: Props) {
           </li>
         ))}
       </ul>
+      {instrucao && (
+        <section aria-labelledby="instrucao-do-produto" className="space-y-2">
+          <h2 id="instrucao-do-produto" className="break-words font-titulo text-xl">
+            {instrucao.titulo}
+          </h2>
+          <ul className="flex flex-wrap gap-1.5" aria-label="Resumo">
+            <EtiquetaQuanto texto={instrucao.quanto} />
+          </ul>
+          <InstrucaoCompleta instrucao={instrucao} nivelTitulo={3} />
+        </section>
+      )}
       {usadoEm.length > 0 && rotaReceita && (
         <>
           <h2 id="usado-em" className="font-titulo text-xl">
@@ -49,7 +67,7 @@ export function Produto({ produto, usadoEm, rotaReceita }: Props) {
                   <Link to={rotaReceita(r.id)} className={`${PRESSIONA} flex items-center gap-3 py-2`}>
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{r.nome}</span>
-                      <span className="block text-sm tabular-nums text-texto-secundario">{`${gramas(g)} na panela`}</span>
+                      <span className="block text-sm tabular-nums text-texto-secundario">{produto.dose ? pesoCru(produto.id, g) : `${pesoCru(produto.id, g)} na panela`}</span>
                     </span>
                     <span aria-hidden="true" className="text-texto-secundario">
                       ›

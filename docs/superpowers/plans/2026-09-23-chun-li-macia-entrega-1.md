@@ -1210,7 +1210,7 @@ Em `src/data/vitalidade-guide-seed.ts`:
     intro: "O efeito da comida existe e é modesto. O que pesa de verdade é o déficit moderado (por isso 2.200 e não menos), dormir 7 horas, treinar e perder a barriga.",
     tips: [
       "Beterraba: melhora o fluxo de sangue, que é metade da firmeza. Jantar cedo ajuda, porque o efeito leva 2 a 3 horas pra aparecer.",
-      "Melancia: entra no lanche porque é barata em Aracaju e ajuda na mesma direção da beterraba, com efeito pequeno.",
+      "Melancia: entra no lanche porque é barata aqui e ajuda na mesma direção da beterraba, com efeito pequeno.",
       "Castanha-do-pará: fonte de selênio. Uma ou duas por dia, nunca mais que duas — em excesso o selênio faz mal.",
       "Peixe duas vezes por semana e carne, ovo e feijão no resto: é daí que vêm o ômega-3 e o zinco.",
       "Fórmulas de farmácia que prometem testosterona ou firmeza estão sem evidência boa. O app não recomenda nenhuma.",
@@ -1362,7 +1362,7 @@ const CREATINA: RoutineItem = {
 
 /** Os 5 km também no sábado e no domingo (decisão dela, 2026-09-23): é o
  *  acelerador que tira ~1 mês da fase 1 sem cortar comida. De manhã, antes
- *  do calor de Aracaju. Credita os 60 min como a do trabalho. */
+ *  do calor daqui. Credita os 60 min como a do trabalho. */
 const CAMINHADA_FDS: RoutineItem = {
   id: "caminhada-fds", block: "manha", label: "Caminhada · 5 km (fim de semana)",
   subtitle: "~1h em ritmo de zona 2 — o mesmo da volta do trabalho",

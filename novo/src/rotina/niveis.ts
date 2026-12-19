@@ -8,6 +8,7 @@ export interface ContextoAvaliacao {
   medidas: Partial<Record<IdMedida, number>>;
   cargas: Partial<Record<Id, { kg: number; reps: number }[]>>;
   treinosPorSemana: Record<string, number>; // semanaISO → sessões concluídas
+  datasPorTreino?: Partial<Record<Id, string[]>>; // treino → datas com sessão concluída (critério com `treinos`)
   diasFeitos: Record<Id, string[]>; // itemId → datas marcadas
   declaracoes: Record<Id, string>; // criterioId → data em que declarou
 }
@@ -37,13 +38,22 @@ function razao(num: number | undefined, den: number | undefined): number | null 
   return num === undefined || den === undefined || den === 0 ? null : num / den;
 }
 
+/** Treinos por semana só desses treinos: datas distintas (dois deles no mesmo dia contam 1, como no total). */
+function semanasDosTreinos(treinos: Id[], ctx: ContextoAvaliacao): Record<string, number> {
+  const datas = new Set(treinos.flatMap((t) => ctx.datasPorTreino?.[t] ?? []));
+  const saida: Record<string, number> = {};
+  for (const d of datas) saida[semanaISO(d)] = (saida[semanaISO(d)] ?? 0) + 1;
+  return saida;
+}
+
 /** Conta até `teto` (as semanas pedidas): além disso o progresso já é 1, e o teto
  *  impede laço sem fim se um catálogo inválido trouxer `minimo ≤ 0`. */
-function seguidasDeTreino(minimo: number, teto: number, ctx: ContextoAvaliacao): number {
+function seguidasDeTreino(minimo: number, teto: number, ctx: ContextoAvaliacao, treinos?: Id[]): number {
+  const porSemana = treinos ? semanasDosTreinos(treinos, ctx) : ctx.treinosPorSemana;
   let seguidas = 0;
-  if ((ctx.treinosPorSemana[semanaISO(ctx.hoje)] ?? 0) >= minimo) seguidas++; // a atual só soma
+  if ((porSemana[semanaISO(ctx.hoje)] ?? 0) >= minimo) seguidas++; // a atual só soma
   for (let i = 1; seguidas < teto; i++) {
-    const n = ctx.treinosPorSemana[semanaISO(somarDias(ctx.hoje, -7 * i))] ?? 0;
+    const n = porSemana[semanaISO(somarDias(ctx.hoje, -7 * i))] ?? 0;
     if (n < minimo) break;
     seguidas++;
   }
@@ -71,7 +81,7 @@ function progressoRegra(r: RegraCalculada, ctx: ContextoAvaliacao): number {
       return kg >= alvo - EPS ? 1 : limitar(kg / alvo);
     }
     case "treinos-semana":
-      return limitar(seguidasDeTreino(r.minimo, r.semanasSeguidas, ctx) / r.semanasSeguidas);
+      return limitar(seguidasDeTreino(r.minimo, r.semanasSeguidas, ctx, r.treinos) / r.semanasSeguidas);
     case "dias-feitos": {
       const todas = ctx.diasFeitos[r.item] ?? [];
       // Folga do dia: enquanto hoje não foi marcado, a janela termina ontem. Sem isso o dia mais

@@ -393,7 +393,7 @@ Reescrever `src/data/meal-plan-seed.ts` seguindo este esqueleto (café totalment
 import type { MealPlan, MealSlot } from "../lib/db";
 import { deriveDefaultMeals } from "../lib/meal-plan";
 
-// 2200 kcal pra déficit moderado — 96kg, 27 anos, 1,73m
+// 2200 kcal pra déficit moderado — 96kg, 1,73m
 // Proteína ~180g · Gordura ~70g · Carbo ~210g · ~0,5-0,7 kg/semana
 // Receitas brasileiras baratas e práticas (<20min). Variante 0 = base do dia.
 const SLOTS: MealSlot[] = [

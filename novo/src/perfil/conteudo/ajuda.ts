@@ -17,6 +17,10 @@ export const medidaMax = (id: string, medida: "cinturaFina" | "peso" | "ombro", 
 export const treinosSemana = (id: string, minimo: number, semanasSeguidas: number): Criterio =>
   calc(id, `${semanasSeguidas} semanas seguidas com ${minimo} treinos`, { tipo: "treinos-semana", minimo, semanasSeguidas });
 
+/** Só os treinos dados contam; `qual` completa o texto ("de baixo"). */
+export const treinosSemanaDe = (id: string, minimo: number, semanasSeguidas: number, treinos: string[], qual: string): Criterio =>
+  calc(id, `${semanasSeguidas} semanas seguidas com ${minimo} treinos ${qual}`, { tipo: "treinos-semana", minimo, semanasSeguidas, treinos });
+
 const NOMES = ["Base", "Rotina", "Firme", "Pleno"];
 
 /** Nível 1 é sempre "Partida", sem critério; o resto vem de `criterios` (N2, N3…). */

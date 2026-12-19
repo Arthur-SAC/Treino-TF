@@ -12,6 +12,10 @@ const aqui = path.dirname(fileURLToPath(import.meta.url));
 const raiz = path.resolve(aqui, "..");
 const PUBLICO_DO_PERFIL = path.resolve(aqui, "src/perfil/publico");
 
+/** React, roteador e banco: estáticos na abertura e estáveis entre versões do app (Task 26, G44). */
+const BIBLIOTECAS_DA_ABERTURA =
+  /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom|@remix-run[\\/]router|dexie|dexie-react-hooks)[\\/]/;
+
 // App novo: vive em /Treino-TF/novo/ ao lado do antigo, com service worker próprio.
 export default defineConfig({
   root: aqui,
@@ -52,6 +56,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: "/Treino-TF/novo/index.html",
+        // Lembretes (E6): o toque na notificação abre o app na rota (novo/publico-motor/sw-lembretes.js).
+        importScripts: ["sw-lembretes.js"],
       },
     }),
   ],
@@ -59,7 +65,21 @@ export default defineConfig({
     // "@" só casa "@/…" (o plugin de alias exige a barra depois da chave), então não engole "@perfil".
     alias: { "@perfil": path.resolve(aqui, "src/perfil/index.ts"), "@": path.resolve(aqui, "src") },
   },
-  build: { outDir: "../dist/novo", emptyOutDir: true },
+  build: {
+    outDir: "../dist/novo",
+    emptyOutDir: true,
+    rollupOptions: {
+      output: {
+        // Task 26 (G44): as bibliotecas num pedaço próprio. Tudo continua no precache do service worker (offline), o
+        // maior pedaço do app cai pra perto de metade e o das bibliotecas só muda quando elas mudam. O conteúdo dela
+        // fica com o app: separá-lo criaria importação circular entre pedaços (o conteúdo usa funções do motor no
+        // topo do módulo), um risco de quebrar a abertura que o ganho não paga.
+        // Só as bibliotecas que a abertura já importa de forma estática: o que o motion e o Capacitor carregam sob
+        // demanda continua em pedaço próprio, carregado só quando precisa.
+        manualChunks: (id) => (BIBLIOTECAS_DA_ABERTURA.test(id) ? "bibliotecas" : undefined),
+      },
+    },
+  },
   test: {
     root: raiz,
     globals: true,

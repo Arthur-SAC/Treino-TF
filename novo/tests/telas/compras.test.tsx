@@ -19,7 +19,8 @@ import { movimentoReduzido } from "../ui/ajuda";
 //   as duas da Sopa de lentilha · 11 porções (almoço seg–sex, jantar dom–qui e o sábado A);
 // - farmácia (atributo "ritmo"): Loção 1 × frasco, ~R$ 20 (a única de cuidado; conta na verba);
 // - online: nada (o Dado de mesa é do "jogo", fora da etapa um).
-// No sábado B entra a Panqueca de aveia (2 porções, 120 g de aveia) no lugar do jantar de sopa.
+// No sábado B entra a Panqueca de aveia (2 porções dela + 1 do casal, 180 g de aveia) no lugar do jantar de sopa.
+// O Esfoliante (farmácia, "ritmo") só entra a partir do nível 2: no banco limpo, fica de fora.
 const SEGUNDA = new Date(2026, 11, 14, 9, 0, 0);
 const SEMANA = "2026-W51";
 
@@ -238,8 +239,9 @@ describe("Compras", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Fim de semana B" }));
     await waitFor(() => expect(aveia()).toHaveTextContent("2 × pacote 250 g"));
-    expect(aveia()).toHaveTextContent("conta: 320 g");
-    expect(aveia()).toHaveTextContent("Panqueca de aveia · 2 porções · 120 g");
+    // 2 porções dela + 1 do casal (porcoesCasal, E6 Task 6b)
+    expect(aveia()).toHaveTextContent("conta: 380 g");
+    expect(aveia()).toHaveTextContent("Panqueca de aveia · 2 porções + 1 da casa · 180 g"); // Task 26: as dela à parte
     expect(screen.getByRole("button", { name: "Fim de semana B" })).toHaveAttribute("aria-pressed", "true");
 
     await userEvent.click(screen.getByRole("button", { name: "Fim de semana A" }));

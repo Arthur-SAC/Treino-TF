@@ -1,14 +1,23 @@
-import type { Area, Catalogo, Cor, Fase, Momento, Mural, Produto, Receita, Secao, Treino } from "../catalogo/tipos";
+import type { Area, Catalogo, Cor, Fase, Id, Momento, Mural, Produto, Receita, Secao, Treino } from "../catalogo/tipos";
 import { NOME_DIA_SEMANA } from "../rotina/data";
 import { varianteFimDeSemana, type AncoraFimDeSemana } from "../rotina/fim-de-semana";
+import { guiasDosAtributos } from "../catalogo/consultas";
+import { rotaDoGuia } from "../rotina/rota-guia";
 import { rotaDoItem } from "../rotina/rota-item";
 import { DIAS_SLUG } from "./areas";
-import { refeicoesDaSemana } from "./compras";
+import { chegouNoNivel, refeicoesDaSemana } from "./compras";
 
 // As camadas da Lista: /lista/<área>/<fase>/<seção>/<alvo>. Pura: a semana e a âncora do fim de semana vêm de fora.
 // Cada nível sabe o título do de cima, e o voltar sobe um segmento. Segmento que não existe devolve null.
 
-export interface Entrada { rotulo: string; resumo?: string; rota: string; cor?: Cor }
+export interface Entrada {
+  rotulo: string;
+  resumo?: string;
+  /** A linha do resumo fica reservada (vazia) enquanto o que decide o resumo carrega: o aviso só aparece, nada pula. */
+  reservaResumo?: true;
+  rota: string;
+  cor?: Cor;
+}
 interface Base { titulo: string; voltar: string; voltarRotulo: string }
 export type Camada = Base & (
   | { tipo: "lista"; entradas: Entrada[] }
@@ -29,6 +38,7 @@ export const ROTULO_SECAO: Record<Secao, string> = {
   rotina: "Rotina",
   produtos: "Produtos",
   mural: "Mural",
+  guias: "Guias",
 };
 
 /** A ordem do dia; o cardápio do dia sai nela. */
@@ -38,6 +48,10 @@ export const ORDEM_MOMENTO: readonly Momento[] = ["cafe", "almoco", "lanche", "j
 const SEGUNDA_A_DOMINGO = [1, 2, 3, 4, 5, 6, 0];
 
 export const porcoes = (n: number) => (n === 1 ? "1 porção" : `${n} porções`);
+/** O aviso do produto que só entra na compra a partir de um nível do atributo (camada e tela do produto). */
+export const aPartirDoNivel = (n: number) => `A partir do nível ${n}`;
+/** A mesma linha depois de o nível chegar (Task 26): ela não some, e a lista não encolhe quando o nível carrega. */
+export const naCompraDesdeONivel = (n: number) => `Na compra desde o nível ${n}`;
 const refeicoes = (n: number) => (n === 1 ? "1 refeição" : `${n} refeições`);
 const pinos = (n: number) => (n === 1 ? "1 pino" : `${n} pinos`);
 const alfabetica = (x: { nome: string }, y: { nome: string }) => x.nome.localeCompare(y.nome, "pt-BR");
@@ -76,8 +90,8 @@ function cardapioDoDia(c: Catalogo, fase: string, dia: number, semana: string, a
     .sort((x, y) => ORDEM_MOMENTO.indexOf(x.momento) - ORDEM_MOMENTO.indexOf(y.momento));
 }
 
-/** O conteúdo e o título de um caminho, sem o voltar. */
-function resolver(c: Catalogo, caminho: string[], semana: string, ancora: AncoraFimDeSemana): Corpo | null {
+/** O conteúdo e o título de um caminho, sem o voltar. `niveis`: o nível atual de cada atributo, se já lido. */
+function resolver(c: Catalogo, caminho: string[], semana: string, ancora: AncoraFimDeSemana, niveis?: Record<Id, number>): Corpo | null {
   const [idArea, idFase, secao, alvo, ...sobra] = caminho;
   if (idArea === undefined || sobra.length > 0) return null;
   const area = c.areas.find((x) => x.id === idArea);
@@ -165,7 +179,14 @@ function resolver(c: Catalogo, caminho: string[], semana: string, ancora: Ancora
     case "produtos": {
       const produtos = produtosDaArea(c, area);
       if (alvo === undefined) {
-        const entradas = produtos.map((p) => ({ rotulo: p.nome, rota: `${rotaSecao}/${p.id}`, cor: area.cor }));
+        // O produto acima do nível continua na consulta; só a compra espera o nível (lista/compras.ts). Sem os níveis
+        // ainda, a lista sai igual (a rolagem volta no 1º quadro) e o produto com nível mínimo reserva a linha do aviso.
+        const entradas = produtos.map((p) => ({
+          rotulo: p.nome,
+          ...(p.nivelMin === undefined ? {} : !niveis ? { reservaResumo: true as const } : !chegouNoNivel(p, niveis) ? { resumo: aPartirDoNivel(p.nivelMin) } : { resumo: naCompraDesdeONivel(p.nivelMin) }),
+          rota: `${rotaSecao}/${p.id}`,
+          cor: area.cor,
+        }));
         return { tipo: "lista", titulo, entradas };
       }
       const produto = produtos.find((p) => p.id === alvo);
@@ -173,6 +194,11 @@ function resolver(c: Catalogo, caminho: string[], semana: string, ancora: Ancora
       // Só as receitas do cardápio desta fase: cada uma abre na camada de receitas da mesma fase.
       const usadoEm = receitasDaFase(c, fase.id).filter((r) => r.ingredientes.some((i) => i.produto === produto.id));
       return { tipo: "produto", titulo: produto.nome, produto, usadoEm };
+    }
+    case "guias": {
+      if (alvo !== undefined) return null; // o guia abre na própria rota (/guia/:id)
+      const entradas = guiasDosAtributos(c, area.atributos).map((g) => ({ rotulo: g.titulo, rota: rotaDoGuia(g.id), cor: g.atributo.cor }));
+      return { tipo: "lista", titulo, entradas };
     }
     case "mural": {
       const murais = muraisDaArea(c, area);
@@ -186,9 +212,12 @@ function resolver(c: Catalogo, caminho: string[], semana: string, ancora: Ancora
   }
 }
 
-/** A camada do caminho (os segmentos depois de /lista), com o voltar um nível acima e o título dele. */
-export function camada(c: Catalogo, caminho: string[], semana: string, ancora: AncoraFimDeSemana): Camada | null {
-  const corpo = resolver(c, caminho, semana, ancora);
+/**
+ * A camada do caminho (os segmentos depois de /lista), com o voltar um nível acima e o título dele. Com `niveis`
+ * (o nível atual de cada atributo), a lista de produtos avisa "A partir do nível N" no que ainda não entra na compra.
+ */
+export function camada(c: Catalogo, caminho: string[], semana: string, ancora: AncoraFimDeSemana, niveis?: Record<Id, number>): Camada | null {
+  const corpo = resolver(c, caminho, semana, ancora, niveis);
   if (!corpo) return null;
   const acima = caminho.slice(0, -1);
   if (acima.length === 0) return { ...corpo, voltar: "/lista", voltarRotulo: "Lista" } as Camada;

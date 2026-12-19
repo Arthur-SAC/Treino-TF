@@ -54,7 +54,7 @@
 - Produces, em `tipos.ts`, exatamente os tipos do contrato, mais o campo proposto:
 
 ```ts
-export type Academia = "jardins" | "siqueira";
+export type Academia = "academia-1" | "academia-2";
 export interface Exercicio { id: Id; nome: string; instrucao: Id; grupo: "gluteo" | "coxa" | "posterior" | "costas" | "peito" | "ombro-post" | "core" | "mobilidade"; notaAcademia?: Partial<Record<Academia, string>>; academias?: Academia[] /* onde existe; ausente = em todas */ }
 export interface PrescricaoExercicio { exercicio: Id /* a preferida */; alternativas: Id[] /* ≥ 1 */; series: number; repsMin: number; repsMax: number; descansoS: number; ladoExtra?: "direito" | "esquerdo"; parciaisNaUltima?: boolean }
 export interface Treino { id: Id; nome: string; diaSemana: number; fase: Id; exercicios: PrescricaoExercicio[] }
@@ -99,8 +99,8 @@ it("alternativa inexistente", () => expect(erros).toContain('Treino "inf-a": alt
 it("alternativa igual à preferida ou repetida", () => expect(erros).toContain('Treino "inf-a": alternativa "hip" de "hip" repetida'));
 it("alternativa de outro grupo", () => expect(erros).toContain('Treino "inf-a": alternativa "remada" de "hip" é de outro grupo'));
 it("prescrição sem alternativa", () => { /* alternativas: [] */ expect(erros).toContain('Treino "inf-a": "hip" sem alternativa (todo exercício precisa de ao menos uma)'); });
-it("prescrição sem nenhuma opção em alguma academia", () => { /* preferida e alternativas com academias ["jardins"] */ expect(erros).toContain('Treino "inf-a": "hip" sem opção na siqueira'); });
-it("prescrição com uma opção só em alguma academia", () => { /* hip2 com academias ["jardins"] */ expect(erros).toContain('Treino "inf-a": "hip" sem alternativa na siqueira'); });
+it("prescrição sem nenhuma opção em alguma academia", () => { /* preferida e alternativas com academias ["academia-1"] */ expect(erros).toContain('Treino "inf-a": "hip" sem opção na academia-2'); });
+it("prescrição com uma opção só em alguma academia", () => { /* hip2 com academias ["academia-1"] */ expect(erros).toContain('Treino "inf-a": "hip" sem alternativa na academia-2'); });
 it("academias vazio", () => expect(erros).toContain('Exercício "hip": academias vazio (tire o campo pra valer em todas)'));
 it("nome de exercício ou de treino que expõe", () => expect(erros).toContain('Exercício "hip": nome visível expõe ("Firmeza íntima")'));
 it("exercício com id repetido", () => expect(erros).toContain('Id duplicado: "hip"'));
@@ -159,7 +159,7 @@ git commit -m "feat(novo): tipos de exercício, prescrição e treino com valida
 - **Grupos:** `gluteo` = hip-thrust-maquina, hip-thrust, ponte-barra-chao, abdutora, abducao-polia, coice-polia, coice-caneleira, ponte-unilateral, ponte-unilateral-banco; `coxa` = leg-press, leg-press-horizontal, agachamento-bulgaro, agachamento-goblet, cadeira-extensora, extensao-caneleira; `posterior` = flexora-sentada, flexora-deitada, stiff-halteres.
 - **Como a alternativa foi escolhida:** mesmo grupo e mesmo objetivo, com aparelho **diferente** do da preferida (se o aparelho está ocupado, a alternativa não pode depender dele) e comum em Smartfit. Halter, caneleira, barra e colchonete quase nunca faltam. **Ordem das alternativas:** máquina ou polia primeiro; peso livre por último (decisão dela, 2026-12-17). O leg press se repete na semana (A e C no de 45°, B no sentado) e a flexora também (sentada no A, mesa no B): na Fundação, repetir a máquina que ela já conhece vale mais que variar. Stiff, búlgaro e goblet ficam como última alternativa e viram preferidos na Construção.
 - **Séries de glúteo:** 7 + 5 + 6 = 18 por semana. A conta é por prescrição e vale qualquer que seja a variante feita: toda alternativa é do mesmo grupo (o validador garante), então trocar não tira nem soma série. A ponte (`ladoExtra`) não conta, porque é de um lado só.
-- **Hip thrust na máquina quando a academia tem; com barra no banco quando não tem** (decisão dela, 2026-12-16). A prescrição aponta pra `hip-thrust-maquina` com `alternativas: ["hip-thrust"]`. A máquina está nas duas academias (ela confirmou a da Siqueira em 2026-12-17) e é a preferida na Fundação. Na sessão, ela troca pra barra (ou pra barra no chão, quando o banco também estiver ocupado) com um toque, e o app lembra a escolha por academia. Máquina e barra no banco contam pro critério do Inferior, cada um com o seu fator (`qualquer` da E2); o da máquina é estimativa a calibrar. A barra no chão **não** entra no critério (amplitude menor, carga não comparável): é plano B, não medida de progresso. Cada um tem instrução própria: a da máquina com `ajusteAparelho` (encosto na linha da escápula, pés, trava); a da barra com a montagem no banco (almofada na barra, banco encostado na parede).
+- **Hip thrust na máquina quando a academia tem; com barra no banco quando não tem** (decisão dela, 2026-12-16). A prescrição aponta pra `hip-thrust-maquina` com `alternativas: ["hip-thrust"]`. A máquina está nas duas academias (ela confirmou a da Academia 2 em 2026-12-17) e é a preferida na Fundação. Na sessão, ela troca pra barra (ou pra barra no chão, quando o banco também estiver ocupado) com um toque, e o app lembra a escolha por academia. Máquina e barra no banco contam pro critério do Inferior, cada um com o seu fator (`qualquer` da E2); o da máquina é estimativa a calibrar. A barra no chão **não** entra no critério (amplitude menor, carga não comparável): é plano B, não medida de progresso. Cada um tem instrução própria: a da máquina com `ajusteAparelho` (encosto na linha da escápula, pés, trava); a da barra com a montagem no banco (almofada na barra, banco encostado na parede).
 - **Instruções (8 campos):** reescritas a partir de `execucao` do seed antigo: `posicao` + `movimento` → `passos` (um movimento por passo, linguagem de quem nunca fez); `regulagem` → `ajusteAparelho`; `ondeSentir` → `comoSaberSeEstaCerto`; `erradoSe` → `errosComuns`; `renderMais` → `praRenderMais`. O que falta no seed (pra que serve, adaptar) é escrito agora.
   - `quanto` diz só a carga e a progressão, sem números de séries/reps: "Carga em que as 1–2 últimas repetições saem difíceis, sem perder a forma. Quando todas as séries chegarem no máximo da faixa, suba o menor degrau de peso."
   - `praRenderMais` das prescrições com parciais: "Na última série, quando não sair mais uma repetição inteira, faça mais 3 a 5 meias repetições na parte esticada (embaixo)." Marca `evidenciaFraca: true` (efeito pequeno, pesquisa §2).
@@ -176,7 +176,7 @@ it("séries de glúteo por semana dentro de SERIES_GLUTEO_SEMANA", () => {
 });
 it("todo treino de baixo começa com a ponte só na direita, 2 séries", () => { /* exercicios[0] = { exercicio: "ponte-unilateral", series: 2, ladoExtra: "direito" } */ });
 it("hip thrust é o primeiro exercício depois da ponte nos 3: máquina, com a barra e a barra no chão de alternativa", () => { /* exercicios[1] = { exercicio: "hip-thrust-maquina", alternativas: ["hip-thrust", "ponte-barra-chao"] } */ });
-it("toda prescrição tem ao menos uma alternativa do mesmo grupo, e ≥ 2 opções na jardins e na siqueira", () => {});
+it("toda prescrição tem ao menos uma alternativa do mesmo grupo, e ≥ 2 opções na academia-1 e na academia-2", () => {});
 it("a soma de glúteo é a mesma escolhendo a preferida ou qualquer alternativa em cada prescrição", () => { /* troca cada prescrição pela 1ª alternativa e recalcula */ });
 it("o critério de carga do Inferior aponta pras duas variantes do hip thrust", () => { /* regra qualquer com hip-thrust-maquina e hip-thrust */ });
 it("todo treino de baixo tem ao menos uma prescrição com parciaisNaUltima", () => {});
@@ -299,14 +299,14 @@ export interface Serie { id?: number; sessaoId: number; prescricao: Id /* o `exe
     - `trocarVarianteNaSessao(sessaoId: number, prescricao: Id, novo: Id): Promise<Serie[]>`: numa transação, as séries **não feitas** daquela prescrição passam pra `exercicio: novo` com `kg`/`reps` nulos; as feitas não mudam. Devolve as linhas como estavam antes (pro "Desfazer" da Task 9 regravar);
     - `concluirSessao(sessaoId: number, agora: number): Promise<void>`, `reabrirSessao(sessaoId: number): Promise<void>`, `descartarSessao(sessaoId: number): Promise<void>` (apaga sessão e séries);
     - `ultimaVez(exercicio: Id): Promise<{ kg: number; reps: number }[] | null>` (assinatura do contrato);
-  - em `academia.ts`: `lerAcademia(): Promise<Academia>` (padrão `"jardins"`) e `salvarAcademia(a: Academia): Promise<void>`, chave `academia` da tabela `estado`; `lerVariantes(academia: Academia): Promise<Record<Id, Id>>` (prescrição → exercício escolhido, lendo `variante:<academia>:*`) e `salvarVariante(academia: Academia, prescricao: Id, escolhido: Id): Promise<void>` (escolher a preferida apaga a chave).
+  - em `academia.ts`: `lerAcademia(): Promise<Academia>` (padrão `"academia-1"`) e `salvarAcademia(a: Academia): Promise<void>`, chave `academia` da tabela `estado`; `lerVariantes(academia: Academia): Promise<Record<Id, Id>>` (prescrição → exercício escolhido, lendo `variante:<academia>:*`) e `salvarVariante(academia: Academia, prescricao: Id, escolhido: Id): Promise<void>` (escolher a preferida apaga a chave).
 
 - [ ] **Step 1: Escrever os testes** (fake-indexeddb; `beforeEach` apaga e reabre o banco)
 
 ```ts
 it("abre a versão 2 sem perder marcações gravadas na versão 1", async () => { /* grava marcação com um Dexie só v1, reabre com db → ainda está lá */ });
 it("rascunho: séries gravadas voltam depois de fechar e reabrir o banco", async () => {
-  const id = await criarSessao("inferior-a", "2026-12-16", "jardins", 1000);
+  const id = await criarSessao("inferior-a", "2026-12-16", "academia-1", 1000);
   await gravarSerie(id, "hip-thrust-maquina", 0, "hip-thrust", { kg: 42.5 }); await gravarSerie(id, "hip-thrust-maquina", 0, "hip-thrust", { reps: 10 });
   db.close(); await db.open();
   expect((await rascunhoDoTreino("inferior-a"))!.series).toEqual([expect.objectContaining({ prescricao: "hip-thrust-maquina", exercicio: "hip-thrust", ordem: 0, kg: 42.5, reps: 10 })]);
@@ -320,8 +320,8 @@ it("ultimaVez devolve as séries feitas da última sessão concluída, na ordem"
 it("ultimaVez ignora rascunho e séries não feitas", async () => {});
 it("ultimaVez de exercício nunca feito é null", async () => expect(await ultimaVez("leg-press")).toBeNull());
 it("descartarSessao apaga a sessão e as séries", async () => {});
-it("academia: padrão jardins, salva siqueira e lê siqueira", async () => {});
-it("variante: escolha gravada na jardins não vale na siqueira; escolher a preferida apaga a chave", async () => {});
+it("academia: padrão academia-1, salva academia-2 e lê academia-2", async () => {});
+it("variante: escolha gravada na academia-1 não vale na academia-2; escolher a preferida apaga a chave", async () => {});
 it("ultimaVez é por exercício: séries de hip-thrust-maquina não aparecem em ultimaVez('hip-thrust')", async () => {});
 it("trocarVarianteNaSessao no meio: 2 feitas na máquina ficam na máquina; as 2 pendentes passam pra 'hip-thrust' com kg/reps nulos", async () => {});
 it("trocarVarianteNaSessao devolve as linhas antigas, e regravá-las desfaz a troca", async () => {});
@@ -440,7 +440,7 @@ it.each(["0", "8,5", "101", "x"])("lerReps(%s) é inválido", t => expect(lerRep
 it("formatarUltima", () => { expect(formatarUltima({ kg: 40, reps: 10 })).toBe("40 × 10"); expect(formatarUltima({ kg: 0, reps: 12 })).toBe("12 reps"); expect(formatarUltima(null)).toBe("—"); });
 // linhas
 it("um bloco por prescrição, na ordem, com 'series' linhas", () => {});
-it("hip thrust: nas duas academias sem escolha usa a máquina; escolha salva da barra na jardins vence só na jardins", () => {});
+it("hip thrust: nas duas academias sem escolha usa a máquina; escolha salva da barra na academia-1 vence só na academia-1", () => {});
 it("preferida que não existe na academia: cai na 1ª alternativa que existe, na ordem do catálogo (fixture)", () => {});
 it("escolha salva que não existe mais (id sumiu ou não está na academia) cai na regra padrão", () => {});
 it("rascunho e última vez do bloco são do exercício escolhido, nunca da outra variante", () => {});
@@ -588,7 +588,7 @@ git commit -m "feat(novo): tela do exercício e prescrição em texto pra folha 
 - Produces: `useSessao(treinoId: Id)`, que carrega rascunho, última vez, academia e variantes e expõe `blocos`, `trocarVariante(prescricao, exercicio)`, `editar(exercicio, ordem, campo, texto)`, `marcarSerie(exercicio, ordem)`, `desmarcarSerie(exercicio, ordem)`, `terminar()`, `descartar()`, `descanso` e `resumo`. A sessão no banco só nasce na **primeira edição ou check** (`criarSessao(treino, hojeISO(), academia, agoraMs())`).
 
 **Comportamento** (mockup "Quinta · Inferior B" em `lista-progresso.html`):
-- **Topo:** "‹ Início", dia e nome ("Segunda · Inferior A"), "N exercícios", o `praQueServe` da instrução do item e a escolha **Jardins | Siqueira** (segmentado, 44 px; grava com `salvarAcademia`).
+- **Topo:** "‹ Início", dia e nome ("Segunda · Inferior A"), "N exercícios", o `praQueServe` da instrução do item e a escolha **Academia 1 | Academia 2** (segmentado, 44 px; grava com `salvarAcademia`).
 - **Bloco por exercício:** nome, `prescricaoEmTexto`, "ⓘ como fazer" (abre a `<Folha>` com `<EtiquetaQuanto>` da prescrição no topo + `<InstrucaoCompleta>` com a nota da academia atual).
 - **Trocar variante (todo bloco, a qualquer momento):** todo bloco mostra, ao lado do nome, o botão "Trocar: {nome da outra}" (com 2 opções, um toque troca; com 3+, "Trocar exercício" abre a `<Folha>` com a lista, um toque escolhe). Aparece **sempre**, inclusive com séries feitas e com o descanso correndo. A troca:
   - chama `trocarVarianteNaSessao(sessao, prescricao.exercicio, escolhido)` (se a sessão ainda não existe, nada a mover) e `salvarVariante(academia, prescricao.exercicio, escolhido)` (vira o padrão daquela academia);
@@ -623,10 +623,10 @@ it("tocar na linha fora do check não marca", async () => {});
 it("check com reps vazio usa a última vez", async () => { /* sessão anterior hip 40×10 → linha 1 marcada grava 40 × 10 */ });
 it("check sem última vez e sem reps não marca e foca reps com 'Digite as repetições'", async () => {});
 it("linhas da ponte mostram 'D' e 'só direita'; a última do hip thrust mostra '+ parciais'", async () => {});
-it("ⓘ abre a folha com 'Ajuste do aparelho' e 'Na Jardins:'; trocar pra Siqueira grava estado academia", async () => {});
+it("ⓘ abre a folha com 'Ajuste do aparelho' e 'Na Academia 1:'; trocar pra Academia 2 grava estado academia", async () => {});
 it("todo bloco tem botão de troca, nas duas academias", async () => {});
-it("na Jardins o bloco mostra 'Hip thrust na máquina' e 'Trocar exercício'; a folha lista barra e chão; escolher a barra troca, a última vez muda e a escolha volta ao reabrir", async () => {});
-it("na Siqueira o bloco já abre com 'Hip thrust com barra' e 'Trocar: Ponte com barra no chão'", async () => {});
+it("na Academia 1 o bloco mostra 'Hip thrust na máquina' e 'Trocar exercício'; a folha lista barra e chão; escolher a barra troca, a última vez muda e a escolha volta ao reabrir", async () => {});
+it("na Academia 2 o bloco já abre com 'Hip thrust com barra' e 'Trocar: Ponte com barra no chão'", async () => {});
 it("leg press: 'Trocar: Leg press sentado' troca com um toque só", async () => {});
 it("com 2 séries feitas na máquina, trocar pra barra: as 2 continuam gravadas como 'hip-thrust-maquina' e mostram 'máquina'; as 2 que faltam gravam 'hip-thrust'", async () => {});
 it("Desfazer da troca volta as linhas pendentes como estavam, com o kg digitado", async () => {});
@@ -766,7 +766,7 @@ Esta entrega não tem vídeo. O plano da E6 deve ter uma tarefa explícita com e
 ## Depois desta entrega
 
 - **Regra de processo do contrato:** feita em 2026-12-17 ("revisão pós-E3" no contrato; planos 4–7 ajustados).
-- **Mostrar pra ela:** os 5 treinos e as instruções (ela aprova o conteúdo; o split 3 de baixo + 2 de cima já foi aprovado em 2026-12-16), **a alternativa de cada exercício** (ela confere se cada uma existe e costuma estar livre nas duas academias; trocar uma alternativa é só conteúdo) e a troca no meio da sessão. (A Siqueira tem a máquina de hip thrust: confirmado por ela em 2026-12-17; nenhum exercício usa `academias`.)
+- **Mostrar pra ela:** os 5 treinos e as instruções (ela aprova o conteúdo; o split 3 de baixo + 2 de cima já foi aprovado em 2026-12-16), **a alternativa de cada exercício** (ela confere se cada uma existe e costuma estar livre nas duas academias; trocar uma alternativa é só conteúdo) e a troca no meio da sessão. (A Academia 2 tem a máquina de hip thrust: confirmado por ela em 2026-12-17; nenhum exercício usa `academias`.)
 - **Calibrar o fator da máquina:** `METAS_NIVEL.inferior.hipThrustMaquinaFator` nasce igual ao da barra e é estimativa. Depois de ~4 semanas com as duas registradas, comparar as cargas dela (mesmas reps) e ajustar em `metas.ts`, registrando no contrato. A prévia só vai ao ar com push no main: perguntar antes.
 
 ---

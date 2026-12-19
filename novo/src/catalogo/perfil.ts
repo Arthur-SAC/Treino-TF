@@ -1,3 +1,4 @@
+import type { ConfigLembretes, TipoLembrete } from "../nativo/tipos";
 import type { Academia, Catalogo, Grupo, Id, IdMedida, Periodo } from "./tipos";
 
 export interface CoresTema {
@@ -29,6 +30,8 @@ export interface MetasDoMotor {
   cadencia: { pesoDias: number /* sempre 7 */; fitaEFotosDias: number /* múltiplo de 7 */ };
   perdaKgSemana: readonly [number, number];
   verbaCuidadoMes: number; // R$ por mês de cuidado e estilo (comida fica fora)
+  sonoRampa?: { inicio: string; alvo: string; passoMin: number; diasPraAvancar: number; leituraMin: number }; // E6: horários "HH:MM"
+  vozHz?: readonly [number, number]; // E6: faixa de tom do medidor
 }
 
 // O tipo é do motor, os dados são do perfil (novo/src/perfil/, lido só por @perfil).
@@ -36,8 +39,17 @@ export interface Perfil {
   catalogo: Catalogo;
   partida: { data: string /* AAAA-MM-DD */; medidas: Readonly<Record<IdMedida, number>> };
   expoe(texto: string): boolean;
-  contrariaObjetivo(e: { id: Id; nome: string }): string[];
-  academias: { ids: readonly Academia[]; nomes: Readonly<Record<Academia, string>>; padrao: Academia };
+  /** Os motivos pelos quais o exercício contraria o objetivo NA FASE dada (vazio = pode). */
+  contrariaObjetivo(e: { id: Id; nome: string }, fase: Id): string[];
+  academias: {
+    ids: readonly Academia[]; nomes: Readonly<Record<Academia, string>>; padrao: Academia;
+    /**
+     * Ids antigos → novos (revisão da E6), indexado pelo `resumoDoId` do id antigo (dados/academias-renomeadas.ts: o
+     * nome antigo não fica em texto no repositório). O upgrade do banco (v6) e o restaurar do backup traduzem a
+     * academia atual, as variantes e as sessões gravadas com o id antigo. Renomear de novo pede outra versão do banco.
+     */
+    renomeadas?: Readonly<Record<string, Academia>>;
+  };
   grupos: readonly Grupo[];
   medidas: { ids: readonly IdMedida[]; unidade: Readonly<Record<IdMedida, "kg" | "cm">>; pesoCorporal: IdMedida };
   faseInicial: Id;
@@ -52,8 +64,28 @@ export interface Perfil {
   textos: {
     chegouLa: string; // título da comemoração grande
     verba: string; // rótulo da linha da verba na Compras (E5)
+    revisarAoChegar?: string; // E6: aviso das fases com revisarAoChegar; exigido se alguma fase tem a marca
+    praVoces?: string; // E6: título da seção de praVoces da instrução; exigido se alguma instrução tem praVoces
   };
+  // E6: opcionais até a task que os preenche; o validarPerfil confere os ids quando existem.
+  posicoes?: { ordem: readonly Id[] /* instruções */; inicioMin: number; intervaloMin: number };
+  sono?: { itemLuz: Id };
+  lembretes?: {
+    padrao: ConfigLembretes;
+    itens: Partial<Record<TipoLembrete, Id>>; // o item que cada lembrete abre e que, feito hoje, cala o lembrete
+    pausa: { inicio: string; fim: string; fimPorDia?: Partial<Record<number, string>> };
+    horaPorDia?: Partial<Record<TipoLembrete, Partial<Record<number, string>>>>;
+    /** O tipo só toca nesses dias da semana (0 = domingo), mesmo com o item em outros dias. Sem a chave: todo dia do item. */
+    diasPorTipo?: Partial<Record<TipoLembrete, readonly number[]>>;
+    /**
+     * Pausa e água num aviso só: no dia em que a pausa toca, a água não toca separada e o texto da pausa lembra a água
+     * (`TEXTOS_LEMBRETE.pausa.comAgua`). Sem pausa no dia, com a pausa desligada ou fora da fase, a água toca sozinha.
+     */
+    beberNaPausa?: boolean;
+  };
+  instrucoesDeTela?: { naoPerturbe: Id };
   atributoComida: Id; // produto com este atributo é comida; o resto é cuidado
+  diaDasCompras: number; // 0 = domingo … 6 = sábado: desse dia até o domingo, a Compras já mostra a semana seguinte (1 = segunda, sem antecipar)
   metas: MetasDoMotor;
   medir: {
     fotos: { instrucao: Id; figura: string; lado: "direito" | "esquerdo" /* o lado virado pro celular */ };

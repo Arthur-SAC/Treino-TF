@@ -1,6 +1,6 @@
 import { CATALOGO, validarPerfil } from "@/catalogo";
 import type { Exercicio, PrescricaoExercicio, Treino } from "@/catalogo/tipos";
-import { ABDUTORA_DIAS_MIN, ABDUTORA_SERIES_DIA_MIN, contrariaObjetivo, MIOLO_FORCA_MAX_MIN, PERFIL, SERIES_SEMANA_FUNDACAO } from "@perfil";
+import { ABDUTORA_DIAS_MIN, ABDUTORA_SERIES_DIA_MIN, contrariaObjetivo, MIOLO_FORCA_MAX_MIN, PERFIL, SERIES_SEMANA_POR_FASE } from "@perfil";
 
 // A régua do objetivo (docs/OBJETIVO.md §2, §4 e §8 item 3) aplicada ao catálogo real.
 // Toda conta vale pra QUALQUER escolha: preferida ou qualquer alternativa, em cada prescrição.
@@ -10,16 +10,16 @@ const ex = (id: string): Exercicio => {
   if (!e) throw new Error(`exercício ${id} não existe`);
   return e;
 };
-const fundacao = CATALOGO.treinos.filter((t) => t.fase === "fundacao");
+const daFase = (fase: string) => CATALOGO.treinos.filter((t) => t.fase === fase);
 const opcoes = (p: PrescricaoExercicio) => [p.exercicio, ...p.alternativas];
 /** A ponte de um lado só é preparo do lado direito: não conta nas faixas. */
 const contam = (t: Treino) => t.exercicios.filter((p) => !p.ladoExtra);
 
 /** Menor e maior total semanal de séries que satisfazem `conta`, entre todas as combinações de escolha. */
-function faixaPossivel(conta: (e: Exercicio) => boolean): [number, number] {
+function faixaPossivel(treinos: Treino[], conta: (e: Exercicio) => boolean): [number, number] {
   let min = 0;
   let max = 0;
-  for (const p of fundacao.flatMap(contam)) {
+  for (const p of treinos.flatMap(contam)) {
     const valores = opcoes(p).map((id) => (conta(ex(id)) ? p.series : 0));
     min += Math.min(...valores);
     max += Math.max(...valores);
@@ -30,26 +30,38 @@ function faixaPossivel(conta: (e: Exercicio) => boolean): [number, number] {
 const FLEXORA = /flexora/;
 const STIFF = /stiff|good morning|good-morning|rdl|terra/;
 
-describe("o treino da Fundação dentro das faixas do objetivo", () => {
-  for (const [grupo, [lo, hi]] of Object.entries(SERIES_SEMANA_FUNDACAO)) {
+// Cada fase com treino tem a sua faixa por grupo em metas.ts (Fundação e Construção do OBJETIVO §8; Preparação igual à
+// Construção; as três depois da TH são a melhor estimativa). A régua vale em todas.
+describe.each(Object.entries(SERIES_SEMANA_POR_FASE))("o treino da fase %s dentro das faixas do objetivo", (fase, faixas) => {
+  const treinos = daFase(fase);
+  it("a fase tem os 5 treinos da semana", () => expect(treinos.map((t) => t.diaSemana)).toEqual([1, 2, 3, 4, 5]));
+
+  for (const [grupo, [lo, hi]] of Object.entries(faixas)) {
     it(`${grupo}: ${lo} a ${hi} séries por semana, com a preferida ou qualquer alternativa`, () => {
-      const [min, max] = faixaPossivel((e) => e.grupo === grupo);
+      const [min, max] = faixaPossivel(treinos, (e) => e.grupo === grupo);
       expect(min, `${grupo} mínimo possível`).toBeGreaterThanOrEqual(lo);
       expect(max, `${grupo} máximo possível`).toBeLessThanOrEqual(hi);
     });
   }
 
+  it("todo grupo treinado na fase com faixa, fora ombro de trás, core e mobilidade", () => {
+    const grupos = new Set(treinos.flatMap(contam).flatMap((p) => opcoes(p).map((id) => ex(id).grupo)));
+    // Peito tem faixa em toda fase: ~6 na Fundação (decisão dela, 2026-12-19), cheio a partir da Construção.
+    const semFaixa = ["ombro-post", "core", "mobilidade"];
+    for (const g of grupos) if (!semFaixa.includes(g)) expect(Object.keys(faixas), g).toContain(g);
+  });
+
   it("posterior: flexora > stiff em qualquer combinação (OBJETIVO §2: principalmente flexora)", () => {
     // pior caso por prescrição: a escolha que menos favorece a flexora
     let folga = 0;
-    for (const p of fundacao.flatMap(contam)) {
+    for (const p of treinos.flatMap(contam)) {
       folga += Math.min(...opcoes(p).map((id) => (FLEXORA.test(id) ? p.series : 0) - (STIFF.test(id) ? p.series : 0)));
     }
     expect(folga).toBeGreaterThan(0);
   });
 
   it(`abdução (glúteo médio) em pelo menos ${ABDUTORA_DIAS_MIN} dias, com ${ABDUTORA_SERIES_DIA_MIN}+ séries no dia, com qualquer escolha (OBJETIVO §2: abdutora 3x/semana, sem volume simbólico)`, () => {
-    const dias = fundacao.filter((t) => {
+    const dias = treinos.filter((t) => {
       const series = t.exercicios
         .filter((p) => opcoes(p).every((id) => ex(id).grupo === "gluteo-medio"))
         .reduce((s, p) => s + p.series, 0);
@@ -57,9 +69,17 @@ describe("o treino da Fundação dentro das faixas do objetivo", () => {
     });
     expect(dias.length).toBeGreaterThanOrEqual(ABDUTORA_DIAS_MIN);
   });
+});
 
-  it("nenhum exercício do catálogo (preferido ou alternativa) contraria o que o objetivo manda evitar", () => {
-    for (const e of CATALOGO.exercicios) expect(contrariaObjetivo(e), e.id).toEqual([]);
+describe("a régua do que evitar", () => {
+
+  it("nenhum exercício do catálogo (preferido ou alternativa) contraria o objetivo na fase de cada treino que o usa", () => {
+    const fasesDe = new Map<string, Set<string>>();
+    for (const t of CATALOGO.treinos) for (const p of t.exercicios) for (const id of opcoes(p)) fasesDe.set(id, (fasesDe.get(id) ?? new Set()).add(t.fase));
+    for (const e of CATALOGO.exercicios) {
+      // o que nenhum treino usa é conferido em todas as fases, como no validador
+      for (const fase of fasesDe.get(e.id) ?? CATALOGO.fases.map((f) => f.id)) expect(contrariaObjetivo(e, fase), `${e.id} na ${fase}`).toEqual([]);
+    }
   });
 
   it("o validador do perfil recusa exercício que o objetivo manda evitar, mesmo só como alternativa", () => {
@@ -116,15 +136,48 @@ describe("o treino da Fundação dentro das faixas do objetivo", () => {
       { id: "x8", nome: "Oblíquo com anilha" },
       { id: "x9", nome: "Carga acima da cabeça" },
     ];
-    for (const p of proibidos) expect(contrariaObjetivo(p).length, p.nome).toBeGreaterThan(0);
+    for (const p of proibidos) expect(contrariaObjetivo(p, "fundacao").length, p.nome).toBeGreaterThan(0);
     for (const ok of [
       "Remada baixa na polia", "Supino inclinado na máquina", "Supino inclinado com halteres", "Chest press inclinado",
       "Elevação de quadril na prancha lateral", "Extensão lombar no banco 45°", "Leg curl", "Leg curl sentado",
       "Mesa flexora", "Flexora sentada", "Crucifixo inclinado com halteres",
     ]) {
-      expect(contrariaObjetivo({ id: "ok", nome: ok }), ok).toEqual([]);
+      expect(contrariaObjetivo({ id: "ok", nome: ok }, "fundacao"), ok).toEqual([]);
     }
-    for (const id of ["leg-curl", "supino-inclinado-maquina", "flexora-deitada"]) expect(contrariaObjetivo({ id, nome: "ok" }), id).toEqual([]);
+    for (const id of ["leg-curl", "supino-inclinado-maquina", "flexora-deitada"]) expect(contrariaObjetivo({ id, nome: "ok" }, "fundacao"), id).toEqual([]);
+  });
+
+  it("braço (roscas, tríceps, pegada, carregamentos) contraria o objetivo na Fundação e não na Construção (OBJETIVO §2)", () => {
+    const braco = [
+      { id: "x1", nome: "Rosca direta" },
+      { id: "x2", nome: "Tríceps na polia" },
+      { id: "x3", nome: "Mergulho nas paralelas" },
+      { id: "x4", nome: "Pegada na barra" },
+      { id: "pegada-anilha", nome: "Antebraço" },
+      { id: "x5", nome: "Hand grip" },
+      { id: "x6", nome: "Suspensão na barra" },
+      { id: "x7", nome: "Farmer walk" },
+      { id: "x8", nome: "Caminhada do fazendeiro" },
+      { id: "x9", nome: "Carregamento frontal" },
+      { id: "x10", nome: "Suitcase carry" },
+    ];
+    for (const e of braco) {
+      expect(contrariaObjetivo(e, "fundacao").length, `${e.nome} na Fundação`).toBeGreaterThan(0);
+      expect(contrariaObjetivo(e, "construcao"), `${e.nome} na Construção`).toEqual([]);
+    }
+    // "pegada" que só descreve a pegada de outro exercício não é exercício de pegada
+    for (const nome of ["Remada baixa pegada neutra", "Remada na máquina com pegada aberta", "Remada curvada pegada supinada"]) {
+      expect(contrariaObjetivo({ id: "ok", nome }, "fundacao"), nome).toEqual([]);
+    }
+    expect(contrariaObjetivo({ id: "remada-pegada-neutra", nome: "ok" }, "fundacao")).toEqual([]);
+  });
+
+  it("as outras linhas do objetivo valem em todas as fases", () => {
+    for (const fase of CATALOGO.fases.map((f) => f.id)) {
+      for (const nome of ["Puxada na frente", "Supino reto", "Desenvolvimento com halteres", "Elevação lateral", "Encolhimento", "Remada alta", "Russian twist"]) {
+        expect(contrariaObjetivo({ id: "x", nome }, fase).length, `${nome} na ${fase}`).toBeGreaterThan(0);
+      }
+    }
   });
 });
 
@@ -143,7 +196,7 @@ function mioloPiorCasoMin(t: Treino): number {
 }
 
 describe("teto do miolo de força", () => {
-  it.each(["inferior-a", "superior-a", "inferior-b", "superior-b", "inferior-c"])(
+  it.each(CATALOGO.treinos.map((t) => t.id))(
     `%s cabe em ${MIOLO_FORCA_MAX_MIN} min mesmo trocando tudo pela alternativa mais demorada`,
     (id) => {
       const t = CATALOGO.treinos.find((x) => x.id === id) as Treino;

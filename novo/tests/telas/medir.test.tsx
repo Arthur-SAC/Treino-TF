@@ -3,13 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const relogio = vi.hoisted(() => ({ hoje: "2026-12-23", deMedir: undefined as string | undefined }));
+const relogio = vi.hoisted(() => ({ hoje: "2026-12-23", deMedir: undefined as string | undefined, tarde: false }));
 vi.mock("@/rotina/data", async (original) => ({
   ...(await original<typeof import("@/rotina/data")>()),
   hojeISO: () => relogio.hoje,
   hojeDeMedir: () => relogio.deMedir ?? relogio.hoje,
+  passouDaManha: () => relogio.tarde,
 }));
-vi.mock("@/ui/som", () => ({ tocarSom: vi.fn() }));
+vi.mock("@/ui/som", async (original) => ({ ...(await original<typeof import("@/ui/som")>()), tocarSom: vi.fn() }));
 vi.mock("@/ui/imagem", () => ({ comprimirImagem: async (b: Blob) => b }));
 // Nenhum item do exemplo leva a medir: entra um só aqui.
 vi.mock("@/catalogo", async (original) => {
@@ -27,7 +28,7 @@ import { gravarMedicao, historico, semearPartida } from "@/dados/medicoes";
 import { adiar } from "@/medir/situacao";
 import { AVISO_FALHA_AO_SALVAR } from "@/ui/texto";
 import { PERFIL } from "@perfil";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 const FASE_UM = PERFIL.catalogo.fases[0].nome;
 const MASSA = PERFIL.medidas.pesoCorporal;
@@ -38,6 +39,7 @@ const persist = vi.fn(async () => true);
 beforeEach(async () => {
   relogio.hoje = SEMANAL;
   relogio.deMedir = undefined;
+  relogio.tarde = false;
   window.history.replaceState(null, "");
   db.close();
   await db.delete();
@@ -130,6 +132,49 @@ describe("trava e abertura", () => {
 });
 
 const ADIAR = "Não deu hoje? Adiar pra amanhã (1 vez)";
+
+describe("depois da manhã", () => {
+  it("oferece 'Medir amanhã cedo' no lugar do adiar; não gasta o adiamento e trava de novo no dia seguinte", async () => {
+    relogio.tarde = true;
+    const r = montar();
+    expect(await screen.findByText(/Já passou da manhã/)).toBeVisible();
+    expect(screen.queryByText(/Adiar pra amanhã/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Começar" })).toBeVisible();
+    await tocar("Medir amanhã cedo");
+    expect(await screen.findByText(FASE_UM)).toBeVisible();
+    expect(await screen.findByText("Medição adiada pra amanhã")).toBeVisible();
+    expect(await db.estado.where("chave").startsWith("adiamento:").count()).toBe(0);
+    r.unmount();
+    relogio.hoje = "2026-12-24";
+    relogio.tarde = false;
+    montar();
+    expect(await screen.findByText(/ficou pra trás/)).toBeVisible();
+    expect(screen.getByRole("button", { name: ADIAR })).toBeVisible();
+  });
+  it("de manhã não aparece", async () => {
+    montar();
+    await screen.findByRole("button", { name: ADIAR });
+    expect(screen.queryByRole("button", { name: "Medir amanhã cedo" })).toBeNull();
+  });
+});
+
+describe("celular novo", () => {
+  it("da trava dá pra abrir Ajustes e restaurar sem gastar o adiamento", async () => {
+    const { router } = montar();
+    await userEvent.click(await screen.findByRole("link", { name: "Celular novo? Restaurar backup" }));
+    expect(await screen.findByRole("region", { name: "Backup" }, { timeout: 5000 })).toBeVisible();
+    expect(router.state.location.pathname).toBe("/ajustes");
+    expect(await db.estado.where("chave").startsWith("adiamento:").count()).toBe(0);
+  });
+  it("depois de começar a medir, o link some", async () => {
+    await gravarMedicao(MASSA, 76.6, SEMANAL);
+    relogio.hoje = MENSAL; // completa: pesagem feita não fecha
+    await gravarMedicao(MASSA, 76.4, MENSAL);
+    montar();
+    await screen.findByRole("button", { name: "Continuar medindo" });
+    expect(screen.queryByRole("link", { name: /Restaurar backup/ })).toBeNull();
+  });
+});
 
 describe("adiar", () => {
   it("pede confirmação no lugar; 'Cancelar' não gasta o adiamento", async () => {
@@ -677,8 +722,7 @@ describe("animação e toque", () => {
     montar();
     const conferir = () => {
       for (const el of Array.from(document.querySelectorAll<HTMLElement>("button, a"))) expect(el.className, el.textContent ?? "").toMatch(/(^|\s)min-h-toque(\s|$)/);
-      const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-      for (const t of [document.body.textContent ?? "", ...nomes]) expect(PERFIL.expoe(t), t).toBe(false);
+      for (const t of textosParaDiscricao()) expect(PERFIL.expoe(t), t).toBe(false);
     };
     await screen.findByText("Hoje é dia de medir");
     conferir();

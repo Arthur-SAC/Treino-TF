@@ -12,7 +12,7 @@ import { CATALOGO, expoe } from "@/catalogo";
 import { db } from "@/dados/banco";
 import { gravarEstado } from "@/dados/estado";
 import { prescricaoEmTexto } from "@/treino/linhas";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 // Motor, perfil de exemplo: Corpo (treino), Cozinha (cardápio, receitas, produtos) e Cuidados (rotina, produtos, mural).
 // Segunda 14/12/2026 = 2026-W51, semana A. Os mesmos casos com o conteúdo dela: tests/perfil/lista-telas.test.tsx.
@@ -188,7 +188,7 @@ describe("camadas: treino do dia", () => {
     });
     expect(itens[1].querySelector("[data-alternativas]")).toHaveTextContent("ou Elevação de quadril com barra · Elevação de quadril no chão");
     const alt = within(itens[1]).getByRole("link", { name: "Elevação de quadril no chão" });
-    expect(alt).toHaveClass("min-h-toque");
+    expect(alt).toHaveClass("before:min-h-toque"); // toque de 44 px invisível, sem vão na linha (Task 26)
     await userEvent.click(alt);
     expect(local(router)).toBe("/exercicio/elevacao-chao");
   });
@@ -201,18 +201,23 @@ describe("camadas: treino do dia", () => {
     const pedacos = Array.from(alternativas.children).map((e) => e.textContent?.replace(/\s+/g, " ").trim());
     expect(pedacos).toEqual(["ou Elevação de quadril com barra", "· Elevação de quadril no chão"]);
     for (const pedaco of Array.from(alternativas.children)) expect(pedaco.textContent).not.toMatch(/·\s*$/);
-    for (const link of within(alternativas).getAllByRole("link")) expect(link).toHaveClass("min-h-toque");
+    for (const link of within(alternativas).getAllByRole("link")) {
+      expect(link).toHaveClass("relative", "before:absolute", "before:min-h-toque");
+      expect(link).not.toHaveClass("min-h-toque");
+    }
   });
 });
 
 describe("camadas: comida em gramas", () => {
-  it("receita mostra 'Rende 2 porções', cada ingrediente com 'panela' e 'por porção' em gramas, kcal e proteína por porção, passos numerados", async () => {
+  it("receita mostra 'Rende 2 porções', a porção no peso de pesar (pronto quando muda no preparo) e a panela crua, kcal e proteína por porção, passos numerados", async () => {
     montar("/lista/cozinha/etapa-um/receitas/sopa-lentilha");
     expect(await titulo("Sopa de lentilha")).toBeInTheDocument();
     expect(screen.getByText("Rende 2 porções")).toBeInTheDocument();
     expect(screen.getByText("330 kcal · 21 g de proteína por porção")).toBeInTheDocument();
-    expect(screen.getByText("Lentilha").closest("li")).toHaveTextContent("160 g na panela · 80 g por porção");
-    expect(screen.getByText("Aveia em flocos").closest("li")).toHaveTextContent("40 g na panela · 20 g por porção");
+    // Lentilha muda no preparo (fator 2,5): a porção vem pronta, e a panela diz "cru". Aveia não muda.
+    // Task 26: o mesmo par de rótulos em toda tela de comida ("no prato" = uma porção pronta; "na panela" = o cru).
+    expect(screen.getByText("Lentilha").closest("li")).toHaveTextContent("200 g cozida no prato · 160 g cru na panela");
+    expect(screen.getByText("Aveia em flocos").closest("li")).toHaveTextContent("20 g no prato · 40 g na panela");
     const passos = screen.getByRole("list", { name: "Modo de fazer" });
     expect(passos.tagName).toBe("OL");
     expect(within(passos).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Cozinhe a lentilha.", "Engrosse com a aveia."]);
@@ -226,8 +231,9 @@ describe("camadas: comida em gramas", () => {
     const almoco = await screen.findByRole("region", { name: "Almoço" });
     expect(almoco).toHaveTextContent("Sopa de lentilha");
     expect(almoco).toHaveTextContent("1 porção");
-    expect(within(almoco).getByText("Lentilha").closest("li")).toHaveTextContent("80 g");
-    expect(within(almoco).getByText("Aveia em flocos").closest("li")).toHaveTextContent("20 g");
+    // O cardápio do dia mostra o que vai pra balança: a lentilha pronta.
+    expect(within(almoco).getByText("Lentilha").closest("li")).toHaveTextContent("200 g cozida no prato");
+    expect(within(almoco).getByText("Aveia em flocos").closest("li")).toHaveTextContent("20 g no prato");
     expect(within(almoco).getByRole("link", { name: "Sopa de lentilha" })).toHaveAttribute("href", "/lista/cozinha/etapa-um/receitas/sopa-lentilha");
     expect(screen.getByRole("region", { name: "Jantar" })).toBeInTheDocument();
     expect(screen.queryByText(/Fim de semana/)).toBeNull();
@@ -297,7 +303,7 @@ describe("camadas: mural e discrição", () => {
     for (const caminho of ["/lista/cuidados", "/lista/cozinha/etapa-um", "/lista/cozinha/etapa-um/receitas", "/lista/cuidados/etapa-um/produtos"]) {
       const { unmount } = render(<RouterProvider router={createMemoryRouter(rotas, { initialEntries: [caminho] })} />);
       await screen.findByRole("link", { name: /^‹/ });
-      expect(expoe(document.body.textContent ?? ""), caminho).toBe(false);
+      expect(textosParaDiscricao().some((t) => expoe(t)), caminho).toBe(false);
       unmount();
     }
   });

@@ -1,10 +1,13 @@
 # Objetivo — para onde o app está levando ela
 
-**Última revisão:** 2026-12-10 (treino de 5 dias e comida em listas de troca) · **Dona das decisões:** ela. Este documento registra; não decide.
+**Última revisão:** 2026-12-19 (peito leve já na Fundação; antes, 2026-12-18: fases novas até a TH, máquina primeiro, sem puxada, whey liberado, água, compras de domingo) · **Dona das decisões:** ela. Este documento registra; não decide.
 
 Leia **antes** de mudar treino, comida, metas ou textos do app. Se algo aqui contradisser
 o código, o código está errado ou este documento está velho — pergunte a ela antes de
 "corrigir" qualquer um dos dois.
+
+Ordem de autoridade quando duas decisões brigam: **a mais nova vence**. Cada decisão aqui
+leva a data; o que foi superado sai deste arquivo (o histórico fica no git).
 
 ---
 
@@ -13,31 +16,34 @@ o código, o código está errado ou este documento está velho — pergunte a e
 **Chun-Li macia com glúteo destacado:** perna forte e grossa, glúteo grande e redondo que
 passa da linha da coxa, costas bonitas, peito cheio em cima, braço com força pra levantar
 a noiva — e pele lisa, com o músculo aparecendo **de leve** ("durinha, macia", "levemente
-marcado", nunca trincado).
+marcado", nunca trincado). Corpo violão "thick fit".
 
 Palavras dela: *"gostosa com músculos, nada quadrado e super definido"*, *"cavalona"*,
 *"não só bunda"*, *"mais macia que musculosa"*, *"a Chun-Li macia seria o meu objetivo
-ideal"*.
+ideal"*. A referência **continua a mesma** (2026-12-17: não trocar por outra parecida).
 
 ## 2. As peças do corpo, uma a uma
 
 | Parte | O que ela quer | Como se constrói | O que evitar |
 |---|---|---|---|
-| **Glúteo** | grande, redondo, **destacado da coxa** (pensado pra lingerie cavada) | projeção (hip thrust, coice, extensão com viés de glúteo) + glúteo médio pra largura | stiff/good-morning pesados e muito posterior alto — enchem a dobra de baixo e deixam tudo contínuo |
-| **Quadril de frente** | mais largo | **glúteo médio** com carga, abdutora 3x/semana | volume simbólico de abdução |
-| **Coxa** | grossa, "cavalona", coxas se encostam | quadríceps (leg press pés no meio, extensora, goblet) + adutor | — |
+| **Glúteo** | grande, redondo, **destacado da coxa** (pensado pra lingerie cavada) | projeção (hip thrust como base, coice, extensão com viés de glúteo) + glúteo médio pra largura | stiff/good-morning pesados e muito posterior alto — enchem a dobra de baixo e deixam tudo contínuo |
+| **Quadril de frente** | mais largo | **glúteo médio** com carga, abdutora 3x/semana (3 séries em cada dia de baixo) | volume simbólico de abdução |
+| **Coxa** | grossa, "cavalona", coxas se encostam — **prioridade também** (2026-12-17) | quadríceps (leg press pés no meio, extensora, búlgaro) + **adutora** | — |
 | **Posterior da coxa** | na medida | **principalmente flexora** | stiff pesado como fonte principal |
 | **Cintura** | marcada | perder a barriga (déficit) + transverso (vacuum, antirrotação) | oblíquo com carga |
-| **Costas** | bonitas: postura, sulco da lombar, escápula desenhada | remadas com cotovelo rente, face pull, extensão lombar | **qualquer puxada vertical** (alarga a dorsal; decisão dela, 2026-12-17) |
-| **Ombro** | não chama atenção | nada | desenvolvimento, elevação lateral, encolhimento, carga acima da cabeça |
-| **Peito** | maior e mais feminino "no que der" | peitoral **de cima e do meio** (supino inclinado, crucifixo) + postura + sutiã | supino reto/declinado pesado (peito quadrado) |
-| **Braço** | força pra levantar a noiva, contorno leve | roscas, tríceps, pegada, carregamentos — **só a partir da Construção**, leve e pra força (decisão dela, 2026-12-17); na Fundação, nada de braço | inchar |
-| **Pele/gordura** | lisa, músculo de leve | gordura moderada; secar só um pouco, no fim | secura: derruba testosterona e tira a gordura que o BBL colhe |
+| **Costas** | bonitas: postura, sulco da lombar, escápula desenhada | **remadas** com cotovelo rente + **extensão lombar** (banco 45°; no chão é a troca) | **qualquer puxada vertical, de qualquer tipo** (alarga a dorsal; decisão dela, 2026-12-17) |
+| **Ombro** | não chama atenção | nada (ombro de trás entra pela postura) | desenvolvimento, elevação lateral, encolhimento, carga acima da cabeça |
+| **Peito** | maior e mais feminino "no que der" | peitoral **de cima e do meio** (supino inclinado, crucifixo) + postura + sutiã — a partir da Fundação, leve (~6 séries); cheio a partir da Construção (decisão dela, 2026-12-19, delegada pelo objetivo) | supino reto/declinado pesado (peito quadrado) |
+| **Braço** | força pra levantar a noiva, contorno leve | **na Fundação, nada de braço**; **da Construção em diante**, leve e só pra força (roscas, tríceps, pegada, carregamentos) — decisão dela, 2026-12-17 | inchar |
+| **Pele/gordura** | lisa, músculo de leve | gordura moderada; nada de secar | secura: derruba testosterona e tira a gordura que o BBL colhe |
 
 ## 3. O que é impossível — e o app diz com essa palavra
 
 Sem estrogênio **não existe**: mama (tecido glandular), gordura macia na lateral do quadril,
-pele fina, redistribuição de gordura do rosto e das coxas. Não é "difícil", é **impossível**.
+pele fina, redistribuição de gordura do rosto e das coxas. Não é "difícil", é **impossível**
+— até a TH começar. Depois da TH, mesmo com hormônio: o peito costuma ser **modesto** (o
+máximo chega em 2–3 anos; volume a mais é silicone, se ela quiser), a gordura migra em 2–5
+anos, a voz **não muda** (é treino) e a barba **não sai** (é laser).
 
 A ilustração que ela mandou (busto 75 / cintura 58 / quadril 119, razão 0,49) é referência
 de **proporção**, não meta: cintura 58 não existe para o esqueleto dela em caminho nenhum.
@@ -45,195 +51,194 @@ Comparação visual em `imagens/objetivo/silhueta-comparacao-2026-09-23.png` (fo
 
 ## 4. Os tetos, com números
 
+Cintura aqui é a **cintura fina**, medida **no meio entre a última costela e o topo do osso do quadril** (2026-12-18: o "ponto mais estreito" muda de lugar quando a barriga diminui), a medida das metas desde 2026-12-16.
+
 | Caminho | Cintura | Quadril | Cintura÷quadril |
 |---|---|---|---|
-| Partida (13/05/2026, recomeço do zero em 23/09) | 99 | 114 | 0,87 |
-| Máximo natural | 82–84 | 114–116 | **0,72–0,76** |
+| Partida (16/12/2026, técnica de medida nova; substitui a de maio) | 102 | 112 | 0,91 |
+| Antes da TH (máximo natural; quadril de músculo) | 82–86 | 112–116 | **0,73–0,77** |
+| Depois de 2–3 anos de TH | 78–82 | 114–118 | **0,68–0,72** |
 | + lipo 360 (com lombar) + BBL com preenchimento lateral | ~77–80 | ~120–125 | **~0,62–0,66** |
 | + retirada de costelas flutuantes (não recomendada) | ~73–76 | ~120–125 | ~0,60 |
 
-Piso de cintura natural: **80** (caixa torácica larga). Números-alvo vivem em
-`src/lib/objetivo.ts` — **nunca** escrever à mão em tela ou seed.
+Piso de cintura: **78–84** (caixa torácica larga; o osso não muda). São estimativas,
+revistas a cada medição.
 
-**Sessão de academia (2026-12-10, substitui "~60 min" de 2026-08-11):** o teto de **60 min vale
-só pro miolo de força**, pelo estimador (`estimarMioloMin`, `src/lib/session-duration.ts`). O
-número anunciado é o pacote: aquecimento + preparação + miolo + cardio + alongamento. Pelo
-estimador: seg 73, ter 83, qua 76, qui 89 e sex 85 min (a sexta é a mais longa dos inferiores).
-O teto protege fadiga e qualidade da força, não o relógio.
+**Onde moram os números:** no app novo (`novo/`), **só** em
+`novo/src/perfil/objetivo/metas.ts` (partida, metas de fase, metas de nível, faixas de
+séries, proteína, kcal, ritmo, verba); no app antigo, em `src/lib/objetivo.ts`. **Nunca**
+escrever número-alvo à mão em tela, seed ou conteúdo.
 
-**Partida:** a primeira medição que ela registrar a partir de 23/09/2026 (peso + cintura
-no umbigo + pescoço) — `src/lib/partida.ts`. O Hoje pede a medição enquanto ela não existe;
-depois mostra peso-alvo e prazos em mês de calendário, e os Horizontes montam a linha do tempo.
+**Sessão de academia:** o teto de **60 min vale só pro miolo de força**. O número anunciado
+é o pacote (aquecimento + preparação + miolo + cardio + alongamento). O teto protege fadiga
+e qualidade da força, não o relógio.
+
+**Medir:** peso toda semana (mesmo dia, em jejum); fita e fotos a cada 4 semanas. No dia de
+medir o app trava até as medidas entrarem.
 
 ## 5. As fases
 
-| Fase | O que acontece | Comida | Onde treina |
+A fase define o que fica ativo e **o que precisa ser verdade pra avançar**. Não há prazo
+fixo: quem muda a fase é a medida.
+
+| Fase | O que acontece | Comida | Pra avançar |
 |---|---|---|---|
-| **1 · Tirar a barriga** (~5,5–7,5 meses; o app calcula pela medição de partida dela) | cintura → 84, peso → 80–82 (massa magra ÷ 0,87–0,89), músculo começando | **2.200 kcal** contra gasto 2.700–2.900 (0,45–0,64 kg/sem), 150–160 g proteína | **Smartfit Jardins** (troca antecipada em 2026-11-09; antes era o prédio) |
-| **2 · Construir** (até ~mês 21–27) | glúteo destacado, coxa, peito de cima, costas. **A balança sobe de propósito** (85–88 kg); quadril volta a 114–116 feito de músculo | manutenção 2.750 · superávit leve 2.950 **só com cintura ≤ 88** | **Smartfit** (ver seção 8) |
-| **3 · Marcar de leve** (2–3 meses, opcional) | "durinha, levemente marcado" | déficit curto ~2.400 | onde estiver |
-| **Horizonte cirúrgico** | lipo 360 + BBL (+ implante de mama opcional) | peso estável ~6 meses antes; **não** fazer a fase 3 | — |
+| **1 · Fundação** (agora até ~meados de 2027) | tirar a barriga e criar o hábito; treino com volume moderado e técnica; **máquina primeiro** | déficit moderado: **2.000–2.200 kcal** (teto 2.200, decisão dela 2026-12-18; o acerto é em carboidrato e gordura, nunca na proteína nem no volume do prato), **proteína 150–165 g** (teto 165), ritmo **0,5–0,7 kg/semana** | cintura ≤ 88, peso ≤ 87 e **8 semanas seguidas com ≥ 4 treinos/semana** |
+| **2 · Construção** (até a TH) | o máximo de glúteo e coxa — com a TH se perde ~5% do músculo no 1º ano, então **o músculo construído antes é o que fica**; peso livre vira o preferido; peito cheio e braço leve entram | perto da manutenção; perda lenta | cintura ≤ 86, **quadril ≥ 115** (de músculo), cintura÷quadril ≤ 0,77 |
+| **3 · Preparação** (os ~6 meses finais da Construção) | exames, congelar sêmen, conversa com a noiva sobre o que muda; **o treino continua o da Construção** (manter o ganho) | igual à Construção | começar a TH |
+| **4 · Adaptação** (TH, ano 1) | segurar o músculo: treino de manutenção pesado, menos volume; metas de força viram "manter"; intimidade em "redescobrir juntas" | ajusta ao gasto novo | — |
+| **5 · Forma** (TH, anos 1–3) | moldar: glúteo em manutenção alta, cintura, postura | — | — |
+| **6 · Manutenção** | manter o construído; silicone e outras cirurgias se e quando ela decidir | — | — |
 
-A fase 3 **não acontece** se o BBL estiver marcado (a cirurgia precisa de gordura pra colher).
+As fases depois da TH foram escritas **antes** do hormônio, com a melhor estimativa. Ao
+entrar em cada uma, o app avisa uma vez no topo do Início: *"Esta fase foi escrita antes do
+hormônio. Revise com o seu corpo de agora."*
 
-**Aceleradores que ela aceitou:** caminhada de 5 km também sábado e domingo; sono 7–7,5 h;
-creatina 3 g/dia; **cardio logo depois da força** (2026-11-04 era 15–20 min em todo treino de
-déficit; **2026-12-10: 10 min seg/qua/sex e 20 min ter/qui, esteira inclinada ~6% a 5 km/h, só
-no modo carro**; no modo a pé a caminhada de ida já é o cardio e o bloco some; no modo esteira
-segue como estava). **Recusou:** caminhada firme com os cães. (BBL antes dos 30 foi recusado
-em 23/09 e revisto por ela em 2026-10-19 — ver seção 6.)
+**A burocracia não espera o corpo.** A Resolução CFM 2.427/2025 exige **pelo menos 1 ano de
+acompanhamento** com psiquiatria e endocrinologia antes do hormônio, e a fila do SUS é
+longa. Por isso o item "entrar na fila do ambulatório trans" começa **já na Fundação**, em
+paralelo — não espera a Preparação. Laser no rosto também pode começar antes da TH.
 
-**Treino de 5 dias (2026-12-10).** Seg Inferior A · ter Superior A · qua Inferior B · qui
-Superior B · sex Inferior C. Toda sessão: aquecimento específico (4 min de esteira + 5 min de
-quadril ou escápula), **2 séries de preparação** no primeiro exercício pesado (12 reps a ~50% e
-6 a ~70%; **não contam** como série da semana), miolo de força, cardio e alongamento de 7 min do
-que treinou (o lado puxado da pelve recebe a série extra). **"Hoje só o essencial"** (aquecimento
-+ 2 exercícios) salvo como treino **conta** na sequência de dias úteis. A fase 2 usa a mesma
-moldura. Os ids dos templates não mudaram (o histórico dela aponta pra eles).
+**Acelerador e o que segura o ritmo:** passos **7.000/dia** (cães contam); cardio de
+**10–20 min de caminhada inclinada depois da força**, quando der; **corrida não** (caminhar
+e bicicleta leve são o que menos atrapalha o músculo); sono em rampa até 23:00 com 30 min
+de leitura; creatina 3 g/dia. Se a perda vier lenta, o ajuste é **mais caminhada, nunca
+menos comida**.
 
-**Modo carro (2026-12-10, padrão; a migração leva quem estava em "caminhada" pra "carro").**
-Lanche no carro 16:00, parada, antes de dirigir; treino ~16:30; cães ~18:15. "A pé" volta a ser
-o modo da caminhada. O custo, sem amenizar: indo de carro somem ~4 km de caminhada por dia útil,
-**−194 kcal/dia** de gasto vs. a pé (conta com o valor BRUTO da caminhada no app, 370 kcal; a estimativa líquida da spec era ~−100 a −200). Ela escolheu a saída **(b)** (10 min de esteira no fim do
-inferior, "quero chegar em menos tempo") em vez de só aceitar o prazo mais longo; o ritmo da fase 1
-fica abaixo dos 0,45–0,64 kg/sem de antes e o card "Seu ritmo" recalcula o prazo pela cintura.
-O app continua sem sugerir cortar comida.
+**Treino de 5 dias.** Seg Inferior A · ter Superior A · qua Inferior B · qui Superior B ·
+sex Inferior C. Toda sessão: aquecimento específico, **séries de preparação** no primeiro
+exercício pesado (não contam como série da semana), miolo de força, cardio e alongamento do
+que treinou. Antes de todo treino de baixo: 2 séries de **ponte de uma perna do lado
+direito** (o lado que puxa o posterior na ponte), devagar, com pausa no topo. **"Hoje só o
+essencial"** salvo como treino conta na sequência.
 
-## 6. BBL, TRH e discrição
+**Dança:** na Fundação entra **opcional** — uma música num dia livre, sem cobrança. Dança
+e rebolado completos (o atributo de Dança) **a partir da Construção** (decisão dela,
+2026-12-18; substitui a "dança de sábado").
 
-- **BBL:** aos 29 (antes de set/2029), por decisão dela em 2026-10-19 (antes era "depois
-  dos 30"). Condição de data: a fase 2 fecha até o fim de 2028 (`mesFim` 24 ≈ set/2028),
-  então peso estável ~6 meses → cirurgia entre mar e set/2029. Se a fase 2 atrasar, o BBL
-  atrasa junto — **nunca encurtar a fase 2 pra caber a data**. Condições: máximo natural atingido,
-  peso estável ~6 meses, cirurgião SBCP, hospital, perguntar a camada da injeção (só
-  subcutânea), 2–3 semanas sem sentar sobre o glúteo. É historicamente a cirurgia estética
-  de maior mortalidade — dizer isso, sem drama e sem esconder.
-- **O BBL marca o fim da fase discreta** — de propósito. Talvez TRH depois ("fazer ele e ir
-  para o TH quem sabe"). Até lá, público **andrógino com calibragem de segurança**.
-- **TRH não tem data.** Nunca escrever "enquanto a TRH não vem", "por enquanto", "até lá".
-  Metade dos objetivos dela (força, libido, firmeza, levantar a noiva) depende da
-  testosterona que ela tem — é conflito real, não espera.
-- Ideia pendente dela: **TH de janela definida** (hormonizar pra mama e parar). Ela quer
-  conversar depois. Não decidir por ela.
+## 6. BBL, TH e discrição
+
+- **TH (decisão dela, 2026-12-18):** ela quer **mais anos de TH pela frente**, então a mira é
+  o **mesmo ano do BBL, se der**, e **no máximo um ano depois**. A data exata fica no arquivo
+  privado dela. Pela regra do CFM (seção 5), o acompanhamento precisa começar **pelo menos
+  um ano antes** da data-alvo — por isso a fila entra agora. Substitui "TRH não tem data" e a
+  ideia de "TH de janela definida".
+- **BBL:** janela entre **mar e set/2029**, por decisão dela em 2026-10-19 (não revogada).
+  Condição de data: a Construção precisa fechar antes, com peso estável ~6 meses. Se a
+  Construção atrasar, o BBL atrasa junto — **nunca encurtar a Construção pra caber a data**.
+  Condições: máximo natural atingido, peso estável ~6 meses, cirurgião SBCP, hospital,
+  perguntar a camada da injeção (só subcutânea), 2–3 semanas sem sentar sobre o glúteo. É
+  historicamente a cirurgia estética de maior mortalidade — dizer isso, sem drama e sem
+  esconder. **Em aberto:** a ordem entre BBL e início da TH (a TH redistribui gordura) —
+  perguntar a ela antes de amarrar as duas no app.
+- **Discrição até lá:** público **andrógino com calibragem de segurança**.
+- **Texto do app:** o plano antes da TH vale por si — o músculo construído agora é o que
+  fica. Não escrever "enquanto a TRH não vem", "por enquanto", "até lá". Metade dos objetivos
+  dela (força, libido, firmeza, levantar a noiva) depende da testosterona que ela tem hoje —
+  é conflito real, não espera.
 
 ## 7. Vitalidade — objetivo de mesmo peso
 
 Firmeza, controle, assoalho pélvico nos dois sentidos (contrair e soltar), flexibilidade de
 quadril, rebolado com resistência, força de levantar. A noiva **recusa strap-on** — nunca
-repropor. O déficit é **moderado de propósito** (2.200, não 2.000) pra não derrubar
-testosterona. Comida ajuda pouco e o app diz que é pouco; o que pesa é déficit moderado,
-sono, treino e perder a barriga.
+repropor. O déficit é **moderado de propósito** (teto 2.200, ritmo 0,5–0,7 kg/sem) pra não
+derrubar testosterona. Comida ajuda pouco e o app diz que é pouco; o que pesa é déficit
+moderado, sono, treino e perder a barriga. Na TH (libido e ereção mudam 1–3 meses depois do
+início) o fio da intimidade passa a "redescobrir juntas".
 
-## 8. Fase 2 na Smartfit — o roteiro pra não se perder
+## 8. Academia (Smartfit) — o roteiro pra não se perder
 
-**Quando trocar: agora, ainda na fase 1** (decisão dela, 2026-11-09 — substitui a de 2026-10-02,
-"só na fase 2"). Motivo: as máquinas do prédio não ajustam e não mostram o peso, então não dá
-pra medir progressão nem encaixar o quadril; e a Smartfit fica no caminho a pé do trabalho.
-A troca **não acelera a perda da barriga** (quem decide é o déficit); acelera o músculo
-construído durante a fase 1, com a testosterona dela a favor.
+**Onde:** Smartfit desde a Fundação (troca antecipada em 2026-11-09; o prédio não ajusta nem
+mostra o peso, então não dava pra medir progressão). Uma unidade é a principal ("devo usar
+quase sempre"); a outra é a reserva. O app guarda a troca de exercício por academia. O app
+da Smartfit mostra a lotação ao vivo: olhar antes de sair. **Dois lanches de segunda a sexta** (decisão dela, 2026-12-18): **antes do treino**, o
+carboidrato do treino, que aguente o calor e não precise de cozinha; **depois do treino**, a
+proteína (no lugar de beliscar). Os dois cabem no teto de 2.200 kcal.
 
-**A unidade:** Smart Fit Jardins, Av. Deputado Pedro Valadares, 890 (seg–sex 5h–23h,
-sáb 7h–19h, dom 9h–15h). Ela sai às 16h do Anexo 1 da Funesa (Getúlio Vargas), vai a pé e
-chega ~17h (rota a pé ~3,9 km, ~50 min); treina ~17h–18h, volta a pé (~1–1,8 km,
-~15–25 min — o trajeto total continua ~5 km, a academia só fica no meio), e leva os cães quando chega em casa (os cães saem
-do 17:15). O lanche das 16h vira obrigatório — ela treina depois de 9 h de trabalho e de
-caminhada. O app da Smartfit mostra a lotação ao vivo: olhar antes de sair do trabalho.
+1. ✅ **Lista de aparelhos da unidade real**, não o catálogo de uma Smartfit genérica.
+   Confirmados na principal: polia até o chão, hip thrust na máquina (nas duas), flexora,
+   abdutora/adutora, leg press, extensora, peck deck, remada, halteres, banco 45° (nas duas).
+2. ✅ **Entrada com exposição baixa** (máquinas sentadas, área de aparelhos) — a Smartfit é
+   cheia e pública, e ela cancela treino quando aparece gente.
+3. **Máquina primeiro na Fundação; peso livre vira o preferido na Construção** (decisão
+   dela, 2026-12-17; substitui "máquina primeiro, livre como plano B" de 2026-11-09). Na
+   Fundação o livre é só a última troca (menos chance de errar, menos exposição).
+   **Vacuum em casa todo dia**, fora dos treinos de academia.
+4. **Faixas semanais (séries):**
 
-O card "Hora da Smartfit" e as táticas de teto do prédio perderam o sentido com a troca e foram removidos (2026-11-09).
+   | Grupo | Fundação | Construção |
+   |---|---|---|
+   | Glúteo máximo (projeção) | 12–16 | 18–22 |
+   | Glúteo médio (máquina ≥ 3x) | 9–12 | 15–21 |
+   | Quadríceps | 14–18 | 14–18 |
+   | Adutor | ~6 | ~6 |
+   | Posterior (**flexora > stiff+good-morning**) | 5–8 | 6–8 |
+   | Costas (remadas + extensão lombar, **zero puxada**) | 9–12 | 9–12 |
+   | Peito (só inclinado/crucifixo) | ~6 (só inclinado/crucifixo) | 10–14 |
+   | Bíceps / tríceps (leve, só força) | — | ~6 / ~6 |
 
-Quando ela trocar de academia (a ordem vale também pra fase 1):
-
-1. ✅ (2026-11-09) **Pedir fotos ou a lista de aparelhos da unidade dela.** Não supor o catálogo de uma
-   Smartfit genérica.
-2. ✅ (2026-11-09) **Entrada de 3 semanas** (semana 1 = aprender as máquinas com carga leve) com exposição baixa (máquinas sentadas, área de
-   aparelhos) — a Smartfit é cheia e pública, e ela cancela treino quando aparece gente.
-3. ✅ (2026-11-09, Smart Fit Jardins) **Reescrever hipertrofia, refinamento e manutenção** (`src/data/cycles-seed.ts`) com os
-   aparelhos reais, mantendo as regras da seção 2 e estas faixas semanais:
-   glúteo máximo 18–22 séries (viés de projeção) · glúteo médio 15–21 (máquina ≥ 3x) ·
-   quadríceps **14–18** · adutor ~6 · posterior 6–8 com **flexora > stiff+good-morning** ·
-   peito **10–14** (só inclinado/crucifixo) · costas 9–12 (remadas, sem puxada aberta) ·
-   bíceps ~6 · tríceps ~6. (Quadríceps era 12–16 e peito 9–12 até 2026-12-10 — decisão C3 dela:
-   "mais coxa e bunda", peito maior; semana-alvo: quadríceps 17, peito 13.) **Miolo de força
-   ≤ 60 min pelo estimador** (`estimarMioloMin`, `src/lib/session-duration.ts`).
-   A hipertrofia pode ficar no topo dessas faixas; o refinamento no meio; a manutenção
-   nunca deixa glúteo médio < 12.
-4. ✅ (2026-11-09) **O que a Smartfit destrava:** polia baixa de verdade (coice e abdução no cabo,
-   pull-through), mesa flexora, máquina de glúteo, hack/smith. Use pra projeção e dobra.
-   Unidade Jardins confirmada: polia até o chão, máquina de hip thrust, flexora sentada,
-   abdutora/adutora, leg press, extensora, peck deck, remada e halteres; smith, coice, 45° e
-   hack entram "se tiver" (o app tem o "não tem aqui" por exercício). O teste
-   `no-low-pulley.test.ts` era da academia do prédio e foi aposentado.
-   **Máquina primeiro, peso livre como plano B** (decisão dela, 2026-11-09): onde máquina ou
-   polia rende igual, ela é o exercício e o livre é o substituto (supino inclinado na máquina
-   "se tiver", remadas, roscas e tríceps na polia, hip thrust leve no lugar da ponte, pallof no
-   lugar da prancha antirrotação, pull-through no lugar do swing). **Búlgaro, goblet,
-   carregamento frontal e farmer ficam livres** — rendem mais pro objetivo. **Vacuum em casa
-   todo dia** (alongamento da manhã), fora dos treinos de academia. Régua:
-   `tests/data/maquina-primeiro.test.ts`.
-5. **Comida da fase 2:** o app troca sozinho pra manutenção/superávit pela cintura
-   (`resolveGoal`, trava 88). O **advisor de ciclo** libera a hipertrofia com cintura ≤ 84
-   (fim da fase 1) ou platô de cintura — corrigido na entrega 2.
-6. **Réguas que já existem e devem continuar valendo:** `tests/data/fase1-chun-li.test.ts`
-   (faixas, blocos, duração, proibidos) — copiar o padrão pra fase 2.
+   O glúteo da Fundação soma 22 com o médio (passa dos 14–20 do objetivo de dez/2026); ela
+   aceitou em 2026-12-17. Peito na Fundação: ~6 séries, só inclinado/crucifixo — o ganho de
+   iniciante é maior nos primeiros meses, o peito cheio em cima é parte do objetivo e 6 séries não
+   pesam na barriga nem no tempo (decisão dela, 2026-12-19, delegada pelo objetivo: "se for melhor
+   pra chegar mais rápido pode mudar"). A manutenção nunca deixa glúteo médio < 12. **Miolo de força ≤ 60
+   min.** Fonte única das faixas: `novo/src/perfil/objetivo/metas.ts`; o que evitar:
+   `novo/src/perfil/objetivo/evitar.ts`.
+5. **Réguas que devem continuar valendo:** os testes do perfil em `novo/tests/perfil/`
+   (faixas, proibidos, máquina primeiro) e, no app antigo, `tests/data/fase1-chun-li.test.ts`
+   e `tests/data/maquina-primeiro.test.ts`. Regra do objetivo vira **dado + teste**.
 
 ## 9. Como ela quer o app
 
-- **O Hoje é o centro.** Preferir estender o Hoje a criar tela; conteúdo precisa de caminho
-  curto, não só existir.
+- **O Hoje (no app novo, o Início) é o centro.** Preferir estender o Início a criar tela;
+  conteúdo precisa de caminho curto, não só existir.
 - **Sem amenizar.** Acolhimento vem de precisão: número real, prazo real, "impossível"
   quando for.
-- **Grama de cada alimento** em toda tela de comida; lista de compras fechada da semana.
-- **Comida em listas de troca (2026-12-10):** a refeição é uma receita em porções e cada porção
-  tem uma lista de alimentos equivalentes **em gramas** ("Trocar" no card da refeição; página
-  "Listas de troca" na Consulta). **Sem PTS, sem whey, sem iogurte** (decisão dela; o whey do
-  plano de superávit da fase 2 ficou e é pendência pra perguntar). **Proteína 150–160 g**
-  (tolerância até 165; o dia-padrão sai em 161–165 — acima disso não há ganho que se veja, ela
-  perguntou e a resposta foi essa). Café com 5 opções seg–sex e café caprichado no fim de semana
-  (usa ~120–150 kcal da verba de 250); lanche no carro (sanduíche de frango ou cuscuz úmido,
-  gordura ≤ 5 g por ser pré-treino); jantar rápido; frango ~2,9 kg/semana na lista de compras.
-  2.200 kcal mantidas. A semana-padrão (opções com `dias`) fecha a lista de compras; a troca do
-  dia prefere o que ela já comprou.
-- **Discrição:** rótulo visível (abas, atalhos, notificações, nome do app) nunca revela
-  conteúdo íntimo nem a transição.
+- **Grama de cada alimento** em toda tela de comida. As telas mostram o **peso pronto**
+  (cozido, o que vai no prato); **a lista de compras conta cru** (2026-12-18). Lista fechada
+  da semana, nunca "multiplique".
+- **Compras no domingo** pra semana que começa na segunda (2026-12-18).
+- **Nunca cortar comida.** Nenhuma tela, lista ou ajuste sugere comer menos; o acerto de kcal
+  é em carboidrato e gordura, nunca em proteína nem no volume do prato.
+- **Comida em listas de troca:** a refeição é uma receita em porções e cada porção tem
+  alimentos equivalentes **em gramas**. **Whey liberado** (2026-12-18); **iogurte e soja/PTS
+  continuam fora**. Proteína **150–165 g** com teto em 165 (acima disso não há ganho que se
+  veja).
+- **Água: 3 litros por dia**, item diário (2026-12-18).
+- **Clima quente** pesa em cabelo, pele, água e comida (produto, frequência de lavagem,
+  hidratação, marmita que aguenta o calor).
+- **Semana real:** ela **não bebe**. Só a **sexta à noite é livre** (a sobra não vira
+  refeição do dia seguinte). Fim de semana alterna **A** (com RPG; marmita ou lanche frio
+  porcionado) e **B** (com a noiva; cozinhar juntas num rodízio de pratos, sobremesa em
+  porção controlada). Substitui "come fora sexta, sábado e domingo de 15 em 15, verba de
+  250 kcal".
+- **Verba de cuidado e estilo: R$ 200/mês**, as duas juntas (2026-12-18; comida fica fora da
+  verba). Estilo em degraus; **vermelho sim, rosa nunca** (nem lavanda, pastel e tons
+  lavados perto do rosto).
+- **Discrição:** rótulo visível (abas, atalhos, notificações, nome do app, resultado de
+  busca) nunca revela conteúdo íntimo nem a transição.
 - **Sem emoji.** pt-BR com acento.
-- Ela **não bebe**; come fora sexta, sábado e domingo de 15 em 15 (verba de 250 kcal/dia).
-- **Visual claro (2026-11-09):** ela achava o app escuro demais. Paleta A: fundo `#fff7f3`, card
-  `#ffffff`, borda `#f0d9d4`, texto `#2a1416`, texto 2 `#7d5f5d` (escurecido do mockup `#8a6a68`
-  pra passar AA), vermelho `#e23b3b` (só preenchimento e texto grande), vermelho 2 `#c81d3a`
-  (texto de destaque), vermelho 3 `#9e1430`, verde-água `#17a398` (só "feito" e conquista), roxo
-  `#7b4fd6` (só Vitalidade), trilho `#f5e2de`. Movimento só com resposta ao toque; sem som; sem
-  vibração; com "reduzir movimento" vira fade curto.
-- **Sequência = dias úteis com treino.** Segunda a sexta, sem exceção (feriado e doença
-  zeram); sábado e domingo não contam nem quebram. Conta a partir de um marco gravado na
-  chegada da versão (`sequenciaDesde`); antes dele nada conta nem derruba. A placa de queda só
-  aparece se a sequência que caiu era `anterior ≥ 1`, uma vez por quebra.
-- **O app abre por níveis.** O núcleo nunca tranca (treino, refeições, lanche, água, creatina,
-  vitamina D, caminhada, cães, dormir), nem Vitalidade, Guia e biblioteca. O resto entra pela
-  sequência e, aberto, nunca volta a trancar:
-
-  | Sequência | Entra |
-  |---|---|
-  | 0 | protetor solar de manhã (1 min) + alongamento da manhã curto, 4 min no total (2 min de quadril e coluna + o vacuum) |
-  | 5 | alongamento da manhã completo + assoalho nível 1, 5 min, identificação |
-  | 10 | skincare nível 2 (limpeza e hidratante à noite) + dica de sentar + dança de sábado |
-  | 15 | alongamento da noite + assoalho nível 2 (progressão normal) + voz nível 1, 2 min |
-  | 20 | skincare completo + postura (andar e 8; gingado depois) |
-  | 25 | voz completa |
-
-  Rulings: assoalho nível 1 tem 5 min (duração real da sequência de identificação; o spec dizia
-  3); voz nível 1 tem 2 min (aquecimento do seed); postura entra no 20, não antes. "Ciclo
-  concluído" e "primeira subida de carga" ficaram fora das Conquistas (não são fatos guardados
-  hoje). Nas Conquistas entram os marcos de cintura de `objetivo.ts` (os únicos que viram
-  placa) e os marcos da Trilha que ela concluiu, menos os de título que expõe (filtro `EXPOE`
-  de `src/lib/discricao.ts`): esses ficam só na Trilha.
-- **APK:** esta entrega sobe `NATIVE_VERSION` de 1 para 2 (ícone, splash e barra de status
-  claros). Ela precisa **reinstalar o APK uma vez**, por cima.
+- **Visual do app novo:** creme, vermelho e serifa ("A com um pouco do C", 2026-12-16).
+  App antigo: paleta clara de 2026-11-09 (fundo `#fff7f3`, card `#ffffff`, borda `#f0d9d4`,
+  texto `#2a1416`, texto 2 `#7d5f5d`, vermelho `#e23b3b`/`#c81d3a`/`#9e1430`, verde-água
+  `#17a398` só pra "feito", roxo `#7b4fd6` só Vitalidade). Movimento só com resposta ao
+  toque; com "reduzir movimento" vira fade curto.
+- **Sequência = dias úteis com treino** (segunda a sexta; sábado e domingo não contam nem
+  quebram).
+- **O app abre por níveis.** O núcleo nunca tranca (treino, refeições, lanche, água,
+  creatina, vitamina D, caminhada, cães, dormir), nem Vitalidade e Guia. No app novo, cada
+  atributo tem níveis e só os da fase atual aparecem no Início.
+- **Cada item, quando aberto, mostra:** como fazer, o que não fazer, como maximizar, por quê
+  e como adaptar — instrução de iniciante otimizada pro resultado; vídeo só se for idêntico
+  ao texto.
 
 ## 10. Regras técnicas que protegem o objetivo
 
-- Mudou seed → **sobe a versão** (senão não chega no celular dela). Pinos em
-  `tests/lib/seeds-chegam-no-aparelho.test.ts`.
+- Mudou seed → **sobe a versão** (senão não chega no celular dela).
 - Dexie carimba o `id` no objeto do `add()` → gravar **cópias** de constantes do seed.
-- `durationMin` de template novo = estimador; o estimador usa `Math.round` do JS.
+- App novo: conteúdo dela nasce **dentro de `novo/src/perfil/`**; o motor só lê `@perfil`.
+  Perfil de exemplo e testes do motor **sem nenhum número, nome ou lado do corpo dela**.
+- Repositório **público**: nunca versionar foto do corpo, documento pessoal, cidade,
+  finanças, nome da noiva ou telefone.
 - Merge local não publica. **Só `git push origin main` atualiza o app dela** — sempre
   perguntar antes.

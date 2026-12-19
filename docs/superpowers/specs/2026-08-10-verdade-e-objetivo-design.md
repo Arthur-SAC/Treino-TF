@@ -213,7 +213,7 @@ Seguir o padrão:
 
 Frentes 2 a 6, cada uma com spec própria: vitalidade sexual (assoalho pélvico com
 relaxamento, firmeza, controle, pornografia), corpo & treino, repertório íntimo,
-comida em Aracaju, três modos de estilo. Carreira de ilustração e jogos fica fora
+comida aqui, três modos de estilo. Carreira de ilustração e jogos fica fora
 do app — é identidade real dela, mas é outro produto.
 
 ## Aberto

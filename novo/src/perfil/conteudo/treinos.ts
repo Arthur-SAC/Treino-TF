@@ -1,4 +1,5 @@
 import type { PrescricaoExercicio, Treino } from "@/catalogo/tipos";
+import { TREINOS_FASES } from "./treinos-fases";
 
 // Fonte única de séries, repetições e descanso. A instrução do exercício não repete esses números.
 // Alternativas: mesmo grupo, aparelho diferente da preferida; máquina ou polia primeiro, peso livre por último.
@@ -13,7 +14,7 @@ const ponte = (): PrescricaoExercicio => ({
 });
 const hipThrust = (): Pick<PrescricaoExercicio, "exercicio" | "alternativas"> => ({ exercicio: "hip-thrust-maquina", alternativas: ["hip-thrust", "ponte-barra-chao"] });
 
-export const TREINOS: Treino[] = [
+export const TREINOS_FUNDACAO: Treino[] = [
   {
     id: "inferior-a", nome: "Inferior A", diaSemana: 1, fase: "fundacao",
     exercicios: [
@@ -69,3 +70,6 @@ export const TREINOS: Treino[] = [
     ],
   },
 ];
+
+/** Todos os treinos: os 5 da Fundação (ids da E3, fixos) e os das outras fases (treinos-fases.ts). */
+export const TREINOS: Treino[] = [...TREINOS_FUNDACAO, ...TREINOS_FASES];

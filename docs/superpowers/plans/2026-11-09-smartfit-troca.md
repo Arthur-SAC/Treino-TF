@@ -1,14 +1,14 @@
-# Smartfit Jardins Implementation Plan
+# Smartfit Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Levar todo o treino pra Smart Fit Jardins (recomeço pela Entrada), com "Ocupado"/"Não tem aqui", sem nada do teto do prédio, Hoje no horário novo, e explicações de execução num formato fixo e simples.
+**Goal:** Levar todo o treino pra Smart Fit (recomeço pela Entrada), com "Ocupado"/"Não tem aqui", sem nada do teto do prédio, Hoje no horário novo, e explicações de execução num formato fixo e simples.
 
 **Architecture:** Conteúdo em seeds (`src/data/*`), regras puras em `src/lib/*` (sem `db`, sem `new Date()`), telas em `src/components` / `src/pages`. A troca de aparelho é um campo `substitutoId` em cada item de template + um módulo puro que aplica ausências; a migração única reinicia o ciclo sem tocar no histórico. Explicações viram um tipo estruturado `Execucao` renderizado por um componente só.
 
 **Tech Stack:** React + TypeScript, Dexie (IndexedDB), Vitest + Testing Library, Vite.
 
-**Spec:** `docs/superpowers/specs/2026-11-09-smartfit-jardins-design.md` — leia inteira antes da Task 1; leia também `docs/OBJETIVO.md` §2, §5, §8 e `docs/CONTINUAR-AQUI.md` §4–§5.
+**Spec:** `docs/superpowers/specs/2026-11-09-smartfit-troca-design.md` — leia inteira antes da Task 1; leia também `docs/OBJETIVO.md` §2, §5, §8 e `docs/CONTINUAR-AQUI.md` §4–§5.
 
 ## Global Constraints
 
@@ -22,7 +22,7 @@
 - Setting novo entra em `DEFAULTS` (`src/lib/settings-helpers.ts`); settings vão inteiros pro backup (nada a fazer em `backup-io.ts`).
 - Lembrete: texto passa pela regex de discrição `EXPOE` dos testes (`/\bTRH\b|horm|fertilidade|disforia|transi[çc][ãa]o|intimidade|[íi]ntim|firmeza|sexo|sexual|safad/i`).
 - `npm run test` verde e `npm run build` limpo **em todo commit**.
-- **Nunca `git push`.** Merge local só no fim, com ela. Trabalhar na branch `feat/smartfit-jardins`.
+- **Nunca `git push`.** Merge local só no fim, com ela. Trabalhar na branch `feat/smartfit-troca`.
 - **Se um teste deste plano falhar contra o conteúdo deste plano, PARE e reporte** — não "conserte" o teste. Exceção explícita: os testes listados como "aposentados" na Task 3 e na Task 5, que este plano reescreve de propósito.
 
 ## Review Focus
@@ -37,11 +37,11 @@
 
 ### Task 0: Branch e documentos
 
-**Files:** `docs/OBJETIVO.md`, `docs/CONTINUAR-AQUI.md`, `docs/superpowers/specs/2026-11-09-smartfit-jardins-design.md`, este plano (já editados, sem commit).
+**Files:** `docs/OBJETIVO.md`, `docs/CONTINUAR-AQUI.md`, `docs/superpowers/specs/2026-11-09-smartfit-troca-design.md`, este plano (já editados, sem commit).
 
-- [ ] **Step 1:** `git switch -c feat/smartfit-jardins`
-- [ ] **Step 2:** `git add docs/OBJETIVO.md docs/CONTINUAR-AQUI.md docs/superpowers/specs/2026-11-09-smartfit-jardins-design.md docs/superpowers/plans/2026-11-09-smartfit-jardins.md` — **não** adicionar `design/`, `*.rar`, `agentes_especialistas_antigravity.md`, `.claude/settings.local.json`.
-- [ ] **Step 3:** `git commit -m "docs: Smartfit Jardins já na fase 1 — decisão, spec e plano"`
+- [ ] **Step 1:** `git switch -c feat/smartfit-troca`
+- [ ] **Step 2:** `git add docs/OBJETIVO.md docs/CONTINUAR-AQUI.md docs/superpowers/specs/2026-11-09-smartfit-troca-design.md docs/superpowers/plans/2026-11-09-smartfit-troca.md` — **não** adicionar `design/`, `*.rar`, `agentes_especialistas_antigravity.md`, `.claude/settings.local.json`.
+- [ ] **Step 3:** `git commit -m "docs: Smartfit já na fase 1 — decisão, spec e plano"`
 
 ---
 
@@ -59,9 +59,9 @@ Grupos em `GRUPO_DO_EXERCICIO`: hip-thrust-maquina, extensao-45-gluteo, coice-ma
 
 - [ ] **Step 1: Teste.** Em `exercicios-chun-li.test.ts`, `DISPONIVEL` passa a ser o catálogo da Smartfit: `["halteres","barra","anilhas","banco","leg-press","polia","maquina-hip-thrust","maquina-abdutor","maquina-adutor","maquina-flexora","maquina-extensora","maquina-voador","maquina-remada","colchonete","elastico","kettlebell","caneleira","banco-45","maquina-coice","maquina-hack","esteira"]`. Novo `it("todo exercício com aparelho incerto se anuncia como (se tiver)")`: para todo exercício cujo `equipment` contém `banco-45|maquina-coice|maquina-hack|smith`, `expect(name).toMatch(/\(se tiver\)$/)`. Pino: `EXERCISE_SEED_VERSION` toBe(16).
 - [ ] **Step 2:** `npx vitest run tests/data/exercicios-chun-li.test.ts tests/lib/seeds-chegam-no-aparelho.test.ts` → FAIL.
-- [ ] **Step 3:** Criar os 8 exercícios (campos obrigatórios de `Exercise`; `exposureLevel: 2`; `startLoadKg` conservador; `description`/`commonMistakes` curtos — a Task 8 reescreve no formato novo). `cadeira-extensora` passa a `["maquina-extensora"]`; `kickback-cabo` e `abdutor-cabo-em-pe` passam a `["polia"]` (o nome já diz cabo). Incrementos em `progression.ts`: `polia` 2,5 kg; qualquer `maquina-*` 5 kg (minha decisão; caneleira continua 1). `EXERCISE_SEED_VERSION = 16` com linha de histórico "16 — catálogo da Smartfit Jardins".
+- [ ] **Step 3:** Criar os 8 exercícios (campos obrigatórios de `Exercise`; `exposureLevel: 2`; `startLoadKg` conservador; `description`/`commonMistakes` curtos — a Task 8 reescreve no formato novo). `cadeira-extensora` passa a `["maquina-extensora"]`; `kickback-cabo` e `abdutor-cabo-em-pe` passam a `["polia"]` (o nome já diz cabo). Incrementos em `progression.ts`: `polia` 2,5 kg; qualquer `maquina-*` 5 kg (minha decisão; caneleira continua 1). `EXERCISE_SEED_VERSION = 16` com linha de histórico "16 — catálogo da Smartfit".
 - [ ] **Step 4:** `npm run test` → PASS (o resto do repo não pode quebrar — `exercise-category-taxonomy` e `exercicios-chun-li:28` cobrem categoria e mapa).
-- [ ] **Step 5:** `git commit -am "feat(catalogo): aparelhos da Smartfit Jardins"`
+- [ ] **Step 5:** `git commit -am "feat(catalogo): aparelhos da Smartfit"`
 
 ### Task 2: Substituto por item e ausências (lib pura)
 
@@ -124,9 +124,9 @@ Nomes/`purpose` dos templates seguem o conteúdo (ex.: o de quinta é Superior B
     6. com **todos** os aparelhos de máquina ausentes (`aplicarAusentes(t, idsComEquipamentoMaquina)`), cada template continua ≤ 60 min (≤ 40 na Entrada) e a variação continua dentro de `FAIXA` em todo grupo.
   - `seeds-chegam-no-aparelho.test.ts`: `TEMPLATE_SEED_VERSION` toBe(18); pares de chegada trocados para `v-seg-gluteo-unilateral → hip-thrust-maquina`, `v-sex-peitoral-postura → flexora-sentada`, e `smith-squat` ausente de toda a Entrada.
 - [ ] **Step 2:** `npx vitest run tests/data` → FAIL.
-- [ ] **Step 3:** Reescrever os seeds; apagar/reescrever os aposentados; `TEMPLATE_SEED_VERSION = 18` ("18 — Smartfit Jardins em todos os ciclos").
+- [ ] **Step 3:** Reescrever os seeds; apagar/reescrever os aposentados; `TEMPLATE_SEED_VERSION = 18` ("18 — Smartfit em todos os ciclos").
 - [ ] **Step 4:** `npm run test` e `npm run build` → PASS. Se `FAIXA` ou ≤ 60 não fecharem com a composição acima, ajuste séries/descanso **e liste no relatório cada desvio da tabela**.
-- [ ] **Step 5:** Commit(s) `feat(treino): <ciclo> na Smartfit Jardins`.
+- [ ] **Step 5:** Commit(s) `feat(treino): <ciclo> na Smartfit`.
 
 ### Task 4: Migração única — recomeço na Entrada, limpa o teto
 
@@ -252,5 +252,5 @@ Títulos dos blocos em `ExecucaoBlocos`, exatos: "Posição", "Movimento", "Onde
 
 - [ ] **Step 1:** `npm run test` e `npm run build` → verdes; colar o resumo no relatório.
 - [ ] **Step 2:** `grep -rn "prédio" src` → só ocorrências que não tratam o prédio como lugar de treino.
-- [ ] **Step 3:** Atualizar os docs; `git commit -am "docs: Smartfit Jardins entregue na branch"`.
+- [ ] **Step 3:** Atualizar os docs; `git commit -am "docs: Smartfit entregue na branch"`.
 - [ ] **Step 4:** **Parar.** Não fazer merge nem push — a decisão de publicar é dela.

@@ -16,6 +16,19 @@ export function cargasPorExercicio(sessoes: Sessao[], series: Serie[]): Partial<
   return saida;
 }
 
+/** Datas distintas de sessões concluídas com ao menos 1 série feita, por treino (critério com `treinos`). */
+export function datasPorTreino(sessoes: Sessao[], series: Serie[]): Partial<Record<Id, string[]>> {
+  const ok = concluidas(sessoes);
+  const comSerie = new Set(series.filter((s) => s.feitoEm !== undefined && ok.has(s.sessaoId)).map((s) => s.sessaoId));
+  const porTreino = new Map<Id, Set<string>>();
+  for (const id of comSerie) {
+    const s = ok.get(id)!;
+    if (!porTreino.has(s.treino)) porTreino.set(s.treino, new Set());
+    porTreino.get(s.treino)!.add(s.data);
+  }
+  return Object.fromEntries([...porTreino].map(([t, d]) => [t, [...d].sort()]));
+}
+
 /**
  * Treinos por semana ISO: datas distintas de sessões concluídas com ao menos 1 série feita (B33:
  * duas sessões no mesmo dia são 1 treino). A semana é a da data de início da sessão.

@@ -23,7 +23,7 @@ export function base64ParaBytes(b64: string): Uint8Array<ArrayBuffer> {
 
 async function derivarChave(senha: string, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
   if (!senha) throw new Error("Senha vazia.");
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha), { name: "PBKDF2" }, false, ["deriveKey"]);
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(senha.normalize("NFC")), { name: "PBKDF2" }, false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
     { name: "PBKDF2", salt, iterations: ITERACOES, hash: "SHA-256" },
     base,

@@ -1,11 +1,11 @@
-# Smartfit Jardins já na fase 1 — design
+# Smartfit já na fase 1 — design
 
 **Data:** 2026-11-09 · **Origem:** conversa com ela nesta data · **Leia antes:** `docs/OBJETIVO.md`
 (seções 2, 5 e 8) e `docs/CONTINUAR-AQUI.md` (seções 3–5).
 
 ## 1. Intenção e porquê
 
-Ela antecipou a troca pra **Smart Fit Jardins** (Av. Deputado Pedro Valadares, 890, Aracaju)
+Ela antecipou a troca pra **Smart Fit**
 **já na fase 1**, revogando a decisão de 2026-10-02 ("só na fase 2"). Motivos dela: as máquinas
 do prédio não ajustam e não mostram peso — não dá pra medir progressão nem encaixar o quadril —
 e a Smartfit fica no caminho a pé do trabalho.
@@ -51,7 +51,7 @@ do app (voz, beleza, estilo); widget; mudança nativa no APK.
 
 ## 4. Rotina nova (decidido por ela)
 
-Seg–sex: sai **16h** do Anexo 1 da Funesa (Getúlio Vargas) a pé → chega **~17h** (rota OSM
+Seg–sex: sai **16h** do do trabalho a pé → chega **~17h** (rota OSM
 ~3,9 km, ~50 min) → força **até 60 min** e, **por fora desse teto**, o cardio leve de 15–20 min
 (decisão dela, 2026-11-09 — mantém como o código já faz em `comCardioPosTreino`) → sai ~18h15 →
 volta a pé (~1–1,8 km) → **cães quando chega em casa** (~18h45) → jantar **~20h**. Total a pé continua

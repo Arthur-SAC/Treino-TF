@@ -1,5 +1,10 @@
+import { Link } from "react-router-dom";
+import { CATALOGO } from "../../catalogo";
+import { guiasDosAtributos } from "../../catalogo/consultas";
 import type { Atributo } from "../../catalogo/tipos";
 import { nivelAtual, type ContextoAvaliacao } from "../../rotina/niveis";
+import { rotaDoGuia } from "../../rotina/rota-guia";
+import { CARD, PRESSIONA, SOMBRA_CARD } from "../../ui/estilos";
 import { COR_ATRIBUTO } from "../../ui/tema";
 import { LinhaCriterio } from "./LinhaCriterio";
 
@@ -9,7 +14,36 @@ interface Props {
   hoje: string;
 }
 
-/** Conteúdo da folha do atributo: o nível atual, a escada inteira e o que falta pra subir. */
+/**
+ * Os guias do atributo, cada um um link pra tela dele. Tocar navega sem fechar a folha (contrato da `<Folha>`:
+ * nunca `navigate()` no `onFechar`), com `replace`: o guia toma o lugar da entrada que a folha empilhou, e o voltar
+ * dele cai no Início sem deixar entrada morta no histórico.
+ */
+function GuiasDoAtributo({ atributo }: { atributo: Atributo }) {
+  const guias = guiasDosAtributos(CATALOGO, [atributo.id]);
+  if (guias.length === 0) return null;
+  return (
+    <>
+      <h3 id={`guias-${atributo.id}`} className="mt-4 font-titulo text-lg">
+        Guias
+      </h3>
+      <ul aria-labelledby={`guias-${atributo.id}`} className={`${CARD} mt-2 divide-y divide-divisoria px-3`}>
+        {guias.map((g) => (
+          <li key={g.id}>
+            <Link to={rotaDoGuia(g.id)} replace className={`${PRESSIONA} flex items-center gap-3 py-2`}>
+              <span className="min-w-0 flex-1 break-words font-semibold leading-snug">{g.titulo}</span>
+              <span aria-hidden="true" className="text-texto-secundario">
+                ›
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** Conteúdo da folha do atributo: o nível atual, a escada inteira, o que falta pra subir e os guias. */
 export function FolhaAtributo({ atributo, ctx, hoje }: Props) {
   if (!ctx) return <p className="py-4 text-sm text-texto-secundario">Carregando…</p>;
   const cor = COR_ATRIBUTO[atributo.cor];
@@ -29,7 +63,7 @@ export function FolhaAtributo({ atributo, ctx, hoje }: Props) {
             <li
               key={n.numero}
               aria-current={eAtual ? "step" : undefined}
-              className={`rounded-2xl px-3 py-2 ${eAtual ? "bg-card shadow-[0_1px_4px_rgba(80,40,20,0.07)]" : ""}`}
+              className={`rounded-2xl px-3 py-2 ${eAtual ? `bg-card ${SOMBRA_CARD}` : ""}`}
             >
               <div className="flex min-h-toque items-center gap-3">
                 <span
@@ -64,6 +98,7 @@ export function FolhaAtributo({ atributo, ctx, hoje }: Props) {
           );
         })}
       </ol>
+      <GuiasDoAtributo atributo={atributo} />
     </div>
   );
 }

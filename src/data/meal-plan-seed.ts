@@ -2,13 +2,13 @@ import type { MealPlan, MealSlot, MealVariant, Ingredient } from "../lib/db";
 import { deriveDefaultMeals } from "../lib/meal-plan";
 import { LISTAS_DE_TROCA, trocarLinha, ingredienteDaLinha, type ItemDeTroca } from "../lib/listas-de-troca";
 
-// 2200 kcal pra déficit moderado — 96kg, 27 anos, 1,73m (spec Chun-Li macia,
+// 2200 kcal pra déficit moderado — 96kg, 1,73m (spec Chun-Li macia,
 // 2026-09-23). Contra o gasto real de 2.700-2.900 (CONSUMO em objetivo.ts) dá
 // ~500-700 de déficit: ela escolheu 2.200 e não 2.000 porque déficit maior
 // derruba testosterona, e firmeza, libido e força são metade dos objetivos.
 // Proteína: alvo dela 150-160 g; o dia-padrão de cada dia fica até 165 g, que é
 // a tolerância, não o alvo (cardápio em porções, 2026-12-10)
-// · ~0,45-0,6 kg/semana. Comida barata e local de Aracaju/Nordeste (feira, não
+// · ~0,45-0,6 kg/semana. Comida barata e local de do Nordeste (feira, não
 // academia). Variante 0 = segunda-feira.
 /** Piso de proteína de CADA opção, por refeição. A soma dos quatro é
  *  CONSUMO.proteinaGMin — é isso que faz o piso do dia valer para qualquer
@@ -180,7 +180,7 @@ const TOMATE_DO_LANCHE = livre(
 const ovos = (porcoes: number, name: string, preparation: string): Parte => fixa("ovos", porcoes, { name, preparation });
 
 // Lanche no carro: frio, em pote com gelo reutilizável. O carro parado no sol de
-// Aracaju passa de 50 °C, e frango morno da manhã até as 16h é intoxicação.
+// aqui passa de 50 °C, e frango morno da manhã até as 16h é intoxicação.
 const NO_POTE_COM_GELO =
   "Monta de manhã e leva no pote com gelo reutilizável, na bolsa térmica ou na sombra do banco: o carro no sol passa de 50 °C. Come frio, no carro, às 16h.";
 
@@ -410,7 +410,7 @@ const SLOTS: MealSlot[] = [
             preparation: "Duas tapiocas na frigideira quente sem óleo, 1 min de cada lado. Recheia com o frango e dobra.",
           }),
           porcao("frango", 1.5, `Desfiado do lote, de recheio. ${NO_POTE_COM_GELO}`),
-          // Melancia de padrão: barata em Aracaju, hidrata no calor, e é a mesma
+          // Melancia de padrão: barata aqui, hidrata no calor, e é a mesma
           // direção da beterraba (nitrato), com efeito pequeno.
           porcao("melancia", 1, "Em cubos num pote fechado, junto do gelo. Cortada dura uns 4 dias na geladeira."),
         ],

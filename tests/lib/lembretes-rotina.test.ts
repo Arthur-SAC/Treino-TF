@@ -21,7 +21,7 @@ describe("lembretes seguem a rotina do Hoje", () => {
       expect({ h, silenciado: isWithinQuietHours(naHora(h), from, to) }).toEqual({ h, silenciado: false });
     }
   });
-  it("meta de água de 3 L — 96 kg, 5 km a pé e treino em Aracaju", () => {
+  it("meta de água de 3 L — 96 kg, 5 km a pé e treino no calor", () => {
     expect(DEFAULTS.hydrationGoalMl).toBe(3000);
   });
 });

@@ -15,7 +15,7 @@ export const ROUTINES: Omit<SkincareRoutine, "id">[] = [
     steps: [
       { productName: "Gel de limpeza com ácido salicílico 2% (Principia GL-01 ou Neutrogena Acne Proofing)", technique: "Massagem suave por 30–60 s, enxágua. Se repuxar, espaça.", waitMin: 0 },
       { productName: "Hidratante gel-creme oil-free", technique: "Bolinha do tamanho de ervilha, espalha no rosto.", waitMin: 1 },
-      { productName: "Protetor solar facial toque seco FPS 50–60 (Nivea Sun Facial ou Anasol)", technique: "2 dedos de produto (rosto, pescoço e orelhas). Todo dia, mesmo sem sair — inegociável em Aracaju.", waitMin: 0 },
+      { productName: "Protetor solar facial toque seco FPS 50–60 (Nivea Sun Facial ou Anasol)", technique: "2 dedos de produto (rosto, pescoço e orelhas). Todo dia, mesmo sem sair — inegociável aqui.", waitMin: 0 },
       { productName: "LEMBRETE: reaplicar às 15h30", technique: "Antes de sair a pé: protetor de novo no rosto, nuca e braços, e boné. O da manhã já não protege na caminhada das 16h.", waitMin: 0 },
     ],
   },
@@ -91,7 +91,7 @@ export const ROUTINES: Omit<SkincareRoutine, "id">[] = [
     target: "general",
     steps: [
       { productName: "Hidratante corporal (com ureia se houver foliculite/'bolinhas')", technique: "Pele ainda úmida, ajuda a absorver. Foco em coxas, braços, cintura. A ureia alisa a pele com bolinhas.", waitMin: 0 },
-      { productName: "Protetor solar corporal FPS 50 (Vagano, Sundown ou Nivea) nas áreas expostas", technique: "Braço, nuca, colo e mãos antes de sair; de novo às 15h30 — evita novas manchas no sol de Aracaju.", waitMin: 0 },
+      { productName: "Protetor solar corporal FPS 50 (Vagano, Sundown ou Nivea) nas áreas expostas", technique: "Braço, nuca, colo e mãos antes de sair; de novo às 15h30 — evita novas manchas no sol daqui.", waitMin: 0 },
     ],
   },
 ];

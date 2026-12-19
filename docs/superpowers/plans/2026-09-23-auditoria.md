@@ -36,7 +36,7 @@ Execução nativa, teste antes de cada mudança, uma revisão final independente
 e depilação.
 
 **G6 · Lembretes e água** — lembretes de skincare seguem os horários da rotina; meta de
-água padrão 3 L (96 kg, 5 km a pé e treino em Aracaju).
+água padrão 3 L (96 kg, 5 km a pé e treino no calor).
 
 **G7 · Textos e miúdos**
 - Cabelo: marcos, Beleza e produtos param de falar em crescer/pixie (meta: wolf cut).

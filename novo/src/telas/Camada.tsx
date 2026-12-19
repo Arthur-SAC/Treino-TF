@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { Link, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { CATALOGO } from "../catalogo";
+import { useNiveisAtuais } from "../dados/contexto";
 import { useAncoraFimDeSemana } from "../dados/fim-de-semana";
 import { areaDaSecao } from "../lista/areas";
 import { acimaQueExiste, camada, type Entrada } from "../lista/camadas";
@@ -37,7 +38,15 @@ function Entradas({ titulo, entradas, aqui, vazio }: { titulo: string; entradas:
             />
             <span className="min-w-0 flex-1 break-words">
               <span className="block font-semibold leading-snug">{e.rotulo}</span>
-              {e.resumo && <span className="block text-sm text-texto-secundario">{e.resumo}</span>}
+              {e.resumo ? (
+                <span className="block text-sm text-texto-secundario">{e.resumo}</span>
+              ) : (
+                e.reservaResumo && (
+                  <span data-reserva-resumo aria-hidden="true" className="block text-sm">
+                    {"\u00a0"}
+                  </span>
+                )
+              )}
             </span>
             <span aria-hidden="true" className="text-texto-secundario">
               ›
@@ -64,6 +73,13 @@ function useSentido(): 1 | -1 {
   return tipo === "PUSH" || key === "default" ? 1 : -1;
 }
 
+/** A lista de produtos de uma área com algum produto de nível mínimo: só ela depende do nível atual. */
+function listaComNivel(caminho: string[]): boolean {
+  if (caminho[2] !== "produtos" || caminho.length !== 3) return false;
+  const area = CATALOGO.areas.find((a) => a.id === caminho[0]);
+  return !!area && CATALOGO.produtos.some((p) => p.nivelMin !== undefined && area.atributos.includes(p.atributo));
+}
+
 export function TelaCamada() {
   const hoje = useHoje();
   const ancora = useAncoraFimDeSemana();
@@ -74,9 +90,11 @@ export function TelaCamada() {
 
   // Só o cardápio depende da âncora do fim de semana. Fora dele, a camada sai no 1º quadro (o ScrollRestoration
   // da casca restaura a rolagem nesse quadro); no cardápio, voltar e título saem já, e o conteúdo espera a âncora
-  // (o sábado nunca mostra a variante errada).
+  // (o sábado nunca mostra a variante errada). A lista de produtos não espera o nível dos atributos: sai no 1º quadro,
+  // com a linha do "A partir do nível N" reservada no produto de nível mínimo até o nível chegar.
+  const niveis = useNiveisAtuais(hoje, listaComNivel(caminho));
   const esperando = ancora === undefined && caminho[2] === "cardapio";
-  const k = camada(CATALOGO, caminho, semana, ancora ?? ANCORA_PADRAO);
+  const k = camada(CATALOGO, caminho, semana, ancora ?? ANCORA_PADRAO, niveis);
   if (!k) {
     if (esperando) return <section className="pt-2" />; // o caminho errado só é afirmado com a âncora em mãos
     const acima = acimaQueExiste(CATALOGO, caminho, semana, ANCORA_PADRAO);

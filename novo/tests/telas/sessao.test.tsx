@@ -405,6 +405,24 @@ describe("sessão: como fazer e academia", () => {
     expect(await db.sessoes.count()).toBe(0); // abrir o "como fazer" e trocar a academia não criam sessão
   });
 
+  it("a folha do 'como fazer' na sessão não mostra o 'pra vocês' (Task 26: ela abre a sessão na academia)", async () => {
+    const instrucao = CATALOGO.instrucoes[CATALOGO.exercicios.find((x) => x.id === "elevacao-maquina")!.instrucao];
+    const antes = instrucao.praVoces;
+    instrucao.praVoces = "Texto que fica em casa.";
+    try {
+      montar();
+      await carregada();
+      fireEvent.click(within(bloco("elevacao-maquina")).getByRole("button", { name: "ⓘ como fazer" }));
+      const folha = await screen.findByRole("dialog");
+      expect(within(folha).getByRole("heading", { name: "Pra render mais" })).toBeInTheDocument();
+      expect(within(folha).queryByText("Texto que fica em casa.")).toBeNull();
+      expect(document.body).not.toHaveTextContent("Texto que fica em casa.");
+    } finally {
+      if (antes === undefined) delete instrucao.praVoces;
+      else instrucao.praVoces = antes;
+    }
+  });
+
   it("o segmentado Norte | Sul tem 44 px", async () => {
     montar();
     await carregada();

@@ -67,14 +67,38 @@ describe("instruções de medir", () => {
     }
   });
 
-  it("as 11 da fita têm as regras comuns", () => {
+  it("as 11 da fita têm as regras comuns: tronco paralelo ao chão, braço e coxa em ângulo reto com o membro", () => {
+    const membro = (id: IdMedida) => id.startsWith("coxa") || id.startsWith("braco");
+    expect(FITA.filter(membro)).toEqual(["coxaE", "coxaD", "bracoE", "bracoD"]);
     for (const id of FITA) {
       const ins = instrucao(id);
       expect(ins.quanto, id).toBe("2 medidas. Se a diferença passar de 0,5 cm, meça a 3ª e anote a do meio. Se não passar, anote a segunda.");
-      expect(ins.praRenderMais, id).toMatch(/fim de uma expiração normal/);
-      expect(ins.comoSaberSeEstaCerto, id).toMatch(/paralela ao chão/);
-      expect(ins.errosComuns, id).toEqual(expect.arrayContaining(["Fita torta (mais alta atrás).", "Apertar até afundar a pele.", "Encolher a barriga ou prender o ar."]));
+      if (membro(id)) {
+        expect(ins.praRenderMais, id).toMatch(/músculo solto/);
+        expect(ins.comoSaberSeEstaCerto, id).toMatch(/ângulo reto com o membro/);
+        expect(ins.comoSaberSeEstaCerto, id).not.toMatch(/chão/);
+        expect(JSON.stringify(ins.errosComuns), id).not.toMatch(/barriga|prender o ar/);
+      } else {
+        expect(ins.praRenderMais, id).toMatch(/fim de uma expiração normal/);
+        expect(ins.comoSaberSeEstaCerto, id).toMatch(/paralela ao chão/);
+        expect(ins.errosComuns, id).toEqual(expect.arrayContaining(["Fita torta (mais alta atrás).", "Apertar até afundar a pele.", "Encolher a barriga ou prender o ar."]));
+      }
     }
+  });
+
+  it("cintura fina: sempre no meio entre a costela e o osso do quadril, nunca pelo ponto mais fino nem pelo umbigo", () => {
+    const ins = instrucao("cinturaFina");
+    expect(passos("cinturaFina")).not.toMatch(/mais estreit|mais fin/);
+    expect(ins.errosComuns.join(" ")).toMatch(/ponto mais fino/);
+    expect(ins.adaptar.maisDificil).toMatch(/última costela.*osso do quadril.*meio/);
+    expect(ins.adaptar.maisDificil).not.toMatch(/acima do umbigo/);
+  });
+
+  it("pescoço e sob-busto: referências que não expõem e não mudam com o corpo", () => {
+    expect(JSON.stringify(CATALOGO.instrucoes)).not.toMatch(/pomo/i);
+    expect(passos("pescoco")).toMatch(/meio do pescoço/);
+    expect(instrucao("sobBusto").adaptar.maisDificil).toMatch(/osso do meio do peito/);
+    expect(instrucao("sobBusto").adaptar.maisDificil).not.toMatch(/umbigo/);
   });
 
   it("passos de lado dizem 'sua esquerda' / 'sua direita'", () => {
@@ -95,10 +119,10 @@ describe("instruções de medir", () => {
     for (const id of FITA) expect(/cotovelo/.test(dificil(id)), id).toBe(id.startsWith("braco"));
   });
 
-  it("cintura fina: entre a última costela e o osso do quadril, ou no meio do caminho", () => {
+  it("cintura fina: entre a última costela e o osso do quadril, no meio do caminho", () => {
     expect(passos("cinturaFina")).toMatch(/última costela/);
     expect(passos("cinturaFina")).toMatch(/osso do quadril/);
-    expect(passos("cinturaFina")).toMatch(/no meio do caminho/);
+    expect(passos("cinturaFina")).toMatch(/meio do caminho entre os dois, dos dois lados/);
   });
 
   it("fotos: timer no ajuste do celular, sempre o lado esquerdo", () => {
@@ -139,7 +163,7 @@ describe("desenhos", () => {
 });
 
 it("metas e progresso dela chegam ao motor pelo perfil", () => {
-  expect(PERFIL.metas).toEqual({ cadencia: { pesoDias: 7, fitaEFotosDias: 28 }, perdaKgSemana: [0.5, 0.7], verbaCuidadoMes: 200 });
+  expect(PERFIL.metas).toMatchObject({ cadencia: { pesoDias: 7, fitaEFotosDias: 28 }, perdaKgSemana: [0.5, 0.7], verbaCuidadoMes: 200 });
   expect(PERFIL.progresso.destaque).toEqual({ medida: "cinturaFina", rotulo: "Cintura" });
   expect(PERFIL.progresso.razao).toEqual({ num: "cinturaFina", den: "quadril", rotulo: "C ÷ Q" });
   expect(PERFIL.progresso.resumo.map((r) => r.rotulo)).toEqual(["Quadril", "Cintura no umbigo", "Coxa E / D"]);

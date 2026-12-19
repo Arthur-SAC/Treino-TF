@@ -6,8 +6,9 @@ import { medidaDoCatalogo } from "../../catalogo/consultas";
 import { VISTAS } from "../../dados/fotos";
 import { ordemDaFita } from "../../medir/ordem";
 import { acabouDeRestaurar, esquecerRestaurado } from "../../medir/restaurado";
-import { adiar, type FeitoMedir, type SituacaoMedir } from "../../medir/situacao";
-import { diaSemana, hojeDeMedir, NOME_DIA_SEMANA } from "../../rotina/data";
+import { Link } from "react-router-dom";
+import { adiar, medirAmanhaCedo, type FeitoMedir, type SituacaoMedir } from "../../medir/situacao";
+import { diaSemana, hojeDeMedir, NOME_DIA_SEMANA, passouDaManha } from "../../rotina/data";
 import { useDesfazer } from "../../ui/Desfazer";
 import { AVISO_FALHA_AO_SALVAR } from "../../ui/texto";
 import { Toque } from "../../ui/Toque";
@@ -40,6 +41,9 @@ export function Abertura({ situacao, onComecar }: { situacao: Pendente; onComeca
   const kicker = porEscolha ? "Adiada pra amanhã" : atraso;
   const titulo = `Antes de tudo, ${PERFIL.medir.minutos[tipo]} minutos`;
   const irProApp = () => navigate("/", { replace: true });
+  // Depois da manhã não tem mais jejum: sai sem gastar o adiamento, e a trava volta amanhã cedo.
+  const [tarde] = useState(passouDaManha);
+  const soltarAteAmanha = tarde && !porEscolha;
   // Restaurar um backup pode trazer a trava de volta na hora: o aviso de Ajustes vem junto pra cá, uma vez.
   const [restaurado] = useState(acabouDeRestaurar);
   useEffect(() => {
@@ -49,6 +53,15 @@ export function Abertura({ situacao, onComecar }: { situacao: Pendente; onComeca
   async function adiarPraAmanha() {
     try {
       await adiar(ciclo, hojeDeMedir());
+      irProApp();
+    } catch {
+      avisar(AVISO_FALHA_AO_SALVAR);
+    }
+  }
+
+  async function deixarPraAmanhaCedo() {
+    try {
+      await medirAmanhaCedo(hojeDeMedir());
       irProApp();
     } catch {
       avisar(AVISO_FALHA_AO_SALVAR);
@@ -68,7 +81,13 @@ export function Abertura({ situacao, onComecar }: { situacao: Pendente; onComeca
           {kicker}
         </p>
         <TituloDaEtapa rotulo={`${kicker}. ${titulo}`}>{titulo}</TituloDaEtapa>
-        <p>{porEscolha ? "Dá pra medir hoje mesmo. Em jejum, depois do banheiro." : "O app abre depois disso. Em jejum, depois do banheiro."}</p>
+        <p>
+          {porEscolha
+            ? "Dá pra medir hoje mesmo. Em jejum, depois do banheiro."
+            : soltarAteAmanha
+              ? "Já passou da manhã. O número certo sai em jejum, então o melhor é amanhã cedo."
+              : "O app abre depois disso. Em jejum, depois do banheiro."}
+        </p>
         <ul aria-label="Etapas" className="space-y-2 py-1">
           {etapas(tipo, feito).map((e) => (
             <li key={e.nome} className="flex min-h-toque items-center gap-3 rounded-2xl bg-card/15 px-3 py-2.5">
@@ -93,7 +112,12 @@ export function Abertura({ situacao, onComecar }: { situacao: Pendente; onComeca
             Voltar pro app
           </Toque>
         )}
-        {podeAdiar && (
+        {soltarAteAmanha && (
+          <Toque onPress={() => void deixarPraAmanhaCedo()} className="w-full rounded-2xl border-2 border-card px-4 py-3 text-center text-base font-bold">
+            Medir amanhã cedo
+          </Toque>
+        )}
+        {podeAdiar && !soltarAteAmanha && (
           <ComConfirmacao
             sobreAcao
             texto="Não deu hoje? Adiar pra amanhã (1 vez)"
@@ -102,7 +126,13 @@ export function Abertura({ situacao, onComecar }: { situacao: Pendente; onComeca
             onConfirmar={() => void adiarPraAmanha()}
           />
         )}
-        {!podeAdiar && !porEscolha && <p className="px-4 py-2 text-center text-sm">Você já adiou esta medição uma vez.</p>}
+        {!podeAdiar && !porEscolha && !soltarAteAmanha && <p className="px-4 py-2 text-center text-sm">Você já adiou esta medição uma vez.</p>}
+        {!porEscolha && !jaComecou(feito) && (
+          // Celular novo: a trava cobre Ajustes, e restaurar é por lá.
+          <Link to="/ajustes" className="flex min-h-toque w-full items-center justify-center text-center text-sm font-semibold underline underline-offset-4">
+            Celular novo? Restaurar backup
+          </Link>
+        )}
       </main>
     </div>
   );

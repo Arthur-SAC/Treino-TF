@@ -74,3 +74,13 @@ export function conferirEscadaESemHas(arquivos: string[]): number {
   }
   return vistos;
 }
+
+/**
+ * O que as varreduras de discrição leem: o texto visível e os `aria-label` da página, sem o texto das instruções
+ * (`[data-texto-instrucao]`), que só aparece com a tela aberta e não passa pelo `expoe` (contrato da E6).
+ */
+export function textosParaDiscricao(): string[] {
+  const corpo = document.body.cloneNode(true) as HTMLElement;
+  for (const n of Array.from(corpo.querySelectorAll("[data-texto-instrucao]"))) n.remove();
+  return [corpo.textContent ?? "", ...Array.from(corpo.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "")];
+}

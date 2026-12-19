@@ -55,7 +55,15 @@ export function useConquistas(
   const seq = useRef(0);
 
   const comemorarFase = useCallback((saiu: Fase, entrou: Fase) => {
-    if (saiu.id === FASE_DA_GRANDE) return;
+    // G20: chegando numa fase marcada como estimativa, o aviso do perfil vai junto. Saindo da fase da grande não há
+    // média (a grande já veio), mas o aviso de revisar ainda precisa chegar: vira um aviso só, com a mesma chave e o
+    // mesmo desfazer da média.
+    const revisar = entrou.revisarAoChegar && PERFIL.textos.revisarAoChegar ? PERFIL.textos.revisarAoChegar : "";
+    if (saiu.id === FASE_DA_GRANDE && !revisar) return;
+    const conquista: Conquista =
+      saiu.id === FASE_DA_GRANDE
+        ? { tipo: "fase", texto: `Começa ${entrou.nome}`, subtexto: revisar }
+        : { tipo: "fase", texto: `${saiu.nome} concluída`, subtexto: `Começa ${entrou.nome}${revisar ? `. ${revisar}` : ""}` };
     const chave = chaveFase(saiu.id);
     if (jaFoi.current.has(chave)) {
       // Já comemorada (ex.: avança, volta, avança de novo): este avanço não criou a chave, então
@@ -75,7 +83,7 @@ export function useConquistas(
         return;
       }
       avancos.current.set(saiu.id, { token, criou: true });
-      setFila((f) => [...f, { c: { tipo: "fase", texto: `${saiu.nome} concluída`, subtexto: `Começa ${entrou.nome}` }, de: saiu.id }]);
+      setFila((f) => [...f, { c: conquista, de: saiu.id }]);
     })().catch(() => {});
   }, []);
 

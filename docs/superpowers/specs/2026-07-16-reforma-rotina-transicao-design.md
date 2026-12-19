@@ -13,7 +13,7 @@ Transformar o Trein-Final no app único e definitivo que guia **todas as frentes
 ## 2. Perfil e restrições (âncoras do design)
 
 - Pessoa em transição de gênero (masc→fem), **sem TRH ainda** por **preservação de fertilidade**.
-- Mora em **Aracaju/SE** (sol forte, calor — pesa em hidratação, pele e vitamina D).
+- Mora no litoral (sol forte, calor — pesa em hidratação, pele e vitamina D).
 - Objetivo de físico: **ampulheta suave / curvy**, treino **glúteo-prioritário**, **sem masculinizar ombro**.
 - **Medidas atuais (13/05/2026):** ombro 120,5 · busto 106,5 · **cintura 99** · **quadril 114** · coxa 82,5 · braço 34 · roupa XGG/48. Gordura concentrada no abdômen, membros mais finos.
 - **Iniciante e sedentária começando** — não quer gastar 2h na academia; treino deve crescer aos poucos.
@@ -99,7 +99,7 @@ Sessões de **30–40 min**, sempre fechando com **cardio zona 2** (bike reclina
 - **Virilha/coxa (corpo):** Principia Emulsão EC-01 (~R$43, rende muito).
 - **Corpo (geral):** hidratante corporal diário (~R$20–30; versão com **ureia** se houver foliculite/"bolinhas") + **protetor solar corporal** áreas expostas (Nivea Sun corpo ~R$40–55).
 - **Genital/íntima (pele fina):** Ada Tina Gliventi Bio Sensitive (~R$165). **Alerta:** teste antes, só pele externa, **nada de ácido forte em mucosa**.
-- **Protetor solar facial toque seco (inegociável em Aracaju):** Nivea Sun Facial FPS60 (~R$45).
+- **Protetor solar facial toque seco (inegociável aqui):** Nivea Sun Facial FPS60 (~R$45).
 - **Custos:** kit rosto+axila+virilha+solar ≈ **R$181**; + corpo ≈ **R$60–85**; + íntima ≈ **R$165**.
 - **Rotina no app — ROTEIRO ÚNICO, não abas (pedido da usuária):** skincare NÃO deve exigir navegar parte por parte em várias telas. Da tela Hoje, um único card (manhã e noite) abre **um roteiro guiado à frente** com TODOS os passos em ordem, cada um mostrando **o que passar, onde, e o tempo de espera até o próximo** — o app já tem o modo player `SkincarePlay` (`/beleza/pele-cabelo/skincare/:id/tocar`) e `SkincareRoutine.steps[].waitMin`; a reforma faz o card do Hoje abrir direto nesse roteiro consolidado (rosto + corpo + clareamentos numa sequência só), com aviso de **introduzir ácido devagar** e não empilhar ácidos. Sequência: manhã (limpeza salicílica → hidratante → protetor); noite (limpeza → tratamento → clareadores corporais axila/virilha/íntima → hidratante corpo).
 

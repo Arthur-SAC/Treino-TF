@@ -9,7 +9,8 @@ import { InstrucaoCompleta } from "../ui/InstrucaoCompleta";
 import { Toque } from "../ui/Toque";
 import { PERFIL } from "@perfil";
 
-// "Como fazer" de um exercício: nome, quanto, instrução completa, nota da academia atual e a última vez.
+// "Como fazer" de um exercício: nome, quanto, instrução completa, nota da academia atual e a última vez. Sem a seção
+// "pra vocês": a tela abre na academia (E6, Task 13, rodada 1).
 export function Exercicio() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -53,7 +54,7 @@ export function Exercicio() {
           Última vez: {linhas ? linhas.map(formatarUltima).join(" · ") : formatarUltima(null)}
         </p>
       )}
-      <InstrucaoCompleta instrucao={instrucao} nota={nota} />
+      <InstrucaoCompleta instrucao={instrucao} nota={nota} semPraVoces />
     </article>
   );
 }

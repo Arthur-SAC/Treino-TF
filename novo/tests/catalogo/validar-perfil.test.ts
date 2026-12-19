@@ -18,6 +18,14 @@ describe("validarPerfil", () => {
     expect(validarPerfil(p)).toContain('Perfil: academia padrão "nao-existe" fora da lista');
   });
 
+  it("academia renomeada: chave é o resumo (8 hexadecimais) e o destino está na lista", () => {
+    expect(validarPerfil(PERFIL).filter((e) => e.includes("renomeadas"))).toEqual([]);
+    const com = (renomeadas: Record<string, string>) =>
+      validarPerfil({ ...PERFIL, academias: { ...PERFIL.academias, renomeadas: renomeadas as Record<string, Academia> } });
+    expect(com({ d40d7c83: "nao-existe" })).toContain('Perfil: academias.renomeadas.d40d7c83 aponta pra "nao-existe", fora da lista');
+    expect(com({ velha: PERFIL.academias.padrao })).toContain('Perfil: academias.renomeadas tem a chave "velha", que não é um resumo (8 hexadecimais)');
+  });
+
   it("data da partida inválida", () => {
     expect(validarPerfil({ ...PERFIL, partida: { ...PERFIL.partida, data: "17/12/2026" } })).toContain('Perfil: data da partida inválida ("17/12/2026")');
   });
@@ -28,6 +36,11 @@ describe("validarPerfil", () => {
     ["negativo", { pesagem: 3, completo: -1 }],
   ])("minutos de medir %s", (_nome, minutos) => {
     expect(validarPerfil({ ...PERFIL, medir: { ...PERFIL.medir, minutos } })).toContain("Perfil: minutos de medir precisam ser inteiros acima de 0");
+  });
+
+  it("dia das compras fora de 0 a 6", () => {
+    expect(validarPerfil({ ...PERFIL, diaDasCompras: 7 })).toContain("Perfil: diaDasCompras inválido (7)");
+    expect(validarPerfil({ ...PERFIL, diaDasCompras: 1.5 })).toContain("Perfil: diaDasCompras inválido (1.5)");
   });
 
   it("atributo de comida que não existe", () => {

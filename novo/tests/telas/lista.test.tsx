@@ -15,13 +15,14 @@ import { semanaISO } from "@/rotina/data";
 import { ANCORA_PADRAO } from "@/rotina/fim-de-semana";
 import { PERFIL } from "@perfil";
 import { Lista } from "@/telas/Lista";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 // Perfil de exemplo: fase 1 "Etapa um"; áreas Corpo, Cozinha e Cuidados.
 const SEGUNDA = new Date(2026, 11, 14, 9, 0, 0); // 2026-W51
 const SEMANA = semanaISO("2026-12-14");
 const FASE = PERFIL.faseInicial;
-const ITENS = comprasDaSemana(CATALOGO, FASE, SEMANA, { ancora: ANCORA_PADRAO, ultimaCompra: {} });
+// Banco limpo: todo atributo no nível 1 (E6, Task 6b), e o produto de nível mínimo não falta.
+const ITENS = comprasDaSemana(CATALOGO, FASE, SEMANA, { ancora: ANCORA_PADRAO, ultimaCompra: {}, niveis: {} });
 
 
 beforeEach(async () => {
@@ -173,9 +174,9 @@ describe("Lista", () => {
   it("nenhum texto visível casa com a lista de discrição, com grade e com resultados", async () => {
     montar();
     await within(await cardCompras()).findByText(/\d+ ite/);
-    expect(expoe(document.body.textContent ?? "")).toBe(false);
+    expect(textosParaDiscricao().some((t) => expoe(t))).toBe(false);
     await userEvent.type(screen.getByRole("searchbox", { name: "Buscar" }), "a");
     await waitFor(() => expect(screen.getByRole("list", { name: "Resultados" })).toBeInTheDocument());
-    expect(expoe(document.body.textContent ?? "")).toBe(false);
+    expect(textosParaDiscricao().some((t) => expoe(t))).toBe(false);
   });
 });

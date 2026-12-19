@@ -1,7 +1,7 @@
 import type { WorkoutTemplate } from "../lib/db";
 
 // ═══════════════════════════════════════════════════════════════════════════
-// CICLO 1 — ADAPTAÇÃO — Chun-Li macia (spec 2026-09-23), na Smartfit Jardins
+// CICLO 1 — ADAPTAÇÃO — Chun-Li macia (spec 2026-09-23), na Smartfit
 // desde 2026-11-09. Mesma divisão da variação: Inferior A · Superior A ·
 // Inferior B · Superior B · Inferior C, abdutora de máquina em 3 dias.
 // Adaptação é a rampa até a variação: os mesmos exercícios e a mesma ordem da

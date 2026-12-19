@@ -24,7 +24,7 @@ function dicasZona2(modo: ModoCaminhada): string[] {
     return [
       "A caminhada está pausada — a zona 2 de hoje não vem de lugar nenhum. Se quiser compensar, estica o cardio pós-treino pra 30 min, ainda no ritmo de conversa.",
       "O passeio com os cães continua, mas é movimento leve — não substitui a zona 2.",
-      "Bebe água — você sua mais no calor de Aracaju.",
+      "Bebe água — você sua mais no calor daqui.",
     ];
   }
   if (modo === "esteira") {
@@ -42,7 +42,7 @@ function dicasZona2(modo: ModoCaminhada): string[] {
   return [
     cardioPos,
     "O passeio lento com os cães, depois que você chega em casa, é movimento bônus (bom pra saúde) em cima disso.",
-    "Bebe água — você sua mais no calor de Aracaju.",
+    "Bebe água — você sua mais no calor daqui.",
   ];
 }
 

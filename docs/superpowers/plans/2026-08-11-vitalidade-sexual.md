@@ -861,7 +861,7 @@ sono e gordura abdominal, zinco, edging); e o que não funciona.
 
 Conteúdo obrigatório: volume normal é ~1,5–5 mL e otimizar leva de baixo-normal a
 alto-normal; o intervalo é a maior alavanca e sobe até o 5º–7º dia — **o próprio
-streak é o tratamento principal**; hidratação falha em Aracaju com 5 km a pé por dia;
+streak é o tratamento principal**; hidratação falha aqui com 5 km a pé por dia;
 o bulbocavernoso é o músculo que expulsa; gordura abdominal converte testosterona em
 estrogênio; castanha de caju é a fonte local de zinco; suplemento de volume de
 farmácia é, na maioria, **sem evidência**; e hormonizar derrubaria o volume a quase

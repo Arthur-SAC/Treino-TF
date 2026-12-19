@@ -50,7 +50,7 @@ describe("seedDatabase", () => {
       "maquina-voador", "leg-press", "caneleira", "kettlebell",
       // extensora e flexora da multiestação (2026-09-23): o rolo tem pilha de placas
       "multiestacao",
-      // catálogo da Smartfit Jardins: aparelhos com pilha de placas
+      // catálogo da Smartfit: aparelhos com pilha de placas
       "maquina-extensora", "maquina-flexora", "maquina-hip-thrust", "maquina-coice", "maquina-hack",
       // máquina primeiro (2026-11-09)
       "maquina-supino-inclinado"];

@@ -5,6 +5,7 @@ import { itemDoTreino } from "@/catalogo/consultas";
 import { validarPerfil } from "@/catalogo/validar";
 import type { Academia, Catalogo, Exercicio, Treino } from "@/catalogo/tipos";
 import { PERFIL, SERIES_GLUTEO_SEMANA } from "@perfil";
+import { resumoDoId } from "@/dados/academias-renomeadas";
 
 const exercicio = (c: Catalogo, id: string): Exercicio | undefined => c.exercicios.find((e) => e.id === id);
 const inferiores = ["inferior-a", "inferior-b", "inferior-c"].map((id) => CATALOGO.treinos.find((t) => t.id === id) as Treino);
@@ -34,7 +35,9 @@ const DE_APARELHO = [
 const REPETE_PRESCRICAO = /\d+\s*(s[ée]ries?|reps?|repeti[çc][õo]es|x|×)/i;
 const PARCIAIS = "Na última série, quando não sair mais uma repetição inteira, faça mais 3 a 5 meias repetições na parte esticada (o começo do movimento, com o músculo alongado).";
 /** Peso livre em que levar à falha e fazer meias repetições é risco pra iniciante (lombar, equilíbrio). */
-const SEM_PARCIAIS = ["agachamento-bulgaro", "agachamento-goblet", "stiff-halteres"];
+const SEM_PARCIAIS = ["agachamento-bulgaro", "agachamento-goblet", "stiff-barra", "stiff-halteres"];
+/** Só os treinos da Fundação (as outras fases têm faixas próprias, conferidas em conteudo/treino-fases.test.ts). */
+const FUNDACAO: Catalogo = { ...CATALOGO, treinos: CATALOGO.treinos.filter((t) => t.fase === "fundacao") };
 
 describe("treinos de baixo da Fundação", () => {
   it("o catálogo real continua sem erros", () => expect(validarPerfil(PERFIL)).toEqual([]));
@@ -65,7 +68,7 @@ describe("treinos de baixo da Fundação", () => {
   });
 
   it("séries de glúteo por semana (máximo + médio) dentro de SERIES_GLUTEO_SEMANA", () => {
-    const n = somaSeries(CATALOGO, "gluteo", { semLadoExtra: true }) + somaSeries(CATALOGO, "gluteo-medio", { semLadoExtra: true });
+    const n = somaSeries(FUNDACAO, "gluteo", { semLadoExtra: true }) + somaSeries(FUNDACAO, "gluteo-medio", { semLadoExtra: true });
     expect(n).toBeGreaterThanOrEqual(SERIES_GLUTEO_SEMANA[0]);
     expect(n).toBeLessThanOrEqual(SERIES_GLUTEO_SEMANA[1]);
   });
@@ -92,13 +95,13 @@ describe("treinos de baixo da Fundação", () => {
     }
   });
 
-  it("toda prescrição tem ao menos uma alternativa do mesmo grupo, e ≥ 2 opções na jardins e na siqueira", () => {
+  it("toda prescrição tem ao menos uma alternativa do mesmo grupo, e ≥ 2 opções em cada academia", () => {
     const naAcademia = (id: string, a: Academia) => { const e = exercicio(CATALOGO, id); return !!e && (!e.academias || e.academias.includes(a)); };
     for (const t of inferiores) {
       for (const p of t.exercicios) {
         expect(p.alternativas.length, p.exercicio).toBeGreaterThanOrEqual(1);
         for (const a of p.alternativas) expect(exercicio(CATALOGO, a)?.grupo, `${p.exercicio} → ${a}`).toBe(exercicio(CATALOGO, p.exercicio)?.grupo);
-        for (const ac of ["jardins", "siqueira"] as const) {
+        for (const ac of PERFIL.academias.ids) {
           expect([p.exercicio, ...p.alternativas].filter((id) => naAcademia(id, ac)).length, `${p.exercicio} ${ac}`).toBeGreaterThanOrEqual(2);
         }
       }
@@ -145,7 +148,7 @@ describe("treinos de baixo da Fundação", () => {
     }
   });
 
-  it("I2: stiff, búlgaro e goblet (peso livre) não aceitam parciais e a instrução deles não fala em meias repetições", () => {
+  it("I2: stiff (halteres e barra), búlgaro e goblet (peso livre) não aceitam parciais e a instrução deles não fala em meias repetições", () => {
     expect(CATALOGO.exercicios.filter((e) => e.semParciais).map((e) => e.id).sort()).toEqual(SEM_PARCIAIS);
     for (const id of SEM_PARCIAIS) expect(JSON.stringify(CATALOGO.instrucoes[`i-${id}`]), id).not.toMatch(/meias repeti|parciais/i);
     // A preferida de toda prescrição com parciais aceita parciais.
@@ -207,11 +210,18 @@ describe("treinos de baixo da Fundação", () => {
     for (const e of CATALOGO.exercicios) expect(usados.has(e.id), e.id).toBe(true);
   });
 
-  it("nenhum texto do catálogo junta a marca da rede com o bairro", () => {
+  // Repositório público: o nome antigo das academias (bairro) não aparece em nenhum arquivo do app. A busca é pelo
+  // resumo de cada palavra (o mesmo de academias.renomeadas), pra o próprio teste não escrever o nome.
+  it("nenhum arquivo do app cita o nome antigo das academias", () => {
     const dir = join(__dirname, "../../src");
     const arquivos = (d: string): string[] =>
       readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? arquivos(join(d, f.name)) : [join(d, f.name)]));
-    for (const f of arquivos(dir)) expect(readFileSync(f, "utf8"), f).not.toMatch(/smart\s*fit\s*(jardins|siqueira)/i);
+    const antigos = new Set(Object.keys(PERFIL.academias.renomeadas ?? {}));
+    expect(antigos.size).toBe(2);
+    for (const f of arquivos(dir)) {
+      const palavras = readFileSync(f, "utf8").toLowerCase().match(/[a-zà-ú]+/g) ?? [];
+      expect(palavras.filter((p) => antigos.has(resumoDoId(p))), f).toEqual([]);
+    }
   });
 });
 
@@ -250,7 +260,7 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
   it("o catálogo real continua sem erros", () => expect(validarPerfil(PERFIL)).toEqual([]));
 
   it("5 treinos da Fundação, seg a sex, alternando baixo e cima", () =>
-    expect(CATALOGO.treinos.map((t) => [t.diaSemana, t.id])).toEqual([[1, "inferior-a"], [2, "superior-a"], [3, "inferior-b"], [4, "superior-b"], [5, "inferior-c"]]));
+    expect(FUNDACAO.treinos.map((t) => [t.diaSemana, t.id])).toEqual([[1, "inferior-a"], [2, "superior-a"], [3, "inferior-b"], [4, "superior-b"], [5, "inferior-c"]]));
 
   it("superior A e B: nome, fase e prescrição exatas", () => {
     expect([treino("superior-a").nome, treino("superior-a").fase]).toEqual(["Superior A", "fundacao"]);
@@ -271,7 +281,7 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
     ]);
   });
 
-  it("os 17 exercícios de cima existem, com nome, grupo e instrução própria", () => {
+  it("os 17 exercícios de cima da Fundação existem, com nome, grupo e instrução própria (a Construção soma uma remada)", () => {
     const nomes: Record<string, string> = {
       "remada-maquina": "Remada sentada na máquina",
       "supino-inclinado-maquina": "Supino inclinado na máquina",
@@ -285,7 +295,7 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
     };
     for (const [id, nome] of Object.entries(nomes)) expect(exercicio(CATALOGO, id)?.nome, id).toBe(nome);
     const grupos: Record<string, string[]> = {
-      costas: ["remada-unilateral-polia", "extensao-lombar-45", "extensao-lombar-chao", "remada-maquina", "remada-baixa", "remada-unilateral-halter"],
+      costas: ["remada-unilateral-polia", "extensao-lombar-45", "extensao-lombar-chao", "remada-maquina", "remada-baixa", "remada-unilateral-halter", "remada-halteres-banco"],
       peito: ["supino-inclinado-halteres", "supino-inclinado-maquina", "crucifixo-polia-baixo", "crucifixo-inclinado-halteres"],
       "ombro-post": ["face-pull", "crucifixo-inverso-polia", "crucifixo-inverso-maquina"],
       core: ["pallof-polia", "elevacao-quadril-prancha-lateral", "dead-bug", "perdigueiro"],
@@ -338,28 +348,37 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
     expect(CATALOGO.instrucoes.academia).toBeUndefined();
   });
 
-  it("instruções do dia: aquecimento, ponte só no baixo, sessão, caminhada; esperas de 300 s e 600 s", () => {
+  it("instruções do dia: aquecimento geral e específico, água, ponte só no baixo, preparação, sessão, caminhada e alongamento", () => {
     const inf = CATALOGO.instrucoes["i-treino-inferior"];
     const sup = CATALOGO.instrucoes["i-treino-superior"];
     const QUANTO_DIA = "O treino do dia está na sessão: séries, repetições e descanso de cada exercício.";
     expect(inf.quanto).toBe(QUANTO_DIA);
     expect(sup.quanto).toBe(QUANTO_DIA);
-    expect(inf.passos).toHaveLength(4);
-    expect(sup.passos).toHaveLength(3);
-    expect(inf.passos[0]).toMatch(/5 min.*(esteira|bicicleta)/);
-    expect(inf.passos[1]).toMatch(/ponte/i);
-    expect(inf.passos[3]).toMatch(/caminhada inclinada/);
-    expect(sup.passos[0]).toMatch(/5 min/);
+    expect(inf.passos).toHaveLength(10);
+    expect(sup.passos).toHaveLength(9);
+    for (const ins of [inf, sup]) {
+      expect(ins.passos[0]).toMatch(/5 min.*(esteira|bicicleta)/);
+      expect(ins.passos[1]).toMatch(/^Acorde/);
+      // Task 4: o treino é no calor, então a água entra como passo logo depois do aquecimento.
+      expect(ins.passos[2]).toMatch(/garrafa.*calor/);
+    }
+    expect(inf.passos[3]).toMatch(/ponte/i);
+    expect(inf.passos[4]).toMatch(/^Preparação no hip thrust/);
+    expect(inf.passos[6]).toMatch(/caminhada inclinada/);
     expect(sup.passos.join(" ")).not.toMatch(/ponte/i);
-    expect(sup.passos[2]).toMatch(/caminhada inclinada/);
-    expect(inf.esperas).toEqual([{ passo: 0, segundos: 300 }, { passo: 3, segundos: 600 }]);
-    expect(sup.esperas).toEqual([{ passo: 0, segundos: 300 }, { passo: 2, segundos: 600 }]);
+    expect(sup.passos[3]).toMatch(/^Preparação.*remada/);
+    expect(sup.passos[5]).toMatch(/caminhada inclinada/);
+    // a caminhada tem item do dia próprio: o treino só lembra dela, sem cronômetro (Task 4); o alongamento tem
+    expect(inf.esperas).toEqual([{ passo: 0, segundos: 300 }, { passo: 7, segundos: 60 }, { passo: 8, segundos: 60 }, { passo: 9, segundos: 60 }]);
+    expect(sup.esperas).toEqual([{ passo: 0, segundos: 300 }, { passo: 6, segundos: 60 }, { passo: 7, segundos: 30 }, { passo: 8, segundos: 30 }]);
     expect(inf.praRenderMais).toBe("Chegue perto da falha (sobrando 1–2 repetições) nas séries de trabalho. É isso que faz crescer, não o número de exercícios.");
     expect(inf.adaptar.maisFacil).toBe("Dia ruim: faça só a ponte e o hip thrust. Conta como treino.");
   });
 
-  it("37 exercícios, nenhuma preferida da Fundação de peso livre, peso livre sempre por último e alternativa de aparelho diferente na parte de cima", () => {
-    expect(CATALOGO.exercicios).toHaveLength(37);
+  it("37 exercícios na Fundação (47 no catálogo), nenhuma preferida da Fundação de peso livre, peso livre sempre por último e alternativa de aparelho diferente na parte de cima", () => {
+    const daFundacao = new Set(FUNDACAO.treinos.flatMap((t) => t.exercicios.flatMap((p) => [p.exercicio, ...p.alternativas])));
+    expect(daFundacao.size).toBe(37);
+    expect(CATALOGO.exercicios).toHaveLength(47);
     for (const id of ["puxada-frente", "puxada-neutra", "puxada-unilateral-polia"]) expect(exercicio(CATALOGO, id), id).toBeUndefined();
     const usados = new Set(CATALOGO.treinos.flatMap((t) => t.exercicios.flatMap((p) => [p.exercicio, ...p.alternativas])));
     for (const e of CATALOGO.exercicios) expect(usados.has(e.id), e.id).toBe(true);
@@ -386,7 +405,7 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
     for (const p of ["superior-a", "superior-b"].flatMap((id) => treino(id).exercicios)) {
       expect(p.alternativas.length, p.exercicio).toBeGreaterThanOrEqual(1);
       for (const a of p.alternativas) expect(exercicio(CATALOGO, a)?.grupo, `${p.exercicio} → ${a}`).toBe(exercicio(CATALOGO, p.exercicio)?.grupo);
-      for (const ac of ["jardins", "siqueira"] as const) {
+      for (const ac of PERFIL.academias.ids) {
         expect([p.exercicio, ...p.alternativas].filter((id) => naAcademia(id, ac)).length, `${p.exercicio} ${ac}`).toBeGreaterThanOrEqual(2);
       }
     }
@@ -398,7 +417,7 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
 
   it("remadas com dica de meio das costas: escápulas juntas e pra baixo, cotovelo a uns 30–45° do tronco, parando na linha do tronco", () => {
     const remadas = CATALOGO.exercicios.filter((e) => e.grupo === "costas" && /remada/.test(e.id));
-    expect(remadas.map((e) => e.id).sort()).toEqual(["remada-baixa", "remada-maquina", "remada-unilateral-halter", "remada-unilateral-polia"]);
+    expect(remadas.map((e) => e.id).sort()).toEqual(["remada-baixa", "remada-halteres-banco", "remada-maquina", "remada-unilateral-halter", "remada-unilateral-polia"]);
     for (const e of remadas) {
       const texto = JSON.stringify(CATALOGO.instrucoes[e.instrucao]);
       // a dica clássica de dorsal (cotovelo colado indo pro quadril) não aparece
@@ -411,4 +430,27 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
   });
 
   it("itemDoTreino de treino inexistente é undefined", () => expect(itemDoTreino(CATALOGO, "x")).toBeUndefined());
+});
+
+// E6, Tasks 13/14 rodada 1: o vacuum de todo dia (OBJETIVO §8: "vacuum em casa todo dia, fora dos treinos de academia").
+describe("vacuum (OBJETIVO §8)", () => {
+  it("item de toda manhã, cintura, logo depois da mobilidade de quadril e antes do café, em todas as fases", () => {
+    const v = CATALOGO.itens.find((i) => i.id === "vacuum")!;
+    expect(v).toMatchObject({ nome: "Vacuum", resumo: "3 min · barriga pra dentro", periodo: "antes-trabalho", dias: [0, 1, 2, 3, 4, 5, 6], atributo: "cintura", instrucao: "vacuum" });
+    for (const f of CATALOGO.fases) {
+      const manha = f.itens.filter((id) => CATALOGO.itens.find((i) => i.id === id)?.periodo === "antes-trabalho");
+      const m = manha.indexOf("mobilidade-quadril");
+      expect(manha[m + 1], f.id).toBe("vacuum");
+      expect(manha.indexOf("vacuum"), f.id).toBeLessThan(manha.indexOf("cafe"));
+    }
+  });
+
+  it("instrução: soltar o ar antes, umbigo pra dentro, 5 vezes de 15 s com esperas, evidência fraca", () => {
+    const ins = CATALOGO.instrucoes.vacuum;
+    expect(ins.quanto).toMatch(/5 vezes de 15 s/);
+    expect(ins.esperas).toEqual([{ passo: 3, segundos: 15 }, { passo: 4, segundos: 15 }]);
+    expect(ins.evidenciaFraca).toBe(true);
+    expect(ins.passos.join(" ")).toMatch(/solte todo o ar/);
+    expect(ins.praQueServe).toMatch(/Não tira gordura/);
+  });
 });

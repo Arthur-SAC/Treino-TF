@@ -233,6 +233,21 @@ describe("resumo", () => {
     expect(r.linhas.map((l) => l.tabela)).not.toContain("sessoes");
     expect(r.criadoEm).toBe(DEPOIS);
   });
+  // Revisão da E6: backup feito antes de a academia ser renomeada no perfil entra com o id novo (o exemplo renomeia
+  // "velha" → "norte" e "antiga" → "sul").
+  it("backup com o id antigo da academia entra traduzido: academia atual, variantes e sessões", async () => {
+    const c = await cenario();
+    const tabelas = {
+      ...c.tabelas,
+      estado: [...(c.tabelas.estado ?? []), { chave: "academia", valor: "antiga" }, { chave: "variante:velha:remada", valor: "remada-b" }],
+      sessoes: [{ id: 1, treino: "t-a", data: "2026-12-14", academia: "velha", inicioEm: 1, fimEm: 2 }],
+    };
+    await restaurarBackup({ ...c, tabelas });
+    expect(await db.estado.get("academia")).toEqual({ chave: "academia", valor: "sul" });
+    expect(await db.estado.get("variante:norte:remada")).toEqual({ chave: "variante:norte:remada", valor: "remada-b" });
+    expect(await db.estado.get("variante:velha:remada")).toBeUndefined();
+    expect((await db.sessoes.toArray()).map((x) => x.academia)).toEqual(["norte"]);
+  });
   it("tabela desconhecida vai pra ignoradas", async () => {
     const c = await cenario();
     expect((await resumirSubstituicao({ ...c, tabelas: { ...c.tabelas, futura: [] } })).ignoradas).toEqual(["futura"]);
@@ -243,6 +258,15 @@ describe("resumo", () => {
       { id: 50, medida: IDS[0], valor: 76.2, data: "2027-01-13" },
       { id: 7, medida: IDS[0], valor: 76.4, data: "2027-01-13" },
       { id: 60, medida: IDS[1], valor: "91", data: "2027-01-13" },
+    ];
+    const r = await resumirSubstituicao({ ...c, tabelas: { ...c.tabelas, medicoes } });
+    expect(r.linhas).toContainEqual({ tabela: "medicoes", rotulo: "Medições", noBackup: 1, aqui: N + 1, descartadas: 1 });
+  });
+  it("data que não existe no calendário (31 de fevereiro) é linha ilegível, não entra", async () => {
+    const c = await cenario();
+    const medicoes = [
+      { id: 50, medida: IDS[0], valor: 76.2, data: "2027-01-13" },
+      { id: 51, medida: IDS[1], valor: 91, data: "2027-02-31" },
     ];
     const r = await resumirSubstituicao({ ...c, tabelas: { ...c.tabelas, medicoes } });
     expect(r.linhas).toContainEqual({ tabela: "medicoes", rotulo: "Medições", noBackup: 1, aqui: N + 1, descartadas: 1 });
@@ -270,6 +294,17 @@ describe("restaurar", () => {
     expect(await db.sessoes.count()).toBe(2);
     expect((await db.estado.get("som:ligado"))?.valor).toBe(false);
     expect((await db.fotos.toArray()).map((f) => [f.id, f.data, f.vista])).toEqual([[1, DEPOIS, "frente"]]);
+  });
+  it("depois de restaurar, pede pro navegador não apagar os dados", async () => {
+    const c = await cenario();
+    const persist = vi.fn(async () => true);
+    Object.defineProperty(navigator, "storage", { value: { persist }, configurable: true });
+    try {
+      await restaurarBackup(c);
+      await vi.waitFor(() => expect(persist).toHaveBeenCalled());
+    } finally {
+      Object.defineProperty(navigator, "storage", { value: undefined, configurable: true });
+    }
   });
   it("o restaurado conta como backup feito na data do arquivo", async () => {
     const c = await cenario();

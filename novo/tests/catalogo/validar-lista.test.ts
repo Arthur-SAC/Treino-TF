@@ -1,5 +1,5 @@
 import { PERFIL } from "@perfil";
-import { validarCatalogo } from "@/catalogo/validar";
+import { validarCatalogo, validarPerfil } from "@/catalogo/validar";
 import type { Catalogo } from "@/catalogo/tipos";
 import { baseLista } from "./base";
 
@@ -80,11 +80,30 @@ describe("validarLista", () => {
       expect(erros((c) => (c.produtos[2].nome = "Caixa segredo"))).toContain('Produto "locao": nome visível expõe ("Caixa segredo")');
     });
 
+    it("peso pronto com fator positivo e estado escrito", () => {
+      expect(erros((c) => (c.produtos[1].pronto = { fator: 0, estado: "cozida" }))).toContain('Produto "aveia": pronto inválido');
+      expect(erros((c) => (c.produtos[1].pronto = { fator: 2, estado: " " }))).toContain('Produto "aveia": pronto inválido');
+      expect(erros((c) => (c.produtos[1].pronto = { fator: 2, estado: "cozida" }))).toEqual([]);
+    });
+
     it("pacote usado em receita sem embalagemG; a peso não precisa", () => {
       expect(erros((c) => delete c.produtos[1].embalagemG)).toContain('Produto "aveia": vendido em "pacote" sem embalagemG');
       expect(erros((c) => (c.produtos[1].embalagemG = 0))).toContain('Produto "aveia": embalagemG inválido (0)');
       // fora de receita, o pacote não precisa de embalagem
       expect(erros((c) => (delete c.produtos[1].embalagemG, (c.receitas[0].ingredientes = [c.receitas[0].ingredientes[0]])))).toEqual([]);
+    });
+
+    // Produto contado em doses (cápsula): a receita diz quantas, a compra repõe pela unidade e o duraDias.
+    it("dose: precisa de duraDias e nome nas duas formas; não leva peso pronto nem embalagemG", () => {
+      const dose = (c: Catalogo) => {
+        c.produtos[1] = { id: "aveia", nome: "Aveia", lugar: "farmacia", precoRef: 30, unidade: "frasco", atributo: "prato", duraDias: 60, dose: { singular: "cápsula", plural: "cápsulas" } };
+      };
+      expect(erros(dose)).toEqual([]);
+      expect(erros((c) => (dose(c), delete c.produtos[1].duraDias))).toContain('Produto "aveia": dose sem duraDias');
+      expect(erros((c) => (dose(c), (c.produtos[1].dose = { singular: " ", plural: "cápsulas" })))).toContain('Produto "aveia": dose inválida');
+      expect(erros((c) => (dose(c), (c.produtos[1].pronto = { fator: 2, estado: "cozida" })))).toContain('Produto "aveia": dose com peso pronto');
+      expect(erros((c) => (dose(c), (c.produtos[1].embalagemG = 30)))).toContain('Produto "aveia": dose com embalagemG');
+      expect(erros((c) => (dose(c), (c.receitas[0].ingredientes[1].gramas = 1.5)))).toContain('Receita "sopa": "aveia" com doses quebradas (1.5)');
     });
   });
 
@@ -194,5 +213,97 @@ describe("validarLista", () => {
     it("produto pode ter o id de uma receita", () => {
       expect(erros((c) => c.produtos.push({ ...c.produtos[2], id: "sopa" }))).toEqual([]);
     });
+  });
+
+  // Ajuste pós-E5: o que a E5 deixou sem conferir e a E6 (Task 1) liga, uma regra por teste.
+  describe("regras que a E6 liga", () => {
+    it("momento fora de Momento em runtime", () => {
+      expect(erros((c) => ((c.cardapios[0].refeicoes[0] as { momento: string }).momento = "ceia"))).toContain(
+        'Cardápio "etapa-um": "prato-do-dia" com momento "ceia" inválido',
+      );
+    });
+
+    it("refeição com dias vazio", () => {
+      expect(erros((c) => (c.cardapios[0].refeicoes[0].dias = []))).toContain('Cardápio "etapa-um": "prato-do-dia" sem dia');
+    });
+
+    it("ingrediente repetido na mesma receita", () => {
+      const e = erros((c) => c.receitas[0].ingredientes.push({ produto: "lentilha", gramas: 50 }));
+      expect(e).toContain('Receita "sopa": "lentilha" repetido');
+      expect(e.filter((x) => x.includes("repetido"))).toHaveLength(1);
+    });
+
+    it("reposição a peso (unidade kg com duraDias) sem embalagemG", () => {
+      expect(erros((c) => (c.produtos[0].duraDias = 30))).toContain('Produto "lentilha": reposição a peso sem embalagemG');
+      expect(erros((c) => ((c.produtos[0].duraDias = 30), (c.produtos[0].embalagemG = 500)))).toEqual([]);
+    });
+  });
+});
+
+// E6, Task 6b (G21/G22): produto por nível, instrução do produto e porção do casal.
+describe("validarLista: campos da Task 6b", () => {
+  /** A loção (atributo "ritmo") com o ritmo em 3 níveis. */
+  const comNiveis = (mexer: (c: Catalogo) => void) =>
+    erros((c) => {
+      const ritmo = c.atributos.find((a) => a.id === "ritmo")!;
+      ritmo.niveis = [
+        { numero: 1, nome: "Partida", criterios: [] },
+        { numero: 2, nome: "Dois", criterios: [{ id: "r2", descricao: "Fazer.", tipo: "declarado" }] },
+        { numero: 3, nome: "Três", criterios: [{ id: "r3", descricao: "Fazer mais.", tipo: "declarado" }] },
+      ];
+      mexer(c);
+    });
+  const locao = (c: Catalogo) => c.produtos.find((p) => p.id === "locao")!;
+
+  it("validador: nivelMin fora dos níveis do atributo, instrucao inexistente e porcoesCasal < 1 dão erro", () => {
+    for (const n of [1, 0, 2.5, 4, Number.NaN]) {
+      expect(comNiveis((c) => (locao(c).nivelMin = n))).toContain(`Produto "locao": nivelMin inválido (${n})`);
+    }
+    expect(comNiveis((c) => (locao(c).instrucao = "sumiu"))).toContain('Produto "locao": instrução "sumiu" não existe');
+    for (const n of [0, -1, 1.5]) {
+      expect(erros((c) => (c.cardapios[0].refeicoes[0].porcoesCasal = n))).toContain(`Cardápio "etapa-um": "prato-do-dia" porções do casal inválidas (${n})`);
+    }
+  });
+
+  it("nivelMin de 2 até o último nível, instrução que existe e porcoesCasal inteiro ≥ 1 são válidos", () => {
+    for (const n of [2, 3]) expect(comNiveis((c) => (locao(c).nivelMin = n))).toEqual([]);
+    expect(comNiveis((c) => ((locao(c).instrucao = "i-manha"), (c.instrucoes["i-manha"].titulo = "Chá")))).toEqual([]);
+    expect(erros((c) => (c.cardapios[0].refeicoes[0].porcoesCasal = 2))).toEqual([]);
+  });
+
+  it("nivelMin em produto de receita dá erro (o ingrediente faltaria na compra sem aviso)", () => {
+    const e = erros((c) => {
+      const prato = c.atributos.find((a) => a.id === "prato")!;
+      prato.niveis = [...prato.niveis, { numero: 2, nome: "Dois", criterios: [{ id: "p2", descricao: "Fazer.", tipo: "declarado" }] }];
+      c.produtos.find((p) => p.id === "lentilha")!.nivelMin = 2;
+    });
+    expect(e).toEqual(['Produto "lentilha": nivelMin em produto usado em receita']);
+  });
+
+  it("atributo de um nível só não aceita nivelMin nenhum", () => {
+    expect(erros((c) => (locao(c).nivelMin = 2))).toContain('Produto "locao": nivelMin inválido (2)');
+  });
+});
+
+describe("validarPerfil: instrução de produto", () => {
+  const comInstrucao = (mexer: (c: Catalogo) => void) => {
+    const catalogo = structuredClone(PERFIL.catalogo) as Catalogo;
+    catalogo.instrucoes["i-so-do-produto"] = { ...catalogo.instrucoes["i-locao"], titulo: "Só do produto" };
+    mexer(catalogo);
+    return validarPerfil({ ...PERFIL, catalogo });
+  };
+
+  it("Produto.instrucao conta como uso: a instrução não é órfã no validarPerfil", () => {
+    // sem ninguém apontando, a instrução nova é órfã; o produto apontando pra ela, não
+    expect(comInstrucao(() => {})).toContain('Instrução "i-so-do-produto": órfã (nada aponta pra ela)');
+    expect(comInstrucao((c) => (c.produtos.find((p) => p.id === "dado")!.instrucao = "i-so-do-produto"))).toEqual([]);
+  });
+
+  it("instrução de produto sem título ou com título que expõe dá erro", () => {
+    const dado = (c: Catalogo) => (c.produtos.find((p) => p.id === "dado")!.instrucao = "i-so-do-produto");
+    expect(comInstrucao((c) => (dado(c), delete c.instrucoes["i-so-do-produto"].titulo))).toContain('Instrução "i-so-do-produto": produto sem título');
+    expect(comInstrucao((c) => (dado(c), (c.instrucoes["i-so-do-produto"].titulo = "Um segredo")))).toContain(
+      'Instrução "i-so-do-produto": título visível expõe ("Um segredo")',
+    );
   });
 });

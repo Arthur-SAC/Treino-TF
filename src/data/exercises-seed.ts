@@ -1708,7 +1708,7 @@ export const EXERCISES: Exercise[] = [
       regulagem: "Polia no ponto mais baixo, perto do chão. Tornozeleira presa no gancho do cabo. Escolhe o peso no pino da pilha. Começa pelo mais leve.",
     },
   },
-  // === ONDA SMARTFIT JARDINS ===
+  // === ONDA SMARTFIT ===
   {
     id: "hip-thrust-maquina",
     name: "Hip thrust na máquina",

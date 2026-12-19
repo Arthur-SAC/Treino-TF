@@ -54,6 +54,11 @@ describe("TravaDeMedir", () => {
     expect(router.state.historyAction).toBe("REPLACE");
   });
 
+  it("pendente: Ajustes fica aberto (restaurar backup num celular novo)", () => {
+    montar("/ajustes", PENDENTE);
+    expect(screen.getByText("o app")).toBeInTheDocument();
+  });
+
   it("banco que falha solta o app", () => {
     montar("/", { ...LIVRE, falhou: true });
     expect(screen.getByText("o app")).toBeInTheDocument();

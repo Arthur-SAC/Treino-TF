@@ -58,8 +58,8 @@ describe("camada: a escada e o voltar", () => {
 
   it("[área, fase] lista as seções da área, na ordem dela e com o rótulo de cada uma", () => {
     const k = doTipo(camada(c, ["cuidados", "etapa-um"], s, a), "lista");
-    expect(k.entradas.map((e) => e.rotulo)).toEqual(["Rotina", "Produtos", "Mural"]);
-    expect(k.entradas.map((e) => e.rota)).toEqual(["rotina", "produtos", "mural"].map((x) => `/lista/cuidados/etapa-um/${x}`));
+    expect(k.entradas.map((e) => e.rotulo)).toEqual(["Rotina", "Produtos", "Guias", "Mural"]);
+    expect(k.entradas.map((e) => e.rota)).toEqual(["rotina", "produtos", "guias", "mural"].map((x) => `/lista/cuidados/etapa-um/${x}`));
     expect(rotulos(camada(c, ["cozinha", "etapa-um"], s, a))).toEqual(["Cardápio", "Receitas", "Produtos"]);
     expect(rotulos(camada(c, ["corpo", "etapa-um"], s, a))).toEqual(["Rotina"]);
   });
@@ -137,7 +137,8 @@ describe("camada: receitas, rotina, produtos e mural", () => {
 
   it("rotina: itens da fase cujo atributo é da área, com a rota de cada item e a cor do atributo", () => {
     const k = doTipo(camada(c, ["cuidados", "etapa-um", "rotina"], s, a), "lista");
-    const nomes = c.itens.filter((i) => ["ritmo", "jogo"].includes(i.atributo)).map((i) => i.nome);
+    const daFase = new Set(c.fases.find((f) => f.id === "etapa-um")!.itens);
+    const nomes = c.itens.filter((i) => daFase.has(i.id) && ["ritmo", "jogo"].includes(i.atributo)).map((i) => i.nome);
     expect(k.entradas.map((e) => e.rotulo)).toEqual(nomes);
     expect(k.entradas[0]).toMatchObject({ rotulo: "Alongar cedo", rota: "/item/alongar-cedo", cor: "ardosia" });
   });
@@ -149,7 +150,7 @@ describe("camada: receitas, rotina, produtos e mural", () => {
   });
 
   it("produtos dos atributos da área; o produto abre em qualquer fase e diz onde é usado", () => {
-    expect(rotulos(camada(c, ["cuidados", "etapa-um", "produtos"], s, a))).toEqual(["Loção", "Dado de mesa"]);
+    expect(rotulos(camada(c, ["cuidados", "etapa-um", "produtos"], s, a))).toEqual(["Loção", "Esfoliante", "Dado de mesa"]);
     expect(rotulos(camada(c, ["cozinha", "etapa-um", "produtos"], s, a))).toEqual(["Lentilha", "Aveia em flocos"]);
     for (const f of c.fases) expect(camada(c, ["cuidados", f.id, "produtos", "locao"], s, a), f.id).not.toBeNull();
     // "jogo" não é atributo da etapa um, e o dado abre nela mesmo assim (a busca monta a rota com a fase atual).

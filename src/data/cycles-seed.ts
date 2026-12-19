@@ -1,7 +1,7 @@
 import type { WorkoutTemplate } from "../lib/db";
 
 // ═══════════════════════════════════════════════════════════════════════════
-// SMARTFIT JARDINS DESDE 2026-11-09. Ela antecipou a troca de academia pra
+// SMARTFIT DESDE 2026-11-09. Ela antecipou a troca de academia pra
 // fase 1 (docs/OBJETIVO.md §8), e todos os ciclos foram reescritos com os
 // aparelhos que ela confirmou: máquina de hip thrust, flexora sentada, polia
 // que desce até o chão, abdutora/adutora, leg press, extensora, peck deck,

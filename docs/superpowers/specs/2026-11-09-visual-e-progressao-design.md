@@ -3,7 +3,7 @@
 **Data:** 2026-11-09 · **Origem:** conversa com ela nesta data (mockups em
 `.superpowers/brainstorm/1675-1794228924/content/` — `paletas.html` opção A e `vitoria.html`) ·
 **Leia antes:** `docs/OBJETIVO.md` §9 e `docs/CONTINUAR-AQUI.md` §3–§5.
-**Ordem:** construir **depois** de `2026-11-09-smartfit-jardins-design.md` (os dois mexem em
+**Ordem:** construir **depois** de `2026-11-09-smartfit-troca-design.md` (os dois mexem em
 `SessionRecorder`, `SessionDetail` e `today-routine.ts`; o recomeço pela Entrada vem de lá).
 
 ## 1. Intenção e porquê
@@ -129,7 +129,7 @@ academia). O resto do app (Guia, Progresso, biblioteca) continua acessível.
 **Mecânicas crescem por níveis** (decidido com ela em 2026-11-09, substitui a ideia de trancar
 a mecânica inteira): cada mecânica aparece cedo numa **versão mínima** e ganha etapas a cada
 patamar — "ir se acostumando e juntando tudo na rotina". Começar pequeno é o que faz hábito
-pegar; o mínimo de cada uma é a parte que mais rende (ex.: protetor solar no sol de Aracaju).
+pegar; o mínimo de cada uma é a parte que mais rende (ex.: protetor solar no sol daqui).
 
 | Sequência | Entra ou cresce no Hoje |
 |---|---|

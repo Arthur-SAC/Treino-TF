@@ -171,8 +171,12 @@ function ler(t: string, i: number, lido: Lido, dentroDeTemplate: boolean): numbe
 }
 
 function lerCodigo(texto: string): Lido {
-  // 1. sem as linhas de import/export … from "…" (e import "…")
-  const semImports = texto.replace(DE_FROM, (m) => m.replace(/[^\n]/g, "")).replace(SO_IMPORT, (m) => m.replace(/[^\n]/g, ""));
+  // 1. sem as linhas de import/export … from "…" (e import "…"), e sem o caminho de import("…") e das portas do
+  //    Vitest (vi.mock("@capacitor/core") é caminho de módulo, não id; E6, Task 23)
+  const semImports = texto
+    .replace(DE_FROM, (m) => m.replace(/[^\n]/g, ""))
+    .replace(SO_IMPORT, (m) => m.replace(/[^\n]/g, ""))
+    .replace(CHAMADA, (m, aspa: string, caminho: string) => m.replace(`${aspa}${caminho}${aspa}`, `${aspa}${aspa}`));
   const lido: Lido = { codigo: "", literais: [] };
   ler(semImports, 0, lido, false);
   return lido;
@@ -205,6 +209,11 @@ export const VOCABULARIO_DO_MOTOR: ReadonlySet<string> = new Set([
   "cafe", "almoco", "lanche", "jantar", "sobremesa",
   // Lista (E5): seções da camada, lugares de compra e tabelas da v4 do Dexie
   "cardapio", "receitas", "rotina", "produtos", "mural", "mercado", "farmacia", "online", "comprados", "imagensMural",
+  // E6 (G3/G6): tabela v5 e ids da tabela de lembretes (TIPOS_LEMBRETE de nativo/tipos.ts), seção e rota dos guias.
+  // Conferido na Task 1: nenhum é id dela hoje (sem risco aceito novo; ver o contrato, "Perfil e fronteira").
+  "lembretes", "geral", "manha", "pausa", "pc", "ler", "guias", "guia",
+  // E6, Task 22: os dois tipos de lembrete novos (água e lanche antes do treino). Verbos, como "ler": nenhum é id dela.
+  "beber", "lanchar",
 ]);
 
 // Uma classe Tailwind sem variantes ("hover:", "[&>svg]:"), sem "!" e sem opacidade ("/50", "/[0.5]").

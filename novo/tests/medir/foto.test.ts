@@ -30,3 +30,9 @@ it("sem a API, ou com ela falhando, não quebra", async () => {
   comStorage({ persist: () => Promise.reject(new Error("não")) });
   await expect(pedirArmazenamentoPersistente()).resolves.toBeUndefined();
 });
+it("já persistente, não pede de novo", async () => {
+  const persist = vi.fn(async () => true);
+  comStorage({ persisted: async () => true, persist });
+  await pedirArmazenamentoPersistente();
+  expect(persist).not.toHaveBeenCalled();
+});

@@ -11,7 +11,7 @@ export const ROUTINE_SEED_VERSION = 4;
 // v1 (2026-09-23): os produtos de cabelo passam a ser os da rotina Juba. Os
 // antigos (Salon Line/Lola "pro pixie") saem SÓ se ela não mexeu neles — nota
 // igual à do seed antigo; o que ela editou é dela e fica.
-// v2 (2026-11-10): kit de custo-benefício pro clima de Aracaju. O kit caro
+// v2 (2026-11-10): kit de custo-benefício pro clima do litoral. O kit caro
 // antigo sai pela mesma regra (nome e nota iguais ao seed antigo, nunca
 // comprado); Bepantol e Kelo-Cote saem porque não tratam marca de acne.
 export const PRODUCT_SEED_VERSION = 2;

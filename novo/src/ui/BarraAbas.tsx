@@ -1,4 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
+import { SOMBRA_BARRA } from "./estilos";
 import { Icone } from "./icones";
 
 interface Aba {
@@ -23,7 +24,7 @@ export function BarraAbas() {
   return (
     <nav
       aria-label="Abas"
-      className="fixed inset-x-0 bottom-0 z-40 bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_10px_rgba(80,40,20,0.06)]"
+      className={`fixed inset-x-0 bottom-0 z-40 bg-card pb-[env(safe-area-inset-bottom)] ${SOMBRA_BARRA}`}
     >
       <ul className="mx-auto flex h-16 max-w-md items-stretch justify-around">
         {ABAS.map((aba) => {

@@ -1,4 +1,4 @@
-/** Como guardar cada item da lista de compras, pensado pro calor de Aracaju
+/** Como guardar cada item da lista de compras, pensado pro calor daqui
  *  (fora da geladeira tudo dura menos que o rótulo promete). A chave é o
  *  `item` exato dos ingredientes do cardápio — o teste cobra que todo
  *  ingrediente de todos os planos tenha a sua linha.
@@ -81,7 +81,7 @@ export const ARMAZENAMENTO: Record<string, string> = {
   "Goma de tapioca":
     "Goma pronta (hidratada) vai pra geladeira no pote fechado: uns 15 dias. Se aparecer cheiro azedo ou ponto escuro, joga fora. Tapioca já feita: 1 dia na geladeira, então faz na hora.",
   "Manteiga":
-    "Geladeira, tampada: uns 2 meses. No calor de Aracaju, fora da geladeira derrete e rança em poucos dias — tira só a porção do dia.",
+    "Geladeira, tampada: uns 2 meses. No calor daqui, fora da geladeira derrete e rança em poucos dias — tira só a porção do dia.",
   "Mamão":
     "Verde ou meio maduro, fora da geladeira até amolecer. Maduro, geladeira: 3 a 4 dias. Cortado: pote fechado, 2 dias.",
   "Macarrão":

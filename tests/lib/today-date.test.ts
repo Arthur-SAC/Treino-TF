@@ -3,7 +3,7 @@ import { hojeISO } from "../../src/lib/today-date";
 
 // Trava contra a regressão que motivou o módulo: a rotina da noite (voz 21h,
 // alongamento 21h30, diário, dormir 22h30) era gravada sob a data de AMANHÃ,
-// porque `toISOString()` devolve UTC e Aracaju é UTC−3. Todas as datas aqui
+// porque `toISOString()` devolve UTC e o horário de Brasília é UTC−3. Todas as datas aqui
 // são construídas com o construtor de componentes locais — então o dia
 // esperado é, por definição, o dia local.
 describe("hojeISO", () => {

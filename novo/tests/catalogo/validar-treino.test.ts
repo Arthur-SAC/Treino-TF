@@ -25,9 +25,9 @@ describe("validarCatalogo: exercícios e treinos", () => {
     ]));
   });
 
-  it("instrução que não é de exercício não precisa dos campos extras", () => {
+  it("desde a E6, instrução que não é de exercício também precisa dos campos todos", () => {
     const c = base(); c.instrucoes["i-manha"].errosComuns = [];
-    expect(erros(c)).toEqual([]);
+    expect(erros(c)).toEqual(['Instrução "i-manha": sem erros comuns']);
   });
 
   it("nota de academia sem ajuste do aparelho", () => {
@@ -144,8 +144,8 @@ describe("validarCatalogo: exercícios e treinos", () => {
 
   it("grupo desconhecido", () => {
     const c = base();
-    (c.exercicios[0] as { grupo: string }).grupo = "biceps";
-    expect(erros(c)).toContain('Exercício "hip": grupo "biceps" desconhecido');
+    (c.exercicios[0] as { grupo: string }).grupo = "grupo-inexistente";
+    expect(erros(c)).toContain('Exercício "hip": grupo "grupo-inexistente" desconhecido');
   });
 
   it("coxa-dentro é grupo válido", () => {

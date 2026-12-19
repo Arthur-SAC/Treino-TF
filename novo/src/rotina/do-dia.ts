@@ -26,5 +26,6 @@ export function itensDoDia(c: Catalogo, faseId: Id, data: Date, fimDeSemana?: Va
  * Única regra de "fechou" do app: o Início e o item aberto comemoram a partir dela.
  */
 export function gestoFechaPeriodo(itensDoPeriodo: readonly ItemRotina[], marcadas: ReadonlySet<Id>, itemId: Id): boolean {
-  return itensDoPeriodo.some((i) => i.id === itemId) && itensDoPeriodo.every((i) => i.id === itemId || marcadas.has(i.id));
+  const cobrados = itensDoPeriodo.filter((i) => !i.opcional); // item opcional nunca segura nem fecha (E6, Task 12)
+  return cobrados.some((i) => i.id === itemId) && cobrados.every((i) => i.id === itemId || marcadas.has(i.id));
 }

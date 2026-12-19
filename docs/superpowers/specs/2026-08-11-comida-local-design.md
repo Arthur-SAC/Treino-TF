@@ -1,4 +1,4 @@
-# Frente 5 — Comida de verdade em Aracaju
+# Frente 5 — Comida de verdade, local
 
 **Data:** 2026-08-11
 **Status:** aprovado, pronto pra plano de implementação
@@ -9,8 +9,8 @@ A frente 1 mudou **quanto** ela come — 2.200 → 2.300 kcal, com os três plan
 fechando exatos contra o que mostram na tela. Não mudou **o quê**.
 
 Ela pediu duas coisas: menos ultraprocessado (citou trocar peito de peru por patê
-de atum ou parecido) e comida fácil, porque se declara preguiçosa e mora em
-Aracaju.
+de atum ou parecido) e comida fácil, porque se declara preguiçosa e mora no litoral do
+Nordeste.
 
 E os dois pontos de falha dela são conhecidos e estruturais: **16h**, quando sai do
 trabalho com fome antes de andar 5 km, e **o jantar**, quando chega em casa às 19h30
@@ -34,7 +34,7 @@ sozinho enquanto ela faz outra coisa, e o que só precisa esfriar antes de guard
 
 **Sai:** peito de peru e o resto do ultraprocessado do lanche.
 
-**Entra**, com preferência declarada por ingrediente que existe barato em Sergipe:
+**Entra**, com preferência declarada por ingrediente que existe barato no Nordeste:
 
 | Entra | Por quê |
 |---|---|

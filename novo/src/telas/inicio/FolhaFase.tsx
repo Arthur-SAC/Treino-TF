@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Fase } from "../../catalogo/tipos";
 import { progressoFase, type ContextoAvaliacao } from "../../rotina/niveis";
 import { BarraProgresso } from "../../ui/BarraProgresso";
+import { SOMBRA_CARD } from "../../ui/estilos";
 import { LinhaCriterio } from "./LinhaCriterio";
+import { PERFIL } from "@perfil";
 
 interface Props {
   fase: Fase;
@@ -21,7 +23,7 @@ function Confirmacao({ texto, onCancelar, onConfirmar }: { texto: string; onCanc
   const pergunta = useRef<HTMLParagraphElement>(null);
   useEffect(() => pergunta.current?.focus(), []);
   return (
-    <div className="mt-4 rounded-2xl bg-card p-3 shadow-[0_1px_4px_rgba(80,40,20,0.07)]">
+    <div className={`mt-4 rounded-2xl bg-card p-3 ${SOMBRA_CARD}`}>
       <p ref={pergunta} tabIndex={-1} className="min-h-toque text-sm font-semibold outline-none">
         {texto}
       </p>
@@ -50,6 +52,10 @@ export function FolhaFase({ fase, seguinte, anterior, ctx, hoje, onAvancar, onVo
   return (
     <div className="pb-2">
       <p className="text-sm text-texto-secundario">{fase.descricao}</p>
+      {/* G20: fase marcada como estimativa: o aviso do perfil, sempre que a folha abre. */}
+      {fase.revisarAoChegar && PERFIL.textos.revisarAoChegar && (
+        <p className="mt-3 rounded-2xl bg-card px-3 py-2 text-sm font-semibold">{PERFIL.textos.revisarAoChegar}</p>
+      )}
       {fase.criteriosSaida.length === 0 ? (
         <p className="mt-3 text-sm">Sem critério de saída: aqui é manter.</p>
       ) : (

@@ -260,7 +260,7 @@ vontade · legume de 100 g (cenoura, chuchu, abobrinha, beterraba, quiabo, maxix
 4. Mingau de aveia na água com 3 ovos cozidos ao lado e banana.
 5. Macaxeira com ovos e frango.
 
-**Lanche no carro** (frio, em pote com gelo reutilizável, por causa do calor de Aracaju
+**Lanche no carro** (frio, em pote com gelo reutilizável, por causa do calor daqui
 dentro do carro):
 1. Sanduíche de 2 pães franceses com frango desfiado e tomate, mais banana.
 2. Cuscuz úmido com frango desfiado e tomate, no pote, mais banana. Nada de cuscuz seco: hidratado e com o frango misturado.

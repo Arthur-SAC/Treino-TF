@@ -134,10 +134,11 @@ describe("desmarcar e repor, ponta a ponta (catálogo de exemplo)", () => {
 });
 
 describe("banco", () => {
-  it("o banco está na versão 4 e as tabelas da E2–E4 continuam lá", () => {
-    expect(db.verno).toBe(4);
-    expect(db.tables.map((t) => t.name).sort()).toEqual(
-      ["comprados", "declaracoes", "estado", "fotos", "imagensMural", "marcacoes", "medicoes", "series", "sessoes"],
+  it("o banco está na versão 4 ou depois e as tabelas da E2–E5 continuam lá", () => {
+    // G38: versões novas (E6 = 5) só acrescentam; este teste é da E5 e não fixa a última.
+    expect(db.verno).toBeGreaterThanOrEqual(4);
+    expect(db.tables.map((t) => t.name)).toEqual(
+      expect.arrayContaining(["comprados", "declaracoes", "estado", "fotos", "imagensMural", "marcacoes", "medicoes", "series", "sessoes"]),
     );
   });
 });

@@ -7,7 +7,7 @@ import { gravarFoto, VISTAS } from "@/dados/fotos";
 import { gravarMedicao, semearPartida } from "@/dados/medicoes";
 import { DIA_DE_MEDIR_PADRAO } from "@/medir/calendario";
 import {
-  adiar, despularFotos, despularMedida, despularPesagem, gravarDiaDeMedir, lerDiaDeMedir, pesagemPulada, proximaMedicao, pularFotos,
+  adiar, despularFotos, medirAmanhaCedo, despularMedida, despularPesagem, gravarDiaDeMedir, lerDiaDeMedir, pesagemPulada, proximaMedicao, pularFotos,
   pularMedida, pularPesagem, situacaoDoDia,
 } from "@/medir/situacao";
 
@@ -401,5 +401,22 @@ describe("adiada e aberta de propósito", () => {
     const depois = await situacaoDoDia("2026-12-24");
     expect(depois).toMatchObject({ status: "pendente", podeAdiar: false });
     expect(depois).not.toHaveProperty("adiadoAte");
+  });
+});
+
+describe("medir amanhã cedo (depois da manhã)", () => {
+  it("solta só hoje, como adiado pra amanhã, sem gastar o adiamento", async () => {
+    await medirAmanhaCedo("2026-12-23");
+    expect(await situacaoDoDia("2026-12-23")).toMatchObject({ status: "livre", adiadoAte: "2026-12-24" });
+    expect(await proximaMedicao("2026-12-23")).toEqual({ tipo: "pesagem", data: "2026-12-24" });
+    // Por escolha, abre pendente e ainda pode adiar.
+    expect(await situacaoDoDia("2026-12-23", { ignorarAdiamento: true })).toMatchObject({ status: "pendente", podeAdiar: true, adiadoAte: "2026-12-24" });
+    expect(await situacaoDoDia("2026-12-24")).toMatchObject({ status: "pendente", atrasado: true, podeAdiar: true });
+  });
+  it("depois de adiar uma vez, solta o dia seguinte também, e o adiamento continua gasto", async () => {
+    await adiar("2026-12-23", "2026-12-23");
+    await medirAmanhaCedo("2026-12-24");
+    expect(await situacaoDoDia("2026-12-24")).toMatchObject({ status: "livre", adiadoAte: "2026-12-25" });
+    expect(await situacaoDoDia("2026-12-25")).toMatchObject({ status: "pendente", podeAdiar: false });
   });
 });

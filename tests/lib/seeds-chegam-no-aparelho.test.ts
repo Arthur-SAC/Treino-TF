@@ -243,7 +243,7 @@ describe("templates de treino", () => {
       // búlgaro passou pra segunda.
       ["ter-cintura-costas", "alongamento-superior"],
       ["v-seg-gluteo-unilateral", "agachamento-bulgaro"],
-      // Smartfit Jardins (2026-11-09): hip thrust na máquina e flexora sentada
+      // Smartfit (2026-11-09): hip thrust na máquina e flexora sentada
       ["seg-gluteo-mobilidade", "hip-thrust-maquina"],
       ["v-seg-gluteo-unilateral", "hip-thrust-maquina"],
       ["v-sex-peitoral-postura", "flexora-sentada"],
@@ -452,7 +452,7 @@ describe("plano alimentar", () => {
     await db.settings.clear();
   });
 
-  it("o cardápio de Aracaju alcança quem estava na versão anterior", async () => {
+  it("o cardápio local alcança quem estava na versão anterior", async () => {
     // Reconstrói o banco dela: plano já semeado, parado na versão anterior —
     // com o peito de peru no lanche e a manutenção descalibrada.
     await db.settings.put({ key: "pathSeeded", value: true });

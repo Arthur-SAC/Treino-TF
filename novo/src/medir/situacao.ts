@@ -36,6 +36,8 @@ const CHAVE_DIA = "diaDeMedir";
 const CHAVE_DESDE = "diaDeMedirDesde";
 const chaveAdiamento = (ciclo: string) => `adiamento:${ciclo}`;
 const chavePulos = (inicio: string) => `medir:${inicio}`;
+/** "Medir amanhã cedo" depois da manhã: solta só aquele dia e não gasta o adiamento. */
+const chaveLiberado = (hoje: string) => `liberado:${hoje}`;
 const SEM_PULOS: Pulos = { pulados: [], fotosPuladas: false };
 
 const PESO_CORPORAL = PERFIL.medidas.pesoCorporal;
@@ -60,7 +62,7 @@ interface Registros { estado: ReadonlyMap<string, unknown>; medicoes: Medicao[];
 async function lerRegistros(hoje: string): Promise<Registros> {
   const inicio = somarDias(hoje, -ALCANCE_DIAS);
   const [estado, medicoes, fotos] = await Promise.all([
-    db.estado.where("chave").startsWithAnyOf(CHAVE_DIA, chaveAdiamento(""), chavePulos("")).toArray(),
+    db.estado.where("chave").startsWithAnyOf(CHAVE_DIA, chaveAdiamento(""), chavePulos(""), chaveLiberado(hoje)).toArray(),
     medicoesDesde(inicio),
     fotosDesde(inicio),
   ]);
@@ -96,7 +98,8 @@ async function ler(hoje: string) {
   const vigente = cicloVigente(hoje, dia, desde);
   const ciclo = (vigente ?? proximoDiaDeMedir(hoje, dia, desde)).data;
   const adiadoAte = r.estado.get(chaveAdiamento(ciclo)) as string | undefined;
-  if (!vigente) return { dia, desde, ciclo, adiadoAte, vigente: null };
+  const liberadoHoje = r.estado.has(chaveLiberado(hoje));
+  if (!vigente) return { dia, desde, ciclo, adiadoAte, liberadoHoje, vigente: null };
 
   // A completa que ficou pela metade continua aberta nas semanas seguintes, contada desde o dia dela. Se o dia de
   // medir foi trocado naquela semana, conta desde a segunda-feira: o que ela fez no dia antigo continua valendo.
@@ -108,12 +111,22 @@ async function ler(hoje: string) {
   const feito = aberta ? feitoCompleto : feitoDesde(r, ciclo, ciclo);
   const tipo: TipoMedir = aberta ? "completo" : "pesagem";
   const proxima: Etapa | null = feito.pesagem || feito.pesagemPulada ? falta : { etapa: "pesagem" };
-  return { dia, desde, ciclo, adiadoAte, vigente: { inicio: aberta ? inicioCompleto : ciclo, tipo, feito, proxima } };
+  return { dia, desde, ciclo, adiadoAte, liberadoHoje, vigente: { inicio: aberta ? inicioCompleto : ciclo, tipo, feito, proxima } };
 }
 
 type Leitura = Awaited<ReturnType<typeof ler>>;
 
 const lerJunto = (hoje: string): Promise<Leitura> => db.transaction("r", TABELAS, async () => ler(hoje));
+
+/**
+ * Pra trava e pras telas, solto hoje por "Medir amanhã cedo" é como adiado pra amanhã; o `adiadoAte` gravado
+ * (o "1 vez") continua o mesmo, e `podeAdiar` só lê ele.
+ */
+function comLiberado(l: Leitura, hoje: string): Leitura {
+  if (!l.liberadoHoje) return l;
+  const amanha = somarDias(hoje, 1);
+  return { ...l, adiadoAte: l.adiadoAte !== undefined && l.adiadoAte > amanha ? l.adiadoAte : amanha };
+}
 
 function proximaDe({ dia, desde, ciclo, adiadoAte, vigente }: Leitura, hoje: string): { tipo: TipoMedir; data: string } {
   if (!vigente) return proximoDiaDeMedir(hoje, dia, desde);
@@ -123,21 +136,22 @@ function proximaDe({ dia, desde, ciclo, adiadoAte, vigente }: Leitura, hoje: str
 }
 
 export async function situacaoDoDia(hoje: string, { ignorarAdiamento = false }: OpcoesSituacao = {}): Promise<SituacaoMedir> {
-  const leitura = await lerJunto(hoje);
+  const gravada = await lerJunto(hoje);
+  const leitura = comLiberado(gravada, hoje);
   const { ciclo, adiadoAte, vigente: v } = leitura;
   if (!v || !v.proxima) return { status: "livre", proximo: proximaDe(leitura, hoje) };
   if (!ignorarAdiamento && adiadoAte !== undefined && hoje < adiadoAte) {
     return { status: "livre", proximo: proximaDe(leitura, hoje), adiadoAte };
   }
   return {
-    status: "pendente", ciclo, inicio: v.inicio, tipo: v.tipo, atrasado: hoje > ciclo, podeAdiar: adiadoAte === undefined,
+    status: "pendente", ciclo, inicio: v.inicio, tipo: v.tipo, atrasado: hoje > ciclo, podeAdiar: gravada.adiadoAte === undefined,
     ...(adiadoAte !== undefined && hoje < adiadoAte ? { adiadoAte } : {}), feito: v.feito, proxima: v.proxima,
   };
 }
 
 /** A próxima que falta: pendente, o ciclo em aberto; adiada, a data do adiamento; concluída, conta a partir de amanhã. */
 export async function proximaMedicao(hoje: string): Promise<{ tipo: TipoMedir; data: string }> {
-  return proximaDe(await lerJunto(hoje), hoje);
+  return proximaDe(comLiberado(await lerJunto(hoje), hoje), hoje);
 }
 
 // ---- gravação
@@ -194,6 +208,11 @@ export function adiar(ciclo: string, hoje: string): Promise<boolean> {
     await gravarEstado(chave, somarDias(hoje, 1));
     return true;
   });
+}
+
+/** Depois da manhã, sem jejum: solta o app só hoje e pede de novo amanhã cedo, sem gastar o adiamento. */
+export function medirAmanhaCedo(hoje: string): Promise<void> {
+  return gravarEstado(chaveLiberado(hoje), true);
 }
 
 function mudarPulos(inicio: string, mudar: (p: Pulos) => Pulos): Promise<void> {

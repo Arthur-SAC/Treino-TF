@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, useNavigate } from "react-router-dom";
 import { PERFIL, type IdMedida } from "@perfil";
@@ -6,6 +6,7 @@ import { CATALOGO } from "../../catalogo";
 import { fotosDesde } from "../../dados/fotos";
 import { historicoPorMedida } from "../../dados/medicoes";
 import { pesagemPulada } from "../../medir/situacao";
+import { reagendarLembretes } from "../../nativo/useLembretes";
 import { formatar, formatarDelta, variacaoPorExtenso } from "../../medir/valor";
 import { Toque } from "../../ui/Toque";
 import { CorrigirMedida } from "./CorrigirMedida";
@@ -31,6 +32,10 @@ export function Conclusao({ ciclo, inicio }: { ciclo: string; inicio: string }) 
   const navigate = useNavigate();
   const r = useLiveQuery(() => lerResultado(ciclo, inicio), [ciclo, inicio]);
   const [corrigindo, setCorrigindo] = useState<IdMedida | null>(null);
+  // G46: /medir fica fora do layout (sem o useLembretes); concluída a medição, o lembrete de medir sai do dia.
+  useEffect(() => {
+    void reagendarLembretes().catch((e: unknown) => console.error("Lembretes: não deu pra reagendar depois de medir.", e));
+  }, []);
   return (
     <article className="space-y-3">
       <TituloDaEtapa>Medição concluída</TituloDaEtapa>

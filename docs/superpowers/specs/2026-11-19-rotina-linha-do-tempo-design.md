@@ -10,7 +10,7 @@
 
 Hoje o app é uma loja de prateleiras: treino, mobilidade (em quatro lugares), dança, voz e beleza, cada um com sua tela e seus níveis misturados (a tela Movimento tem 8 grupos, cada um com iniciante, intermediário e avançado no meio). Ela não sabe o que é o próximo passo, não achou como pular a Entrada e se perde. O que ela quer é **uma rotina só, dela, que começa no básico e cresce**, e que **cabe na vida**: a noite com a noiva e os sonhos dela (desenho, escrita, RPG, leitura) têm lugar garantido.
 
-Contexto que pesa (ver memória `vida_real_2026_11`): R$ 1.800/mês, pouca energia, vergonha e autocrítica. **O plano tem de caber na energia dela, não o contrário.** Um app que vira mais uma lista de cobrança é falha, mesmo funcionando.
+Contexto que pesa (ver memória `vida_real_2026_11`): orçamento apertado, pouca energia, vergonha e autocrítica. **O plano tem de caber na energia dela, não o contrário.** Um app que vira mais uma lista de cobrança é falha, mesmo funcionando.
 
 ## 2. Objetivos
 

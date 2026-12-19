@@ -1,7 +1,7 @@
 import type { WorkoutTemplate } from "../lib/db";
 
 // ═══════════════════════════════════════════════════════════════════════════
-// FASE DE ENTRADA — 3 semanas antes da Adaptação, na Smartfit Jardins.
+// FASE DE ENTRADA — 3 semanas antes da Adaptação, na Smartfit.
 //
 // REGRA CENTRAL (2026-11-09): a rampa é de CARGA e APRENDIZADO. Ela recomeça
 // aqui ao trocar de academia e prefere contar que está começando agora. A

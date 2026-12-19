@@ -100,7 +100,7 @@ A E5 foi construída (contrato, entrada "E5 CONSTRUÍDA"). O que a E6 herda e o 
 - **Números-alvo só em `novo/src/perfil/objetivo/metas.ts`:** proteína, kcal, ritmo de perda, rampa do sono, faixa de tom, limiares de nível (`METAS_NIVEL`, da E2) e passos. O conteúdo importa daí; o motor lê por `PERFIL.metas` (ver o Ajuste). Nenhuma `RegraCalculada` do conteúdo tem número literal, e texto visível com número-alvo é montado com template a partir da constante.
 - **Decisões que valem em todo o conteúdo** (spec §6.1 e decisões dela de 2026-12-18):
   - **Matéria-prima:** o objetivo, a rotina dela, o clima (litoral quente, sol forte, umidade; sem nomear a cidade) e pesquisa recente, pelo resultado mais rápido. Seeds antigos só como referência de formato.
-  - TH aos ~29.
+  - TH aos ~29 (30 no máximo; respostas dela, 2026-12-18).
   - Proteína de 150 a 165 g **todo dia** e perda de 0,5 a 0,7 kg por semana. Kcal da Fundação em `KCAL_DIA = [2000, 2200]`.
   - Sexta à noite livre. Fim de semana A (RPG) e B (com a noiva).
   - **Suplementos e laticínios entram pelo resultado:** whey, iogurte, creatina ou outro só se a pesquisa recente mostrar que aceleram o objetivo, com o custo por mês na revisão da área (decisão dela, 2026-12-18; substitui "sem whey e sem iogurte na Fundação"). Sardinha de lata e azeite no lugar do óleo continuam.
@@ -341,7 +341,7 @@ Segue o Protocolo de área, com `area = "atributos"`.
 
 - [ ] **P1, asserções específicas** (a guarda de número literal já existe no `catalogo-real.test.ts:90`; não repetir, G30):
   - os 22 ids e os ids de critério da E2 continuam existindo (lista fixa no teste);
-  - `fundacao.atributos` não contém `peito`, `danca` nem `voz`;
+  - `fundacao.atributos` não contém `peito` nem `voz` (a `danca` entra já, opcional: decisão dela, 2026-12-18; o `fases.ts` deixa de filtrar `danca` da Fundação);
   - `revisarAoChegar` exatamente em `adaptacao`, `forma` e `manutencao`;
   - todo nível a partir do 2 tem ≥ 1 critério.
 - [ ] **P3, fontes:** doc §4 e §2 do objetivo; pesquisa recente onde couber. `src/data/milestones-seed.ts` e `src/data/horizontes-seed.ts` só como referência de formato (G17).
@@ -385,8 +385,8 @@ Segue o Protocolo de área, com `area = "treino"`.
 - **Alternativas (decisão dela, 2026-12-16):** toda prescrição continua com ≥ 1 alternativa equivalente (mesmo grupo, mesmo objetivo, aparelho diferente da preferida, comum em Smartfit). A revisão pode trocar uma alternativa por outra melhor (é conteúdo), nunca tirar. Cada alternativa tem instrução completa própria, escrita com o mesmo cuidado da preferida.
 - **Ajuste do aparelho:**
   - Toda instrução de máquina tem `ajusteAparelho`.
-  - Nota por academia (`jardins`, `siqueira`) só onde o aparelho difere. **Hoje nenhum exercício tem `notaAcademia`** (H1: falta ela dizer o que muda de pino, banco ou trava entre as duas). Sem a lista dela, continua vazio; não inventar nota. O validador exige `ajusteAparelho` em exercício com nota.
-  - A lista da Siqueira não bloqueia (§6.1).
+  - Nota por academia (`academia-1`, `academia-2`) só onde o aparelho difere. **Hoje nenhum exercício tem `notaAcademia`** (H1: falta ela dizer o que muda de pino, banco ou trava entre as duas). Sem a lista dela, continua vazio; não inventar nota. O validador exige `ajusteAparelho` em exercício com nota.
+  - A lista da Academia 2 não bloqueia (§6.1).
 - **Itens do dia:**
   - `mobilidade-quadril` (E2): borboleta, 90/90 e adutor, 4 min. Antes do trabalho (os `dias` podem mudar; o id fica).
   - `caminhada-inclinada`: 10–20 min depois do treino, "quando der".
@@ -518,10 +518,21 @@ Segue o Protocolo de área, com `area = "comida"`.
   - A instrução diz como montar e pesar, sem repetir gramas: elas só existem nas receitas.
   - Todo item de refeição entra nas fases em `fases.ts`.
 - **Cardápio de todas as fases (G14):** toda fase com item de refeição tem cardápio (o validador da Task 1 exige).
-  - **Fundação** (`KCAL_DIA`, decidido por ela: 2.000–2.200, mirando o teto, 2.100–2.200 nos dias úteis; G34): seg–qui, 4 refeições; sexta, 3 refeições, com o jantar livre e a sobra que não vira refeição do dia seguinte; sábado e domingo **A**: almoço e jantar normais, mais o lanche do RPG (o jogo no playground leva marmita quente; na casa do amigo vão wrap frio, pipoca de panela, fruta e chá sem açúcar; o amendoim vai porcionado em 30 g); sábado e domingo **B**: o prato do rodízio no jantar (duas `Refeicao` com `fimDeSemana: "B"` e `rodizio`, uma em `[6]` e outra em `[0]`) e a sobremesa da vez (`rodizio` de 4). Hoje seg–qui estão em 2.321: o acerto é em carboidrato e gordura, **nunca** em proteína nem no volume do prato.
+  - **Fundação** (`KCAL_DIA`, decidido por ela em 2026-12-18: 2.000–2.200, mirando o teto, 2.100–2.200 nos dias úteis; G34):
+    - seg–qui: 4 refeições;
+    - sexta: 3 refeições, com o jantar livre e a sobra que não vira refeição do dia seguinte;
+    - sábado e domingo **A**: almoço e jantar normais, mais o lanche do RPG. O jogo no playground leva marmita quente. Na casa do amigo vão wrap frio, pipoca de panela, fruta e chá sem açúcar. O amendoim vai porcionado em 30 g.
+    - sábado e domingo **B**: o prato do rodízio no jantar (duas `Refeicao` com `fimDeSemana: "B"` e `rodizio`, uma em `[6]` e outra em `[0]`) e a sobremesa da vez (`rodizio` de 4).
+    - Hoje seg–qui estão em 2.321: o acerto é em carboidrato e gordura, **nunca** em proteína nem no volume do prato.
   - **Construção e seguintes:** melhor estimativa de hoje a partir do OBJETIVO §5 (manutenção/superávit da Construção), com `KCAL_DIA_CONSTRUCAO` (e as das fases seguintes, se diferirem) em `metas.ts`; proteína ≥ `PROTEINA_G[0]` em todas. As fases depois da TH já têm `revisarAoChegar`.
-- **Rodízio B, 8 pratos:** pizza de frigideira, hambúrguer caseiro, escondidinho de frango, strogonoff light, tacos, bolonhesa, parmegiana no forno, cuscuz recheado. **Sobremesas, 4:** morango ou banana com chocolate, pudim, bolo, torta. Todos com grama por ingrediente (`gramas` cru e `noPrato` pronto, os dois da panela inteira; G26), porções, kcal e proteína por porção. O prato a dois leva `porcoesCasal` (Task 6b) pra parte da noiva entrar na compra sem entrar nas kcal dela.
-- **Base barata e de resultado (G16):** patinho, sardinha de lata, frango, ovos, feijão, arroz, cuscuz, azeite; whey ou iogurte quando fecham a proteína com menos custo ou menos volume (avisar o custo do mês na revisão). Suplemento (creatina etc.) só com evidência recente de que acelera o objetivo, com o custo. Números pela TACO. Fontes (G17): objetivo §5 e §7, pesquisa-treino-dieta e pesquisa recente; `meal-plan-seed.ts`, `listas-de-troca-seed.ts` e `marmita-domingo-seed.ts` só como referência de formato.
+- **Rodízio B, 8 pratos:** pizza de frigideira, hambúrguer caseiro, escondidinho de frango, strogonoff light, tacos, bolonhesa, parmegiana no forno, cuscuz recheado. **Sobremesas, 4:** morango ou banana com chocolate, pudim, bolo, torta. Todos com grama por ingrediente (`gramas` cru, da panela inteira; o peso pronto sai do `Produto.pronto` de cada alimento que muda no preparo — o `noPrato` saiu na Task 5), porções, kcal e proteína por porção. O prato a dois leva `porcoesCasal` (Task 6b) pra parte da noiva entrar na compra sem entrar nas kcal dela.
+- **Base de resultado (G16, decisões de 2026-12-18):** acém seg/qua/sex (ela trocou o patinho pelo acém em 2026-11-11; nada de 2026-12 trouxe o patinho de volta), sardinha de lata ter/qui, frango, ovos, feijão, arroz, cuscuz, azeite, fruta. **Whey liberado por ela (2026-12-18)**: pode fechar parte da proteína no lugar de frango (o teste "sem whey" de `novo/tests/perfil/lista.test.ts` e o comentário de `lista.ts` caem; avisar o custo do mês na revisão); iogurte e soja seguem fora até ela dizer o contrário. Suplemento (creatina etc.) só com evidência recente de que acelera o objetivo, com o custo. Números pela TACO. Fontes (G17): objetivo §5 e §7, pesquisa-treino-dieta e pesquisa recente; `meal-plan-seed.ts` (a versão atual, com acém), `listas-de-troca-seed.ts` e `marmita-domingo-seed.ts` só como fonte de ideia e formato, nunca de regra.
+- **Regras que o cardápio de verdade herda da revisão da E5 (2026-12-18):** proteína do dia dentro de `PROTEINA_G` (teto testado, não só o piso); todo alimento que muda no preparo tem `pronto` (a tela mostra o peso pronto, que é o que ela põe na balança; a compra conta cru); o lanche de segunda a sexta é depois do treino (item "lanche"); fruta no cardápio; semana das compras começa no domingo (`PERFIL.diaDasCompras`).
+- **Clima quente em tudo (pedido dela em 2026-11-09, reafirmado em 2026-12-18; o repo é público: escrever "clima quente", nunca a cidade).** O objetivo de 2026-12 não fala de clima, mas não revogou o kit de 2026-11 (memória `cabelo_clima_agua_2026_11`, commit b9f28d8 no app antigo): ele é fonte, com preço conferido de novo.
+  - Cabelo: calor, sol, umidade e maresia no guia (Task 8 já prevê); finalizador que segura em umidade (o kit tinha #todecacho Mix Verde como gel).
+  - Pele: protetor toque seco no rosto e reaplicação à tarde (o app antigo tinha às 15h30); protetor de corpo barato (o kit: Vagano/Sundown; rosto: Anasol ou Principia GL-01 como alternativa); acne nas costas e axila no clima úmido.
+  - Água: **decisão dela (2026-12-18): fica, com 3 litros por dia.** Vira item do dia (meta 3.000 ml em `perfil/objetivo/metas.ts`); a Task 23 não pode tirar o lembrete de água sem trocar por esse item.
+  - Comida: marmita sempre na bolsa gelada; fruta e comida que aguentam calor no lanche da rua; mais água no dia de treino.
 - **Produtos:** um por ingrediente, com `lugar: "mercado"` (suplemento pode ser `online`), `precoRef` de mercado local (sem nomear a cidade) e `atributo: "comida"`. O whey, se entrar, é comida e fica fora da verba de cuidado (G39).
 
 - [ ] **P1, asserções específicas** (em `comida.test.ts`; o piso por dia fica no `lista.test.ts`):
@@ -530,7 +541,7 @@ Segue o Protocolo de área, com `area = "comida"`.
   - toda fase com item de refeição tem cardápio, com proteína ≥ `PROTEINA_G[0]` todo dia;
   - a união dos `rodizio` dos jantares B tem 8 receitas distintas e o `rodizio` da sobremesa B tem 4;
   - nenhum dia, em A nem em B, tem dois itens de jantar (G25);
-  - todo ingrediente tem `gramas > 0` e `noPrato > 0` quando é cozido;
+  - todo ingrediente tem `gramas > 0`, e todo produto que muda no preparo tem `pronto` (o `noPrato` saiu na Task 5);
   - nenhum produto casa com `/óleo de soja|\bPTS\b/i` (G16); produto de suplemento tem o custo do mês na revisão;
   - o custo do mês (soma do `valor` dos itens de comida de `comprasDaSemana` em 4 semanas seguidas) é informado no markdown de revisão, não testado contra número.
 - [ ] **`lista.test.ts` (G15), no mesmo commit:**
@@ -737,6 +748,7 @@ Código, antes da Task 11 (conteúdo) e da Task 22 (planejador). Usa o perfil de
     - `seq = max(0, floor((min(hhmm) − p.inicioMin) / p.intervaloMin))`;
     - `dia` = dias desde uma âncora fixa de calendário, documentada no módulo (constante do motor, não data dela);
     - `idx = (dia * 3 + seq) % p.ordem.length`.
+    - **Implementado (Task 11c): vale a fórmula do contrato, `idx = (dia + seq) % p.ordem.length`.** O passo de 3 por dia repetia o começo de todo dia com `n` múltiplo de 3.
   - `<BlocoPosicao hoje agora>`: "Agora" e "Depois", cada um com o `titulo` da instrução e link por `rotaDoGuia(id)`. O planejador (Task 22) e o bloco usam o mesmo `intervaloMin`, pra o "Depois:" da notificação bater com a tela.
 
 - [ ] **Step 1: Testes** (com o exemplo; cada um com corpo, G42)
@@ -767,16 +779,16 @@ Segue o Protocolo de área, com `area = "gingado"`. Depende da Task 11 (posiçõ
   - `caminhada` (natural, sem passarela; pelve com desnível funcional: alongar o lado puxado e trabalhar o glúteo médio);
   - `sentar-com-presenca`, que **referencia** `sentar-tornozelos`, `sentar-pernas-cruzadas` e `sentar-de-lado` da Task 11, sem copiar o texto.
 - **Item `gingado-caminhada`:** depois do trabalho, seg–sex, durante o passeio dos cães. São 2 min de atenção à caminhada.
-- **Dança (G24: nenhum na Fundação; em todas as fases a partir da Construção, como [F2]):**
+- **Dança (decisão dela, 2026-12-18; substitui G24 "nenhum na Fundação"):** na Fundação, só um item opcional leve, "uma música, dia livre, sem cobrança" (não conta contra hábito nem nível, não gera atraso; sem sábado fixo, que é A/B); o atributo `danca` já está na Fundação desde a Task 3. Da Construção em diante, completo ([F2]):
   - item `rebolado` (resistência);
   - guia `uma-musica`.
 - **Fontes (G17):** objetivo (fio e §3), pesquisa recente e a memória `pelve_desnivel_funcional`; `sequences-seed.ts` e `postura-progression.ts` só como referência de formato.
 
 - [ ] **P1, asserções:**
   - `gingado.guias` contém os 3 ids de posição da Task 11 (por referência, sem instrução duplicada);
-  - `rebolado` em nenhum item da Fundação e em todas as fases a partir da Construção;
+  - `rebolado` em nenhum item da Fundação e em todas as fases a partir da Construção; na Fundação, de dança, só o item opcional;
   - a área Movimento tem os atributos `gingado` e `danca`.
-- [ ] **P7, pergunta da revisão:** a dança fica só a partir da Construção, ou entra já na Fundação como opcional? (pra ela; o padrão é [F2])
+- [ ] **P7, pergunta da revisão:** ~~a dança fica só a partir da Construção, ou entra já na Fundação como opcional?~~ Respondida por ela em 2026-12-18: entra já, opcional.
 
 ---
 

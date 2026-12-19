@@ -30,7 +30,7 @@ import { contarPraticasDaProgressao, contarPraticasFlex, contarPraticasPostura, 
 // v13: búlgaro com viés de glúteo; entra na quarta (entrega C, 2026-10-02).
 // v14: cardio-zona2 vale pra caminhada e pra esteira (dívida da entrega E, 2026-10-02).
 // v15: cardio leve pós-treino, acelerador da fase 1 (2026-11-04).
-// v16: catálogo da Smartfit Jardins (aparelhos novos, incrementos de polia e máquina; a flexora em pé é com caneleira, sem aparelho).
+// v16: catálogo da Smartfit (aparelhos novos, incrementos de polia e máquina; a flexora em pé é com caneleira, sem aparelho).
 // v17: explicação no formato fixo (execucao) em todo exercício e substituto do treino (2026-11-09).
 // v18: hip thrust na máquina descrito recostada (dizia "Sentada") e vídeos dos aparelhos da Smartfit (2026-11-10).
 export const EXERCISE_SEED_VERSION = 20;
@@ -48,7 +48,7 @@ export const EXERCISE_SEED_VERSION = 20;
 // v15: búlgaro com viés de glúteo; entra na quarta (entrega C, 2026-10-02).
 // v16: nota do búlgaro na quarta da Entrada diz com que peso começar (revisão final da entrega C).
 // v17: todo treino de déficit fecha com 15-20 min de cardio leve (2026-11-04).
-// v18: Smartfit Jardins em todos os ciclos — Entrada, adaptação, variação,
+// v18: Smartfit em todos os ciclos — Entrada, adaptação, variação,
 // hipertrofia, refinamento e manutenção com os aparelhos dela e substituto por item.
 // v19: a fase 1 vira a semana de 5 dias com aquecimento, preparação e alongamento
 // (variação e adaptação; quadríceps 17 e peito 13 por semana).

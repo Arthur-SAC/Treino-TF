@@ -84,7 +84,7 @@ export const ITENS_ESTILO: ItemEstilo[] = [
     degrau: 1,
     ordem: 5,
     nome: "Body splash ou colônia doce e floral leve",
-    praQue: "O cheiro de sair de casa. Leve, que não pesa no calor de Aracaju.",
+    praQue: "O cheiro de sair de casa. Leve, que não pesa no calor daqui.",
     cores: [],
     precoMin: 30,
     precoMax: 70,

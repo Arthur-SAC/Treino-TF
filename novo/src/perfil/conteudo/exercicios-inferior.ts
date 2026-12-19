@@ -94,6 +94,8 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       maisFacil: "Menos peso e a pausa do topo mais curta.",
       maisDificil: "Suba o peso ou segure 3 segundos no topo em toda repetição.",
     },
+    praVoces:
+      "O empurrar de quadril daqui é o mesmo do ritmo a duas: com força nele, a intensidade fica na sua mão e a lombar não cansa antes.",
   },
 
   "i-leg-press": {
@@ -333,6 +335,8 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       maisFacil: "Só a barra, sem anilha, ou um halter em cima do quadril.",
       maisDificil: "Anilha maior ou 3 segundos de pausa no topo.",
     },
+    praVoces:
+      "O mesmo empurrar de quadril da máquina, com mais carga: mais força ali é mais intensidade e mais resistência pra sustentar o ritmo a duas.",
   },
 
   "i-ponte-barra-chao": {

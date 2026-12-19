@@ -9,6 +9,7 @@ import { CATALOGO } from "@/catalogo";
 import { db } from "@/dados/banco";
 import { concluirSessao, criarSessao, gravarSerie } from "@/dados/sessoes";
 import { semPontoFinal } from "@/ui/texto";
+import { PERFIL } from "@perfil";
 
 beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -73,5 +74,24 @@ describe("tela do exercício", () => {
     const r1 = montar("/exercicio/elevacao-barra");
     (await screen.findByRole("button", { name: /voltar/i })).click();
     await waitFor(() => expect(r1.state.location.pathname).toBe("/"));
+  });
+});
+
+describe("tela do exercício sem 'pra vocês' (E6, Task 13, rodada 1: abre na academia)", () => {
+  it("exercício com praVoces: a tela não mostra o título da seção nem o texto", async () => {
+    const e = CATALOGO.exercicios.find((x) => x.id === "elevacao-maquina")!;
+    const instrucao = CATALOGO.instrucoes[e.instrucao];
+    const antes = instrucao.praVoces;
+    instrucao.praVoces = "Texto que fica em casa.";
+    try {
+      montar("/exercicio/elevacao-maquina");
+      expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe(e.nome);
+      expect(screen.getByText(instrucao.praRenderMais)).toBeInTheDocument();
+      expect(screen.queryByText("Texto que fica em casa.")).toBeNull();
+      expect(screen.queryByRole("heading", { name: PERFIL.textos.praVoces })).toBeNull();
+    } finally {
+      if (antes === undefined) delete instrucao.praVoces;
+      else instrucao.praVoces = antes;
+    }
   });
 });

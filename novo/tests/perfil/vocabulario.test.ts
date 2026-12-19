@@ -1,13 +1,16 @@
 import { PERFIL, type Academia, type Grupo, type IdMedida, type Periodo } from "@perfil";
 import type { Academia as AcademiaDoMotor, Grupo as GrupoDoMotor, IdMedida as IdMedidaDoMotor, Periodo as PeriodoDoMotor } from "@/catalogo/tipos";
 
-it("academias, medidas e grupos são os de antes", () => {
-  expectTypeOf<Academia>().toEqualTypeOf<"jardins" | "siqueira">();
+it("academias, medidas e grupos (com bíceps e tríceps desde a Task 4 da E6)", () => {
+  expectTypeOf<Academia>().toEqualTypeOf<"academia-1" | "academia-2">();
   expectTypeOf<IdMedida>().toEqualTypeOf<"peso" | "pescoco" | "ombro" | "busto" | "sobBusto" | "cinturaFina" | "cinturaUmbigo" | "quadril" | "coxaE" | "coxaD" | "bracoE" | "bracoD">();
   expectTypeOf<Grupo>().toEqualTypeOf<(typeof PERFIL.grupos)[number]>();
-  expectTypeOf<Grupo>().toEqualTypeOf<"gluteo" | "gluteo-medio" | "coxa" | "adutor" | "posterior" | "costas" | "peito" | "ombro-post" | "core" | "mobilidade">();
-  expect(PERFIL.grupos).toEqual(["gluteo", "gluteo-medio", "coxa", "adutor", "posterior", "costas", "peito", "ombro-post", "core", "mobilidade"]);
-  expect(PERFIL.academias).toEqual({ ids: ["jardins", "siqueira"], nomes: { jardins: "Jardins", siqueira: "Siqueira" }, padrao: "jardins" });
+  expectTypeOf<Grupo>().toEqualTypeOf<"gluteo" | "gluteo-medio" | "coxa" | "adutor" | "posterior" | "costas" | "peito" | "ombro-post" | "core" | "mobilidade" | "biceps" | "triceps">();
+  expect(PERFIL.grupos).toEqual(["gluteo", "gluteo-medio", "coxa", "adutor", "posterior", "costas", "peito", "ombro-post", "core", "mobilidade", "biceps", "triceps"]);
+  expect(PERFIL.academias).toEqual({
+    ids: ["academia-1", "academia-2"], nomes: { "academia-1": "Academia 1", "academia-2": "Academia 2" }, padrao: "academia-1",
+    renomeadas: { bbd7bd5a: "academia-1", "33b643ac": "academia-2" }, // os ids de antes, pelo resumo (o nome não fica em texto)
+  });
   expect([PERFIL.faseInicial, PERFIL.faseDaGrande, PERFIL.medidas.pesoCorporal]).toEqual(["fundacao", "preparacao", "peso"]);
   expect(PERFIL.medidas.ids).toEqual(["peso", "pescoco", "ombro", "busto", "sobBusto", "cinturaFina", "cinturaUmbigo", "quadril", "coxaE", "coxaD", "bracoE", "bracoD"]);
   expect(Object.entries(PERFIL.medidas.unidade).filter(([, u]) => u === "kg").map(([m]) => m)).toEqual(["peso"]);

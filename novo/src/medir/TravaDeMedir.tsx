@@ -44,7 +44,10 @@ function usePasseDoTreino(caminho: string, perguntar: boolean): boolean | undefi
   return passe?.caminho === caminho ? passe.pode : undefined;
 }
 
-/** Em volta do app inteiro: no dia de medir, tudo leva a /medir até ela medir ou adiar. */
+/** Ajustes fica aberto mesmo travado: é por lá que se restaura um backup num celular novo. */
+const SEMPRE_ABERTO = ["/ajustes"];
+
+/** Em volta do app inteiro: no dia de medir, tudo leva a /medir até ela medir ou adiar (menos Ajustes). */
 export function TravaDeMedir({ children }: { children: ReactNode }) {
   const situacao = useSituacaoDoDia();
   const { pathname } = useLocation();
@@ -66,7 +69,7 @@ export function TravaDeMedir({ children }: { children: ReactNode }) {
   const semResposta = naTela.current ? "app" : "espera";
   let decisao: "app" | "medir" | "espera";
   if (carregando) decisao = demorou ? "app" : semResposta;
-  else if (situacao.status === "livre" || passe === true) decisao = "app";
+  else if (situacao.status === "livre" || passe === true || SEMPRE_ABERTO.includes(pathname)) decisao = "app";
   else decisao = passe === false ? "medir" : semResposta;
   useEffect(() => {
     naTela.current = decisao === "app";

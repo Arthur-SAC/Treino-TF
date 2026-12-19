@@ -15,7 +15,7 @@ beforeEach(async () => {
 });
 
 async function treinoFeito(data: string, exercicio: Id, kg: number, reps: number, concluir = true): Promise<number> {
-  const id = await criarSessao("t", data, "jardins", 1);
+  const id = await criarSessao("t", data, "academia-1", 1);
   await gravarSerie(id, exercicio, 0, exercicio, { kg, reps, feitoEm: 2 });
   if (concluir) await concluirSessao(id, 3);
   return id;

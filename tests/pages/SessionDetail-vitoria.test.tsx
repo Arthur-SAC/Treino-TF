@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import { SessionDetail } from "../../src/pages/workout/SessionDetail";
@@ -46,6 +46,9 @@ async function abrirEFinalizar() {
 }
 
 beforeEach(async () => {
+  // Fim de semana não conta pra sequência: fixa numa quarta pra o teste não depender do dia em que roda.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 16, 10, 0));
   await db.exercises.put(mk("ponte", "Ponte"));
   await db.workoutTemplates.put({ ...tpl, exercises: tpl.exercises.map((e) => ({ ...e })) });
   await setSetting("sequenciaDesde", hojeISO());
@@ -53,6 +56,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   window.matchMedia = matchMediaOriginal;
+  vi.useRealTimers();
 });
 
 describe("SessionDetail — placa de vitória ao finalizar", () => {

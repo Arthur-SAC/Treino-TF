@@ -55,7 +55,7 @@ describe("buildShoppingList", () => {
 // ingrediente correspondente faz a lista de compras divergir da receita — erro
 // já cometido e pego na frente 1. A lista é o que ela leva pra feira; se o
 // atum não estiver nela, o patê não existe na quarta-feira.
-describe("a lista de compras acompanha o cardápio de Aracaju", () => {
+describe("a lista de compras acompanha o cardápio local", () => {
   it("traz os ingredientes que esta frente introduziu e não traz os que ela tirou", () => {
     const lista = buildShoppingList({ ...INITIAL_PLAN, id: 1 } as MealPlan).map((i) =>
       i.item.toLowerCase(),

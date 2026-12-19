@@ -68,7 +68,7 @@ describe("validarCatalogo", () => {
   });
 
   it("guia do atributo apontando pra instrução inexistente", () => {
-    const c = base(); c.atributos[0].guias = ["i-manha", "sumiu"];
+    const c = base(); c.atributos[0].guias = ["i-manha", "sumiu"]; c.instrucoes["i-manha"].titulo = "Chá sem pressa";
     expect(validarCatalogo(c)).toEqual(['Atributo "medida": guia "sumiu" não existe']);
   });
 
@@ -193,6 +193,18 @@ describe("validarCatalogo", () => {
       const e2 = validarCatalogo(comCriterio(calc({ tipo: "treinos-semana", minimo: 3, semanasSeguidas: 0 })));
       expect(e2).toContain('Critério "c1": treinos-semana precisa de mínimo ≥ 1 e semanas ≥ 1');
       expect(validarCatalogo(comCriterio(calc({ tipo: "treinos-semana", minimo: 3, semanasSeguidas: 4 })))).toEqual([]);
+    });
+    it("treinos-semana com `treinos` vazio ou com treino que não existe é rejeitado", () => {
+      const vazio = validarCatalogo(comCriterio(calc({ tipo: "treinos-semana", minimo: 3, semanasSeguidas: 4, treinos: [] })));
+      expect(vazio).toContain('Critério "c1": treinos-semana com lista de treinos vazia');
+      const fantasma = validarCatalogo(comCriterio(calc({ tipo: "treinos-semana", minimo: 3, semanasSeguidas: 4, treinos: ["nao-existe"] })));
+      expect(fantasma).toContain('Critério "c1": treino "nao-existe" não existe');
+    });
+
+    it("item opcional não pode ser o item de dias-feitos (opcional nunca cobra; E6, Task 12)", () => {
+      const c = comCriterio(calc({ tipo: "dias-feitos", item: "manha", dias: 1, janelaDias: 28 }));
+      c.itens[0].opcional = true;
+      expect(validarCatalogo(c)).toContain('Critério "c1": item "manha" é opcional e não conta como hábito');
     });
 
     it("variante em sábado e domingo é válida", () => {

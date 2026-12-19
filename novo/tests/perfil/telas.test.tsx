@@ -19,6 +19,7 @@ import { itensDoDia } from "@/rotina/do-dia";
 import { useConquistas } from "@/rotina/useConquistas";
 import { ICONES } from "@/ui/icones";
 import { semPontoFinal } from "@/ui/texto";
+import { textosParaDiscricao } from "../ui/ajuda";
 
 const SEGUNDA = new Date(2026, 11, 21, 9, 0, 0);
 const SABADO = new Date(2026, 11, 19, 9, 0, 0);
@@ -91,7 +92,7 @@ describe("Início dela", () => {
 });
 
 describe("sessão dela", () => {
-  it("/treino/inferior-a: 6 blocos com as preferidas na ordem e a Jardins pressionada", async () => {
+  it("/treino/inferior-a: 6 blocos com as preferidas na ordem e a Academia 1 pressionada", async () => {
     montar("/treino/inferior-a");
     await waitFor(() => expect(screen.getAllByRole("button", { name: /como fazer/ })).toHaveLength(6));
     const treino = PERFIL.catalogo.treinos.find((t) => t.id === "inferior-a")!;
@@ -99,7 +100,7 @@ describe("sessão dela", () => {
     const blocos = screen.getAllByTestId(/^bloco-/);
     expect(blocos).toHaveLength(6);
     expect(blocos.map((b) => within(b).getByRole("heading", { level: 2 }).textContent)).toEqual(treino.exercicios.map((p) => nome(p.exercicio)));
-    expect(screen.getByRole("button", { name: "Jardins" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Academia 1" })).toHaveAttribute("aria-pressed", "true");
   });
 });
 
@@ -133,7 +134,7 @@ describe("Início dela: conteúdo", () => {
     montar();
     expect(await screen.findByRole("button", { name: "Cintura, nível 1" })).toBeInTheDocument();
     const chips = screen.getAllByTestId("chip-atributo");
-    expect(chips).toHaveLength(19);
+    expect(chips).toHaveLength(19); // sem peito, voz e dança: da dança, na Fundação, só o item opcional (OBJETIVO §5)
     expect(within(chips[0]).getByRole("button")).toHaveAccessibleName("Cintura, nível 1");
     for (const c of chips) expect(c.querySelector("svg")).not.toBeNull();
   });
@@ -188,13 +189,13 @@ describe("Início dela: conteúdo", () => {
     expect(await screen.findByText("Cozinhar a dois")).toBeInTheDocument();
   });
 
-  it("'Mobilidade de quadril' abre com a instrução dela e os 3 cronômetros dos passos com espera", async () => {
+  it("'Mobilidade de quadril' abre com a instrução dela e os 4 cronômetros dos passos com espera", async () => {
     montar("/item/mobilidade-quadril");
     expect(await screen.findByRole("heading", { level: 1, name: "Mobilidade de quadril" })).toBeInTheDocument();
-    expect(screen.getByText("Abrir o quadril.")).toBeInTheDocument();
+    expect(screen.getByText(/^Abrir o quadril: a parte de dentro da coxa/)).toBeInTheDocument();
     const instrucao = PERFIL.catalogo.instrucoes[PERFIL.catalogo.itens.find((i) => i.id === "mobilidade-quadril")!.instrucao];
     expect(within(screen.getByRole("list", { name: "Resumo" })).getAllByRole("listitem")[0].textContent).toBe(semPontoFinal(instrucao.quanto));
-    expect(screen.getAllByRole("button", { name: "Iniciar cronômetro de 1:00" })).toHaveLength(3);
+    expect(screen.getAllByRole("button", { name: "Iniciar cronômetro de 1:00" })).toHaveLength(4);
   });
 });
 
@@ -209,11 +210,11 @@ describe("folhas dela: atributos e fases", () => {
     expect(within(linha).queryByRole("button")).toBeNull();
   });
 
-  it("Gingado: declarar 'Postura em pé no dia a dia' sobe pro Nv 2 e comemora ao fechar a folha", async () => {
+  it("Gingado: declarar 'Postura em pé e sentar com presença no dia a dia' sobe pro Nv 2 e comemora ao fechar a folha", async () => {
     montar();
     await userEvent.click(await screen.findByRole("button", { name: "Gingado, nível 1" }));
     const f = await screen.findByRole("dialog", { name: "Gingado" });
-    await userEvent.click(within(f).getByRole("button", { name: "Já cumpri: Postura em pé no dia a dia" }));
+    await userEvent.click(within(f).getByRole("button", { name: "Já cumpri: Postura em pé e sentar com presença no dia a dia" }));
     await userEvent.click(within(f).getByRole("button", { name: "Confirmar" }));
     await waitFor(async () => expect(await db.declaracoes.get("gingado-n2")).toEqual({ criterioId: "gingado-n2", em: "2026-12-21" }));
     expect(await within(f).findByText("Nível 2 de 3")).toBeInTheDocument();
@@ -277,6 +278,8 @@ describe("folhas dela: atributos e fases", () => {
 describe("discrição com o filtro dela (P8)", () => {
   const CAMINHOS = [
     "/", "/item/mobilidade-quadril", "/item/cafe", "/lista", "/lista?q=gluteo",
+    // E6 (Task 26): os blocos do item aberto e o guia com desenho, com o conteúdo dela.
+    "/item/almoco", "/item/luz-apagada", "/item/como-sentar", "/item/voz-tom", "/guia/i-joelho-na-parede",
     // A Lista dela (F23): cada área, as camadas fundas e as três abas da Compras.
     ...PERFIL.catalogo.areas.map((a) => `/lista/${a.id}`),
     "/lista/comida/fundacao/cardapio/sabado", "/lista/comida/fundacao/receitas/pizza-frigideira",
@@ -291,6 +294,12 @@ describe("discrição com o filtro dela (P8)", () => {
       await screen.findAllByRole("button", { name: /, nível \d+$/ });
     } else if (caminho.startsWith("/item/") && caminho !== "/item/nao-existe") {
       await screen.findByRole("button", { name: /^Marcar como feito/ });
+      // O bloco do alvo já no lugar (não a reserva): o texto dele também passa pela varredura.
+      const bloco = { "/item/almoco": "Almoço de hoje", "/item/luz-apagada": "Hora de deitar", "/item/como-sentar": "Na pausa", "/item/voz-tom": "Medidor de tom" }[caminho];
+      if (bloco) await screen.findByRole("region", { name: bloco });
+    } else if (caminho.startsWith("/guia/")) {
+      await screen.findByRole("heading", { level: 1 });
+      await screen.findByRole("img", { name: /^Desenho: / });
     } else if (caminho === "/lista") {
       await within(await screen.findByRole("link", { name: /^Compras/ })).findByText(/^\d+ ite/); // a fase e a contagem já no lugar
     } else if (caminho.startsWith("/lista?q=")) {
@@ -307,8 +316,11 @@ describe("discrição com o filtro dela (P8)", () => {
     } else if (caminho.includes("/mural/")) {
       await screen.findByRole("list", { name: "Pinos" });
     } else if (caminho.startsWith("/lista/")) {
-      await screen.findByRole("link", { name: /^‹/ });
-      await waitFor(() => expect(screen.queryAllByRole("listitem").length + screen.queryAllByText(/^Nada aqui/).length).toBeGreaterThan(0));
+      // Task 26 (pronto apertado): com o conteúdo dela, toda área tem a lista dela com itens; "Nada aqui" seria defeito.
+      const area = PERFIL.catalogo.areas.find((a) => caminho === `/lista/${a.id}`);
+      if (area) await within(await screen.findByRole("list", { name: area.nome })).findAllByRole("listitem");
+      else await screen.findByRole("link", { name: /^‹/ });
+      expect(screen.queryByText(/^Nada aqui/)).toBeNull();
     } else if (caminho === "/progresso") {
       await screen.findByRole("img", { name: /^Peso/ }); // KPIs, gráfico e card já com o histórico
     } else if (caminho === "/progresso/medidas") {
@@ -325,8 +337,7 @@ describe("discrição com o filtro dela (P8)", () => {
     }
   }
   const conferir = (onde: string) => {
-    const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-    for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), `${onde}: ${t}`).toBe(false);
+    for (const t of textosParaDiscricao()) expect(expoe(t), `${onde}: ${t}`).toBe(false);
   };
 
   it("a casca em cada rota de CAMINHOS (Início, item, Lista, camadas, Compras, Progresso, Ajustes), também com o toast aberto", async () => {

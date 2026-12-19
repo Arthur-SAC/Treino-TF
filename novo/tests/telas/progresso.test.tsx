@@ -9,6 +9,7 @@ vi.mock("@/rotina/data", async (original) => ({
   ...(await original<typeof import("@/rotina/data")>()),
   hojeISO: () => relogio.hoje,
   hojeDeMedir: () => relogio.hoje,
+  passouDaManha: () => false, // manhã: a abertura oferece o adiar
 }));
 vi.mock("@/ui/som", () => ({ tocarSom: vi.fn() }));
 
@@ -20,7 +21,7 @@ import { gravarMedicao, historico, semearPartida } from "@/dados/medicoes";
 import { diaMes } from "@/rotina/data";
 import { PERFIL } from "@perfil";
 import { Progresso } from "@/telas/Progresso";
-import { movimentoReduzido } from "../ui/ajuda";
+import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
 
 // Perfil de exemplo: massa 77, volta da cintura 93, volta do quadril 100; meta da primeira etapa 75.
 const MASSA = PERFIL.medidas.pesoCorporal;
@@ -181,8 +182,7 @@ describe("Progresso", () => {
     for (const caminho of ["/progresso", "/progresso/medidas"]) {
       const { unmount } = montar(caminho);
       await screen.findByText(caminho === "/progresso" ? "0,93" : "93 cm");
-      const nomes = Array.from(document.querySelectorAll("[aria-label]")).map((e) => e.getAttribute("aria-label") ?? "");
-      for (const t of [document.body.textContent ?? "", ...nomes]) expect(expoe(t), `${caminho}: ${t}`).toBe(false);
+      for (const t of textosParaDiscricao()) expect(expoe(t), `${caminho}: ${t}`).toBe(false);
       unmount();
     }
   });

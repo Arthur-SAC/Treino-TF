@@ -219,12 +219,12 @@ O jantar das 19h é a refeição pós-treino: proteína + carboidrato.
 A tela Hoje deve refletir exatamente esta ordem, com o passeio dos cães como item marcável entre o lanche e
 o treino.
 
-### C5. Comida fácil de Aracaju
+### C5. Comida fácil daqui
 
 Restrição declarada: **"sou preguiçosa"**. Todas as opções precisam passar no teste de ≤ 10 min de preparo
 ativo, ou zero preparo, ou vir de lote feito no domingo.
 
-O cardápio já foi localizado para Aracaju (cuscuz, macaxeira, peixe, jerimum, feijão de corda,
+O cardápio já foi localizado para o litoral (cuscuz, macaxeira, peixe, jerimum, feijão de corda,
 `MEAL_PLAN_VERSION=5`). O que falta é o filtro de **praticidade**. Revisar as variantes com este critério e
 priorizar:
 
@@ -265,7 +265,7 @@ O domingo já é "livre + marmita" na rotina. Passa a ser tratado explicitamente
 plano funcionar numa semana cansada. A lista de compras semanal que já existe deve derivar deste lote.
 
 Cozinhar de uma vez: frango desfiado, carne moída, feijão de corda, macaxeira cozida (congela bem), jerimum,
-arroz, ovos cozidos. Peixe fica para preparo na hora na air fryer (Aracaju, barato e fresco).
+arroz, ovos cozidos. Peixe fica para preparo na hora na air fryer (local, barato e fresco).
 
 ### Marcador de praticidade
 

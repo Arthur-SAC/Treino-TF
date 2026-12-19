@@ -218,6 +218,8 @@ export const INSTRUCOES_SUPERIOR: Record<Id, Instrucao> = {
       maisFacil: "Menos peso e volta mais curta.",
       maisDificil: "Suba o peso ou volte contando até três.",
     },
+    praVoces:
+      "Peito de cima e escápulas firmes seguram o seu peso nos braços por muito tempo sem o ombro cansar: perto, cara a cara, pelo tempo que vocês quiserem.",
   },
 
   "i-supino-inclinado-halteres": {
@@ -243,6 +245,8 @@ export const INSTRUCOES_SUPERIOR: Record<Id, Instrucao> = {
       maisFacil: "Halteres mais leves e descida mais curta.",
       maisDificil: "Halteres mais pesados ou desça contando até três.",
     },
+    praVoces:
+      "Peito de cima e escápulas firmes seguram o seu peso nos braços por muito tempo sem o ombro cansar: perto, cara a cara, pelo tempo que vocês quiserem.",
   },
 
   "i-crucifixo-polia-baixo": {

@@ -160,11 +160,12 @@ describe("useConquistas", () => {
     expect(await lerEstado(`comemorado:fase:${UM.id}`, null)).toBeNull();
   });
 
-  it("saindo da fase da grande não há média", async () => {
+  it("saindo da fase da grande não há média (chegando numa fase sem a marca de revisar)", async () => {
     const { result } = renderHook(() => useConquistas(CATALOGO, TRES.id, ctx(PREP_CUMPRIDA)));
     await waitFor(() => expect(result.current.mostrar?.tipo).toBe("grande"));
     act(() => result.current.visto());
-    act(() => result.current.comemorarFase(TRES, QUATRO));
+    // No exemplo, a fase depois da grande tem revisarAoChegar (ver revisar-ao-chegar.test.tsx): aqui, sem a marca.
+    act(() => result.current.comemorarFase(TRES, { ...QUATRO, revisarAoChegar: undefined }));
     await espera(50);
     expect(result.current.mostrar).toBeNull();
     expect(await lerEstado(`comemorado:fase:${TRES.id}`, null)).toBeNull();
@@ -286,5 +287,7 @@ describe("Avançar de fase no Início", () => {
     await espera(100);
     expect(screen.queryByText(/concluída/)).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
+    // A fase de chegada do exemplo tem revisarAoChegar: no lugar da média, só o aviso (G20).
+    expect(await screen.findByText(PERFIL.textos.revisarAoChegar!)).toBeInTheDocument();
   });
 });

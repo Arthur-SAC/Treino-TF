@@ -1,6 +1,6 @@
 import type { Academia, Id } from "../catalogo";
 import type { Serie, Sessao } from "../treino/tipos";
-import { cargasPorExercicio, treinosPorSemana } from "../treino/agregados";
+import { cargasPorExercicio, datasPorTreino, treinosPorSemana } from "../treino/agregados";
 import { db } from "./banco";
 
 function porPrescricaoEOrdem(a: Serie, b: Serie): number {
@@ -113,9 +113,10 @@ export async function ultimaVez(exercicio: Id): Promise<{ kg: number; reps: numb
 export async function dadosDeTreino(): Promise<{
   cargas: ReturnType<typeof cargasPorExercicio>;
   treinosPorSemana: Record<string, number>;
+  datasPorTreino: ReturnType<typeof datasPorTreino>;
 }> {
   return db.transaction("r", db.sessoes, db.series, async () => {
     const [sessoes, series] = await Promise.all([db.sessoes.toArray(), db.series.toArray()]);
-    return { cargas: cargasPorExercicio(sessoes, series), treinosPorSemana: treinosPorSemana(sessoes, series) };
+    return { cargas: cargasPorExercicio(sessoes, series), treinosPorSemana: treinosPorSemana(sessoes, series), datasPorTreino: datasPorTreino(sessoes, series) };
   });
 }

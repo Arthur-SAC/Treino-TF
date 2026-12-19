@@ -37,6 +37,27 @@ A E4 foi construída (contrato, entrada "E4 CONSTRUÍDA"). O que muda aqui:
 - **Dia de medir:** o dia de medir vira às 4h (`hojeDeMedir()` em `src/rotina/data.ts`); a trava, o adiar, `/medir` e a seção "Dia de medir" de Ajustes leem por ele. O lembrete de medir da E6 usa `proximaMedicao(hojeDeMedir())`. `TipoMedir = "pesagem" | "completo"`.
 - **Dívidas da E4 que caem aqui:** `definirPreferenciaSom` não devolve a promessa (falha ao gravar o som não avisa) e `montarBackup`/`serializarTabelas` ainda lançam com `Date`/`NaN` (só testes usam) → Task 5; memória do backup com anos de fotos e o teste manual do backup no Android → Task 7.
 
+## Ajuste pós-E6 (2026-12-18) — vale acima do texto das tasks
+
+A E6 foi construída (contrato, entrada "E6 CONSTRUÍDA"). O que a E7 herda:
+
+- **Publicar é só por squash:** o histórico da branch tem dado pessoal, então a Task 7 publica um commit único (como no `main` atual), nunca o histórico. **Antes de publicar, ela precisa responder a pergunta de privacidade:** limpar ou não os docs antigos que já estão públicos no `origin/main` e se reescreve o histórico (decisão dela, irreversível). Rodar também a varredura de dado pessoal (cidade, estado, bairro, nome de serviço, telefone, idade, renda) na árvore e nos docs do app novo; ela tem que dar vazio.
+- **Conferências no aparelho (Task 7, Step 6):**
+  - lembretes no APK: o seletor de hora do Android grava ao sair do campo (conferir que salva e reagenda), alarme exato ("Permitir horário exato"), canal `lembretes` (visibilidade privada na tela de bloqueio), permissão negada duas vezes (não abre as configurações sem mudança nativa), "Testar em 10 s", e a permissão `RECORD_AUDIO` no manifesto pro medidor de tom;
+  - medidor de tom com voz corrida de verdade (a precisão só se vê no aparelho); `AudioContext` criado depois do `await` (pode nascer suspenso no iOS; ela usa Android, só vale se isso mudar);
+  - toque invisível das alternativas do treino do dia: sobrepõe cerca de 12 px entre elas e não tem teste; tocar nas duas pontas de cada alternativa;
+  - âncora `#backup` com a seção de lembretes crescendo (reserva de 12rem, tamanho real ~40rem);
+  - a hora de PC e leitura em Ajustes com a tela aberta só atualiza na troca de noite ou do banco: marcar na mesma noite e conferir.
+- **Motor e dívidas que a E7 pega:**
+  - corrida blur × switch na mesma linha de `LinhaTipo` (e o rascunho que fica se salvar falhar);
+  - chaves `liberado:<data>` acumulam no banco (limpar as antigas);
+  - aviso do vite de chunk > 500 kB (o maior está em 627 kB; offline ok, precache 1039 KiB);
+  - o critério `leitura-n3` ainda diz "30 min antes de dormir" e a rampa dá 25 (alinhar o texto com `SONO_RAMPA.leituraMin`);
+  - temperos, fermento e canela fora da lista de compras;
+  - critério calculado com trava pra trocar o `pele-n2` declarado; `ItemRotina.nivelMin` e dias por nível (o gel da noite volta a ser item); lanche pré e pós-treino no mesmo bloco; produto "comprar a partir de"; reposição contada a partir da compra de outro produto; aviso com a conta da manutenção ao chegar na Construção;
+  - a Task 1 sobe os arquivos novos da E6 sem caso especial: `src/nativo/`, `publico-motor/sw-lembretes.js`, `src/rotina/{posicao,sono}.ts`, `src/dados/{lembretes,sono}.ts`, `src/telas/ajustes/SecaoLembretes.tsx`, `src/telas/blocos/` e os testes em `tests/nativo/`, `tests/perfil/` e `tests/telas/`; o banco é a v5 (`lembretes`), com backup.
+- **Verificação de partida:** `test:novo` 2231 + 2 pulados com a variável de guarda de dado pessoal; com `PUBLICAR=1`, 2221 + 14 pulados; `npm test` 1965; `build` e `build:novo` ok; precache de 18 entradas, 1039 KiB; `build.test` com `EXIGIR_BUILD` 6/6.
+
 ## Ajuste pós-E5 (2026-12-18) — vale acima do texto das tasks
 
 A E5 foi construída (contrato, entrada "E5 CONSTRUÍDA"). O que toca a E7:

@@ -1,7 +1,8 @@
+import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CATALOGO, type Catalogo, type Criterio, type Id, type RegraCalculada } from "../catalogo";
 import { PERFIL } from "@perfil";
-import type { ContextoAvaliacao } from "../rotina/niveis";
+import { nivelAtual, type ContextoAvaliacao } from "../rotina/niveis";
 import { somarDias } from "../rotina/data";
 import { db } from "./banco";
 import { ultimaMedicao } from "./medicoes";
@@ -35,11 +36,20 @@ export async function contextoAvaliacao(hoje: string): Promise<ContextoAvaliacao
   const declaracoes: Record<Id, string> = {};
   for (const d of await db.declaracoes.toArray()) if (conhecidos.has(d.criterioId)) declaracoes[d.criterioId] = d.em;
 
-  const { cargas, treinosPorSemana } = await dadosDeTreino();
-  return { hoje, medidas: { ...PERFIL.partida.medidas, ...(await ultimaMedicao()) }, cargas, treinosPorSemana, diasFeitos, declaracoes };
+  const { cargas, treinosPorSemana, datasPorTreino } = await dadosDeTreino();
+  return { hoje, medidas: { ...PERFIL.partida.medidas, ...(await ultimaMedicao()) }, cargas, treinosPorSemana, datasPorTreino, diasFeitos, declaracoes };
 }
 
 /** Indefinido enquanto carrega. */
 export function useContextoAvaliacao(hoje: string): ContextoAvaliacao | undefined {
   return useLiveQuery(() => contextoAvaliacao(hoje), [hoje]);
+}
+
+/**
+ * O nível atual de cada atributo do catálogo (a compra e a camada de produtos leem); indefinido enquanto carrega.
+ * Com `ativo` falso, não lê o banco (a tela que só às vezes precisa do nível não paga a leitura).
+ */
+export function useNiveisAtuais(hoje: string, ativo = true): Record<Id, number> | undefined {
+  const ctx = useLiveQuery(() => (ativo ? contextoAvaliacao(hoje) : undefined), [hoje, ativo]);
+  return useMemo(() => (ctx ? Object.fromEntries(CATALOGO.atributos.map((a) => [a.id, nivelAtual(a, ctx)])) : undefined), [ctx]);
 }
