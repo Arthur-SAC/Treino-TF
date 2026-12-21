@@ -1,4 +1,5 @@
 import type { Fatia } from "@/catalogo/juntar";
+import { naFilaDoCuidado } from "./compra-cuidado";
 import type { Id, Instrucao, ItemRotina, Periodo, Produto } from "@/catalogo/tipos";
 import { CABELO_PRAZO_MESES as PRAZO } from "../objetivo/metas";
 
@@ -10,6 +11,10 @@ import { CABELO_PRAZO_MESES as PRAZO } from "../objetivo/metas";
 //   cacheado no calor úmido (gel de fixação forte no cabelo encharcado; menos umectante e óleo com ar abafado).
 // - Lavar seg/qua/sex (dias de treino de baixo, os que mais suam) e domingo (com a máscara); ter/qui só reativar.
 // - Marca mora no texto da instrução; o rótulo visível é neutro.
+// - Caspa e ressecamento do couro (OBJETIVO §11, 2026-12-21): shampoo de cetoconazol 2% no lugar do shampoo comum na
+//   lavagem de segunda e de sexta, só no couro, 3 a 5 min, por 4 semanas; depois, manutenção só na segunda (bula do
+//   cetoconazol shampoo: 2×/semana por 2 a 4 semanas, depois 1× a cada 1 ou 2 semanas). Preço: Cimed genérico 100 ml
+//   R$ 15,19 (Drogasil e Pacheco, 2026-12-21). Não muda os dias de lavar.
 // - Creme de pentear é opcional até o cabelo crescer (rodada 1, verba): a máscara enxaguada pela metade faz de leave-in.
 
 const TODO = [0, 1, 2, 3, 4, 5, 6];
@@ -35,7 +40,7 @@ export const INSTRUCOES_CABELO: Record<Id, Instrucao> = {
       "Segunda, quarta e sexta depois do treino, e domingo. Na terça e quinta, depois do treino, só molhe e reative o cacho com um pouco de máscara.",
     passos: [
       "Molhe bem o cabelo com água fria ou morna.",
-      "Ponha o shampoo só no couro e massageie com a ponta dos dedos, sem unha.",
+      "Ponha o shampoo só no couro e massageie com a ponta dos dedos, sem unha. Na segunda e na sexta, use o shampoo anticaspa no lugar dele e deixe agir no couro enquanto conta 4 min.",
       "Enxágue: a espuma que escorre já limpa o comprimento.",
       "Passe uma mão de máscara do meio às pontas, como condicionador.",
       "Desembarace com os dedos, de baixo pra cima.",
@@ -49,9 +54,9 @@ export const INSTRUCOES_CABELO: Record<Id, Instrucao> = {
       "Deixe secar sem mexer até o gel formar uma casquinha.",
       "Seco, amasse de leve com as mãos pra quebrar a casquinha.",
     ],
-    esperas: [{ passo: 8, segundos: 60 }],
+    esperas: [{ passo: 1, segundos: 240 }, { passo: 8, segundos: 60 }],
     praRenderMais:
-      "Na umidade, quem segura o cacho é o gel de fixação forte no cabelo encharcado: creme sozinho incha com o ar abafado. Em dia muito úmido, mais gel e menos máscara no fio; sem óleo puro.",
+      "Caspa e couro que coça: o shampoo de cetoconazol 2% na segunda e na sexta por 4 semanas; depois, só na segunda, pra não voltar. Se a caspa voltar, mais 4 semanas de duas vezes. Ele resseca um pouco: só no couro, e a máscara no comprimento como sempre. Na umidade, quem segura o cacho é o gel de fixação forte no cabelo encharcado: creme sozinho incha com o ar abafado. Em dia muito úmido, mais gel e menos máscara no fio; sem óleo puro.",
     comoSaberSeEstaCerto:
       "Seco, o cacho fica definido e solto ao toque, sem frizz por cima no fim do dia. Ficou duro: faltou amassar. Arrepiou: faltou gel ou o cabelo já estava secando.",
     errosComuns: [
@@ -181,7 +186,7 @@ export const INSTRUCOES_CABELO: Record<Id, Instrucao> = {
   "p-shampoo": {
     titulo: "Shampoo: qual comprar",
     praQueServe: "Limpar suor e oleosidade do couro 4 vezes por semana sem ressecar o cacho.",
-    quanto: "Um frasco de 300 a 350 ml dura uns 2 meses, só no couro.",
+    quanto: "Um frasco de 300 a 350 ml dura uns 2 meses, só no couro. Entra na Compras no 4º mês, pra caber na verba: até lá, use o que tiver em casa.",
     passos: [
       "Serve um shampoo de mercado pra cacheados ou suave, na faixa barata: Novex, Seda ou Elseve.",
       "Leve o frasco maior quando a diferença de preço for pequena.",
@@ -191,14 +196,34 @@ export const INSTRUCOES_CABELO: Record<Id, Instrucao> = {
     errosComuns: ["Shampoo antirresíduo toda lavagem: resseca o cacho."],
     adaptar: {
       maisFacil: "Acabou no meio da semana: lave só com a máscara até comprar.",
-      maisDificil: "Se o couro coçar e soltar caspa, pergunte na farmácia pelo shampoo de cetoconazol 2%, duas vezes por semana.",
+      maisDificil: "Caspa: na segunda e na sexta, o shampoo anticaspa entra no lugar deste (item Lavar o cabelo).",
+    },
+  },
+  "p-shampoo-anticaspa": {
+    titulo: "Shampoo anticaspa: qual comprar",
+    praQueServe: "Shampoo de cetoconazol 2%: trata o fungo que faz a caspa e a coceira do couro. É remédio de farmácia, sem receita.",
+    quanto: "Um frasco de 100 ml dura uns 3 meses e meio: duas lavagens por semana no primeiro mês, depois uma.",
+    passos: [
+      "No balcão, peça cetoconazol shampoo 2%, genérico, 100 ml: o da Cimed sai perto de R$ 15.",
+      "Confira no rótulo: 20 mg/ml é o mesmo que 2%.",
+      "Não leve o de uso veterinário, que aparece na mesma busca.",
+    ],
+    praRenderMais: "O preço do mesmo genérico varia mais que o dobro de uma farmácia pra outra: compare.",
+    comoSaberSeEstaCerto: "Em 2 a 4 semanas o couro para de coçar e as escamas brancas somem.",
+    errosComuns: [
+      "Passar no comprimento: resseca o cacho.",
+      "Enxaguar logo: precisa de 3 a 5 min no couro.",
+    ],
+    adaptar: {
+      maisFacil: "Esqueceu na sexta: use na lavagem de domingo.",
+      maisDificil: "Caspa que não melhora em 4 semanas, ou couro vermelho e ferido: dermatologista pelo SUS.",
     },
   },
   "p-mascara-cabelo": {
     titulo: "Máscara: qual comprar",
     praQueServe:
       "Um pote grande de creme de tratamento pra cacheados faz as vezes de condicionador e de leave-in nas lavagens e de máscara no domingo: um produto no lugar de três.",
-    quanto: "Um pote de 1 kg dura uns 3 meses.",
+    quanto: "Um pote de 1 kg dura uns 3 meses. Entra na Compras no 2º mês: até lá, o condicionador que tiver em casa.",
     passos: [
       "A referência é o creme de tratamento Novex Meus Cachos, pote de 1 kg.",
       "Se faltar, serve a máscara Elseve ou outro creme de tratamento de 1 kg pra cacheados.",
@@ -215,7 +240,7 @@ export const INSTRUCOES_CABELO: Record<Id, Instrucao> = {
     titulo: "Finalizador: qual comprar",
     praQueServe:
       "O gel de fixação forte é a capa do cacho contra a umidade e a maresia. É o produto que mais muda o resultado no calor.",
-    quanto: "Um pote de 550 g dura uns 2 meses e meio com o cabelo curto.",
+    quanto: "Um pote de 550 g dura uns 2 meses e meio com o cabelo curto. Entra na Compras no 3º mês: até lá, o creme ou gel que tiver em casa.",
     passos: [
       "A referência é a gelatina Salon Line #todecacho Mix Verde (Super Definição), 550 g.",
       "Se faltar, serve outra gelatina #todecacho de fixação forte ou a Lola Meu Cacho Minha Vida.",
@@ -262,10 +287,12 @@ export const PRODUTOS_CABELO: Produto[] = [
   cabelo("mascara-cabelo", "Máscara", "mercado", 30, "pote 1 kg", 90),
   cabelo("finalizador", "Finalizador", "mercado", 28, "pote 550 g", 75),
   cabelo("touca-cetim", "Touca", "online", 15, "unidade"),
+  // 2 lavagens/semana × ~5 ml no 1º mês (40 ml) + 1/semana depois (60 ml ≈ 12 semanas) ≈ 110 dias.
+  cabelo("shampoo-anticaspa", "Shampoo anticaspa", "farmacia", 15, "frasco 100 ml", 110),
 ];
 
 export const CABELO = {
   itens: ITENS_CABELO,
   instrucoes: INSTRUCOES_CABELO,
-  produtos: PRODUTOS_CABELO,
+  produtos: naFilaDoCuidado(PRODUTOS_CABELO),
 } satisfies Fatia;

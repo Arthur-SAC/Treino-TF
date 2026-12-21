@@ -6,7 +6,7 @@ import { diaSemana, somarDias } from "@/rotina/data";
 import { ANCORA_PADRAO } from "@/rotina/fim-de-semana";
 import { PERFIL } from "@perfil";
 import { FATIAS } from "@/perfil/conteudo/index";
-import { AGUA_ML_DIA, CREATINA_G, KCAL_DIA, KCAL_DIA_POR_FASE, PROTEINA_G, VITAMINA_D_UI_SEMANA } from "@/perfil/objetivo/metas";
+import { AGUA_ML_DIA, CREATINA_G, KCAL_DIA, KCAL_DIA_POR_FASE, PROTEINA_G, VITAMINA_D_UI_SEMANA, VOZ_MIN_DIA } from "@/perfil/objetivo/metas";
 import { comprasDaSemana } from "@/lista/compras";
 import { pesoCru, pesoDePesar } from "@/telas/lista/Receita";
 import { custoDaComida } from "./comida-custo";
@@ -100,18 +100,52 @@ describe("comida dela (E6, Task 6)", () => {
     expect(itemDe("cozinhar")).toMatchObject({ variante: "B", dias: [0, 6], alvo: { tipo: "refeicao", momento: "jantar" } });
   });
 
-  it("lanche antes do treino de segunda a sexta (item e refeição), sem cozinha; lanche de proteína depois", () => {
-    expect(itemDe("lanche-pre")).toMatchObject({ dias: [1, 2, 3, 4, 5], alvo: { tipo: "refeicao", momento: "lanche" } });
+  // Decisão dela, 2026-12-21: o lanche antes do treino é no carro, cuscuz + banana (vergonha de comer no fim do
+  // expediente). Antes: pão com banana, no período do trabalho, com "não no estacionamento".
+  it("lanche antes do treino de segunda a sexta (item e refeição), no carro, cuscuz + banana; lanche de proteína depois", () => {
+    expect(itemDe("lanche-pre")).toMatchObject({
+      dias: [1, 2, 3, 4, 5], periodo: "depois-trabalho", alvo: { tipo: "refeicao", momento: "lanche" },
+    });
+    expect(itemDe("lanche-pre").resumo).toMatch(/carro/);
     const pre = cardapio("fundacao").refeicoes.find((r) => r.id === "lanche-pre")!;
     expect(pre.dias).toEqual([1, 2, 3, 4, 5]);
     const receita = CATALOGO.receitas.find((x) => x.id === pre.receita)!;
-    // Aguenta o calor na bolsa: nada que precise de geladeira nem de fogo.
-    expect(receita.ingredientes.map((i) => i.produto).sort()).toEqual(["banana", "pao-forma"]);
+    expect(receita.id).toBe("cuscuz-banana");
+    // Sem fogo na hora: o cuscuz pronto do lote e a banana inteira.
+    expect(receita.ingredientes.map((i) => i.produto).sort()).toEqual(["banana", "flocao"]);
+    const ins = CATALOGO.instrucoes["lanche-pre"];
+    const texto = JSON.stringify(ins);
+    expect(texto).toMatch(/carro/);
+    expect(texto).not.toMatch(/estacionamento|pão/i);
+    expect(ins.quanto).toMatch(/carro/);
     for (const dia of [1, 2, 3, 4, 5]) {
       const pos = cardapio("fundacao").refeicoes.filter((r) => r.momento === "lanche" && r.dias.includes(dia) && r.id !== "lanche-pre");
       expect(pos.length, `dia ${dia}`).toBe(1);
       expect(CATALOGO.receitas.find((x) => x.id === pos[0].receita)!.proteinaPorcao, `dia ${dia}`).toBeGreaterThanOrEqual(25);
     }
+  });
+
+  // OBJETIVO §9 (2026-12-10): "no final de semana um café mais elaborado", dentro do teto. Antes, o domingo e o sábado A
+  // repetiam o cuscuz dos dias úteis e o sábado B só somava frango.
+  it("café de fim de semana caprichado: nunca o dos dias úteis, e sábado e domingo diferentes, em toda fase, em A e em B", () => {
+    for (const k of CATALOGO.cardapios) {
+      const cafeDe = (dia: number, v: "A" | "B") =>
+        k.refeicoes.filter((r) => r.momento === "cafe" && r.dias.includes(dia) && (r.fimDeSemana ?? v) === v).map((r) => r.receita);
+      const util = cafeDe(1, "A");
+      for (const v of ["A", "B"] as const) {
+        const [sab, dom] = [cafeDe(6, v), cafeDe(0, v)];
+        expect([sab.length, dom.length], `${k.fase} ${v}`).toEqual([1, 1]);
+        expect(sab[0], `${k.fase} sábado ${v}`).not.toBe(util[0]);
+        expect(dom[0], `${k.fase} domingo ${v}`).not.toBe(util[0]);
+        expect(sab[0], `${k.fase} ${v}`).not.toBe(dom[0]);
+      }
+    }
+    // a panqueca e o cuscuz recheado: sem óleo, na frigideira antiaderente ou na cuscuzeira
+    const passos = (id: string) => CATALOGO.receitas.find((r) => r.id === id)!.passos.join(" ");
+    expect(passos("cafe-panqueca")).toMatch(/antiaderente, sem óleo/);
+    expect(passos("cafe-cuscuz-queijo")).toMatch(/cuscuzeira/);
+    // a instrução do café avisa que o fim de semana tem o café caprichado
+    expect(CATALOGO.instrucoes.cafe.passos.join(" ")).toMatch(/sábado e no domingo/);
   });
 
   it("água: item de todo dia com a meta de metas.ts, e os lembretes de água e lanche ligados e apontando pros itens", () => {
@@ -124,6 +158,18 @@ describe("comida dela (E6, Task 6)", () => {
     expect(L.padrao.porTipo.beber.ligado && L.padrao.porTipo.lanchar.ligado).toBe(true);
     expect(L.padrao.porTipo.lanchar.hora).toMatch(/^\d\d:\d\d$/);
     expect(L.horaPorDia?.lanchar?.[5]).toMatch(/^\d\d:\d\d$/);
+    // O lanche é no carro: o lembrete nunca toca no expediente (a pausa acaba na saída) e vem antes do lembrete do treino.
+    const seg = { lanche: L.padrao.porTipo.lanchar.hora!, saida: L.pausa.fim, treino: L.padrao.porTipo.treino.hora! };
+    const sex = { lanche: L.horaPorDia!.lanchar![5]!, saida: L.pausa.fimPorDia![5]!, treino: L.horaPorDia!.treino![5]! };
+    for (const [dia, h] of Object.entries({ seg, sex })) {
+      expect(h.lanche >= h.saida, `${dia}: lanche ${h.lanche} antes da saída ${h.saida}`).toBe(true);
+      expect(h.lanche < h.treino, `${dia}: lanche ${h.lanche} depois do treino ${h.treino}`).toBe(true);
+    }
+    // seg–qui: lanche → voz no carro parado (até VOZ_MIN_DIA[1] min, uns 10 min pro lanche) → treino (revisão do lote 4).
+    // Na sexta não tem voz.
+    const min = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+    expect(min(seg.treino) - min(seg.lanche)).toBeGreaterThanOrEqual(10 + VOZ_MIN_DIA[1]);
+    expect(CATALOGO.itens.filter((i) => i.atributo === "voz").every((i) => !i.dias.includes(5))).toBe(true);
     // Janela da água no fim de semana (sem expediente): decidida aqui, até o fim da tarde.
     expect(L.pausa.fimPorDia?.[0]).toBe(L.pausa.fimPorDia?.[6]);
   });
@@ -185,8 +231,10 @@ describe("comida dela (E6, Task 6)", () => {
   it("creatina: item de todo dia com a dose de metas.ts, no café (entra na compra) e com o aviso da água na balança", () => {
     expect(itemDe("creatina").dias).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(itemDe("creatina").resumo).toContain(`${CREATINA_G} g`);
-    for (const id of ["cafe-cuscuz", "cafe-frango"]) {
-      expect(CATALOGO.receitas.find((r) => r.id === id)!.ingredientes).toContainEqual({ produto: "creatina", gramas: CREATINA_G });
+    const cafes = new Set(CATALOGO.cardapios.flatMap((k) => k.refeicoes.filter((r) => r.momento === "cafe").flatMap((r) => r.rodizio ?? [r.receita!])));
+    expect([...cafes].sort()).toEqual(["cafe-cuscuz", "cafe-cuscuz-queijo", "cafe-frango", "cafe-panqueca"]);
+    for (const id of cafes) {
+      expect(CATALOGO.receitas.find((r) => r.id === id)!.ingredientes, id).toContainEqual({ produto: "creatina", gramas: CREATINA_G });
     }
     expect(CATALOGO.instrucoes.creatina.comoSaberSeEstaCerto).toMatch(/água/);
   });

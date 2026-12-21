@@ -6,12 +6,14 @@ import type { ItemRotina } from "@/catalogo/tipos";
 import { validarPerfil } from "@/catalogo/validar";
 import { expoe, PERFIL } from "@perfil";
 import { FATIAS } from "@/perfil/conteudo/index";
-import { VOZ_HZ } from "@/perfil/objetivo/metas";
+import { VOZ_HZ, VOZ_MIN_DIA } from "@/perfil/objetivo/metas";
 import { HA_PROIBIDOS, quantosProibidos, rotulosDaFatia } from "../proibidos";
 
-// E6, Task 21: a voz. O hormônio não muda a voz, é treino ([F2]: nada na Fundação, tudo da Construção em diante).
-// Três itens curtos em casa (aquecer, cantarolar no tom com o medidor, ler em voz alta) e dois guias (ressonância e
-// leveza; da leitura pra conversa). A faixa do medidor vem de VOZ_HZ por template.
+// E6, Task 21: a voz. O hormônio não muda a voz, é treino. Decisão dela, 2026-12-21: JÁ NA FUNDAÇÃO (antes o teste
+// travava o contrário: nada na Fundação), no carro parado, logo depois do lanche de antes do treino, 5–10 min
+// (VOZ_MIN_DIA), com o medidor: no carro, onde há privacidade (antes o teste exigia "em casa").
+// Três itens curtos (aquecer, cantarolar no tom com o medidor, ler em voz alta) e dois guias (ressonância e leveza; da
+// leitura pra conversa). A faixa do medidor vem de VOZ_HZ por template.
 
 const F = FATIAS.voz as { itens: ItemRotina[]; instrucoes: typeof CATALOGO.instrucoes };
 const ITENS = ["voz-aquecimento", "voz-tom", "voz-leitura"];
@@ -25,29 +27,32 @@ const texto = (id: string) => {
   return [i.titulo ?? "", i.praQueServe, i.quanto, ...i.passos, i.praRenderMais, i.comoSaberSeEstaCerto, ...i.errosComuns, i.adaptar.maisFacil, i.adaptar.maisDificil, i.praVoces ?? ""].join(" ");
 };
 const FONTE = readFileSync(join(__dirname, "../../../src/perfil/conteudo/voz.ts"), "utf8");
-const fase = (id: string) => CATALOGO.fases.find((f) => f.id === id)!;
-const DEPOIS = ["construcao", "preparacao", "adaptacao", "forma", "manutencao"];
 
 describe("voz (E6, Task 21)", () => {
   it("nenhum erro do perfil cita um id da área (G29)", () => {
     expect(validarPerfil(PERFIL).filter((e) => idsDaArea.some((id) => e.includes(`"${id}"`)))).toEqual([]);
   });
 
-  it("três itens de voz: nenhum na Fundação, os três em todas as fases a partir da Construção", () => {
+  it("três itens de voz em todas as fases, já na Fundação, com o atributo Voz (decisão dela, 2026-12-21)", () => {
     expect(ids(F.itens)).toEqual(ITENS);
-    for (const id of ITENS) expect(fase("fundacao").itens, id).not.toContain(id);
-    expect(fase("fundacao").itens.some((id) => item(id)?.atributo === "voz")).toBe(false);
-    for (const f of DEPOIS) for (const id of ITENS) expect(fase(f).itens, `${f} ${id}`).toContain(id);
+    for (const f of CATALOGO.fases) {
+      for (const id of ITENS) expect(f.itens, `${f.id} ${id}`).toContain(id);
+      expect(f.atributos, f.id).toContain("voz");
+    }
   });
 
-  it("voz-tom abre o medidor (alvo tom); itens curtos, em casa, de segunda a quinta, sem sexta nem fim de semana", () => {
+  it("voz-tom abre o medidor (alvo tom); itens curtos, no carro parado, de segunda a quinta, sem sexta nem fim de semana", () => {
     expect(item("voz-tom")!.alvo?.tipo).toBe("tom");
     for (const id of ITENS) {
       const i = item(id)!;
       expect(i, id).toMatchObject({ atributo: "voz", instrucao: id, periodo: "depois-trabalho" });
       expect(i.dias.every((d) => d >= 1 && d <= 4), id).toBe(true);
-      expect(texto(id), id).toMatch(/[Ee]m casa/);
+      expect(ins(id).quanto, id).toMatch(/carro parado/);
+      expect(ins(id).quanto, id).toMatch(/depois do lanche/);
+      expect(texto(id), id).not.toMatch(/[Ee]m casa|falar alto/);
     }
+    // nunca dirigindo com o medidor
+    expect(ins("voz-tom").quanto).toMatch(/andando, nada de medidor/);
     // o N2 conta 3 vezes por semana: os itens diários ficam em 4 dias, com folga pra uma noite ruim
     expect(item("voz-tom")!.dias.length).toBeGreaterThan(3);
   });
@@ -67,8 +72,15 @@ describe("voz (E6, Task 21)", () => {
     }
   });
 
-  it("rodada 1: canto à vontade em casa; o microfone para antes de gravar (o medidor desliga com o app no fundo); conversa ao vivo ou em chamada", () => {
-    for (const id of ITENS) expect(ins(id).quanto, id).toContain("num canto onde você fique à vontade pra falar alto");
+  it("os minutos do dia vêm de VOZ_MIN_DIA e batem com a soma dos itens (2 + 3 nos 4 dias; + 5 na leitura)", () => {
+    expect(VOZ_MIN_DIA).toEqual([5, 10]);
+    expect(ins("voz-aquecimento").quanto).toContain(`${VOZ_MIN_DIA[0]} min no dia, e ${VOZ_MIN_DIA[1]} nos dias da leitura`);
+    const min = (id: string) => Number(/^(\d+) min/.exec(ins(id).quanto)?.[1]);
+    expect(min("voz-aquecimento") + min("voz-tom")).toBe(VOZ_MIN_DIA[0]);
+    expect(min("voz-aquecimento") + min("voz-tom") + min("voz-leitura")).toBe(VOZ_MIN_DIA[1]);
+  });
+
+  it("rodada 1: o microfone para antes de gravar (o medidor desliga com o app no fundo); conversa ao vivo ou em chamada, sem 'em casa'", () => {
     const p = ins("voz-leitura").passos;
     const parar = p.findIndex((x) => x.includes("Parar microfone"));
     const gravar = p.findIndex((x) => x.startsWith("Grave no celular"));
@@ -76,7 +88,7 @@ describe("voz (E6, Task 21)", () => {
     expect(parar).toBeLessThan(gravar);
     expect(p.at(-1)).toMatch(/^Ouça a gravação/);
     expect(texto("voz-conversa")).toMatch(/ao vivo ou numa chamada/);
-    expect(texto("voz-conversa")).not.toMatch(/alguém de casa|confiança em casa/);
+    expect(texto("voz-conversa")).not.toMatch(/alguém de casa|confiança em casa|em casa/);
   });
 
   it("o voz-n2 conta o Cantarolar (dias-feitos), não é declarado", () => {

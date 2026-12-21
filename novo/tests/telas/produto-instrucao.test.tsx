@@ -9,6 +9,8 @@ import { TelaCamada } from "@/telas/Camada";
 import { CATALOGO } from "@/catalogo";
 import { db } from "@/dados/banco";
 import { declarar } from "@/dados/declaracoes";
+import { gravarEstado } from "@/dados/estado";
+import { aceitarNivel, chaveNivelAceito } from "@/dados/niveis";
 import { semPontoFinal } from "@/ui/texto";
 import { expoe } from "@/catalogo";
 import { movimentoReduzido, textosParaDiscricao } from "../ui/ajuda";
@@ -100,8 +102,16 @@ describe("camada de produtos e Compras com o nível", () => {
     expect(esfoliante.querySelector("[data-reserva-resumo]")).toBeNull();
   });
 
-  it("com o atributo no nível, a linha reservada vira 'Na compra desde o nível 2' (Task 26: a lista não encolhe)", async () => {
+  it("critério cumprido sem aceite: o produto do nível 2 continua 'A partir do nível 2'", async () => {
     await declarar("ritmo-n2", "2026-12-10");
+    montar(PRODUTOS);
+    const esfoliante = within(await screen.findByRole("list", { name: "Produtos" })).getByRole("link", { name: /Esfoliante/ });
+    await waitFor(() => expect(esfoliante).toHaveTextContent("A partir do nível 2"));
+  });
+
+  it("com o nível aceito, a linha reservada vira 'Na compra desde o nível 2' (Task 26: a lista não encolhe)", async () => {
+    await declarar("ritmo-n2", "2026-12-10");
+    await gravarEstado(chaveNivelAceito("ritmo"), 2);
     montar(PRODUTOS);
     const lista = await screen.findByRole("list", { name: "Produtos" });
     const esfoliante = within(lista).getByRole("link", { name: /Esfoliante/ });
@@ -111,12 +121,14 @@ describe("camada de produtos e Compras com o nível", () => {
     expect(esfoliante).not.toHaveTextContent("A partir do nível");
   });
 
-  it("Compras passa o nível atual de cada atributo e esconde o produto acima do nível", async () => {
+  it("Compras usa o nível ACEITO: critério cumprido não basta; aceitar põe o produto na compra, sem recarregar", async () => {
     montar("/lista/compras?lugar=farmacia");
     expect(await screen.findByRole("checkbox", { name: "Loção" })).toBeInTheDocument();
     expect(screen.queryByRole("checkbox", { name: "Esfoliante" })).toBeNull();
-    // subiu de nível (a folha do atributo declara): o esfoliante entra na compra, sem recarregar
     await declarar("ritmo-n2", "2026-12-14");
+    await new Promise((r) => setTimeout(r, 100));
+    expect(screen.queryByRole("checkbox", { name: "Esfoliante" })).toBeNull();
+    await aceitarNivel("ritmo", 2);
     expect(await screen.findByRole("checkbox", { name: "Esfoliante" })).toBeInTheDocument();
   });
 });

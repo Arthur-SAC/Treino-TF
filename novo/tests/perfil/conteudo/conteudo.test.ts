@@ -7,7 +7,7 @@ import { HA_PROIBIDOS, quantosProibidos, rotulosDaFatia } from "../proibidos";
 
 // E6, Task 18: criar conteúdo e jogos. Identidade visual (domingo, até 1 h; o N2 é ela pronta), gravar (domingo) e
 // postar (sexta, antes da noite livre) aparecem como opcionais: são sonho dela fora do trabalho e
-// a cobrança atrapalharia o prazer. O guia do gameplay é o N4. Discrição: avatar desenhado e nada que mostre a casa.
+// a cobrança atrapalharia o prazer. O guia do gameplay é o N4. Rosto e voz (decisão dela, 2026-12-21); nada que mostre a casa.
 
 const F = FATIAS.conteudo;
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -34,12 +34,18 @@ describe("conteúdo e jogos (E6, Task 18)", () => {
     for (const f of CATALOGO.fases) for (const id of ids(F.itens)) expect(f.itens, `${f.id} ${id}`).toContain(id);
   });
 
-  it("até 1 h na identidade visual, ligada ao desenho; avatar pra postar sem mostrar rosto nem casa", () => {
+  it("até 1 h na identidade visual, ligada ao desenho; rosto e voz dela, a casa fora", () => {
     const t = texto("identidade-visual");
     expect(ins("identidade-visual").quanto).toMatch(/1 h/);
     expect(t).toMatch(/desenho/);
-    expect(t).toMatch(/avatar/);
-    expect(t).toMatch(/sem mostrar o rosto/);
+    expect(t).toMatch(/rosto e a sua voz/);
+    expect(t).toMatch(/fundo neutro/);
+    // antes o app sugeria avatar pra esconder o rosto; ela decidiu mostrar
+    for (const id of Object.keys(F.instrucoes)) {
+      expect(texto(id), id).not.toMatch(/avatar/);
+      expect(texto(id), id).not.toMatch(/sem mostrar o rosto/);
+    }
+    expect(texto("gravar")).toMatch(/rosto e voz/);
   });
 
   it("postar antes da noite livre e números uma vez por semana", () => {
@@ -62,5 +68,12 @@ describe("conteúdo e jogos (E6, Task 18)", () => {
   it.skipIf(!HA_PROIBIDOS)("nenhum termo de REVISAO_PROIBIDOS nos rótulos nem no texto da área (G19)", () => {
     for (const r of rotulosDaFatia(F)) expect(quantosProibidos(r.texto), `${r.id}: termo proibido presente`).toBe(0);
     for (const id of Object.keys(F.instrucoes)) expect(quantosProibidos(texto(id)), `${id}: termo proibido presente`).toBe(0);
+  });
+
+  // Rodada final (2026-12-21): nome de canal neutro e o canal não fala da vida pessoal dela até ela decidir.
+  it("identidade visual: nome neutro e nada da vida pessoal no canal, sem palavra que exponha", () => {
+    const erro = ins("identidade-visual").errosComuns.find((e) => /nome neutro/.test(e));
+    expect(erro).toMatch(/até você decidir/);
+    expect(expoe(texto("identidade-visual"))).toBe(false);
   });
 });

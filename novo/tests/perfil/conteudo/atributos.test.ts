@@ -8,7 +8,8 @@ import { FATIAS } from "@/perfil/conteudo/index";
 import { HABITO, METAS_NIVEL, PARTIDA, SONO_RAMPA } from "@/perfil/objetivo/metas";
 
 // E6, Task 3: atributos, níveis e fases revistos pelo objetivo. A E2 é dona dos ids (chave das declarações):
-// esta lista fixa garante que nenhum some. O que a revisão acrescenta (voz-n3) entra no fim.
+// esta lista fixa garante que nenhum some. O que a revisão acrescenta (voz-n3) entra no fim. Exceção: financas-n4
+// saiu de propósito (2026-12-21): o N4 mudou de sentido e ganhou id novo (financas-n4-emergencia).
 
 const ATRIBUTOS_E2 = [
   "cintura", "inferior", "pele", "superior", "mobilidade", "gingado", "comida", "sono", "trabalho", "pelos", "cabelo", "estilo",
@@ -18,11 +19,11 @@ const CRITERIOS_E2 = [
   "cintura-n2", "cintura-n3", "cintura-n4", "cintura-n5",
   "inferior-n2-treinos", "inferior-n2-carga", "inferior-n3-carga", "inferior-n4-quadril",
   "pele-n2", "pele-n3", "pele-n4", "superior-n2", "superior-n3",
-  "mobilidade-n2", "mobilidade-n3-borboleta", "mobilidade-n3-ponte", "mobilidade-n4", "gingado-n2", "gingado-n3",
+  "mobilidade-n2", "mobilidade-n3-borboleta", "mobilidade-n3-ponte", "mobilidade-n4", "mobilidade-n5", "gingado-n2", "gingado-n3",
   "comida-n2", "comida-n3", "comida-n4", "sono-n2", "sono-n3", "sono-n4", "trabalho-n2", "trabalho-n3",
   "pelos-n2", "pelos-n3", "pelos-n4", "cabelo-n2", "cabelo-n3", "cabelo-n4", "estilo-n2", "estilo-n3",
   "consultas-n2", "consultas-n3", "consultas-n4", "consultas-n5", "caes-n2", "leitura-n2", "leitura-n3", "desenho-n2",
-  "rpg-n2", "conteudo-n2", "conteudo-n3", "conteudo-n4", "financas-n2", "financas-n3", "financas-n4",
+  "rpg-n2", "conteudo-n2", "conteudo-n3", "conteudo-n4", "financas-n2", "financas-n3",
   "peito-n2", "peito-n3", "danca-n2", "danca-n3", "voz-n2",
 ];
 const SAIDA_E2 = ["saida-f1-cintura", "saida-f1-peso", "saida-f1-treinos", "saida-f2-cintura", "saida-f2-quadril", "saida-f2-razao", "saida-f3-exames", "saida-f3-data", "saida-f4-ano", "saida-f5-forma"];
@@ -59,9 +60,10 @@ describe("conteúdo de atributos e fases", () => {
     }
   });
 
-  it("Fundação sem peito, voz e o atributo de Dança; da dança fica só o item opcional (OBJETIVO §5)", () => {
+  // A voz entra já na Fundação (decisão dela, 2026-12-21): antes este teste travava "Fundação sem voz".
+  it("Fundação sem peito e o atributo de Dança, com a voz; da dança fica só o item opcional (OBJETIVO §5)", () => {
     expect(fase("fundacao").atributos).not.toContain("peito");
-    expect(fase("fundacao").atributos).not.toContain("voz");
+    expect(fase("fundacao").atributos).toContain("voz");
     expect(fase("fundacao").atributos).not.toContain("danca");
     expect(fase("fundacao").itens).toContain("danca-livre");
     expect(CATALOGO.itens.find((i) => i.id === "danca-livre")?.opcional).toBe(true);

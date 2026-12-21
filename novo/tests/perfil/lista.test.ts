@@ -118,7 +118,6 @@ describe("lista dela", () => {
     banana: { kcal: 98, prot: 1.3 }, // prata, crua
     laranja: { kcal: 37, prot: 1.0 }, // pera, crua
     azeite: { kcal: 884, prot: 0 }, // oliva, extra virgem
-    "pao-forma": { kcal: 253, prot: 9.4 }, // pão, trigo, forma, integral
     whey: { kcal: 400, prot: 70 }, // rótulo: concentrado, ~70% de proteína (não está na TACO)
     "aveia-flocos": { kcal: 394, prot: 13.9 }, // aveia, flocos, crua
     "tortilha-trigo": { kcal: 300, prot: 8 }, // rótulo (não está na TACO)
@@ -149,9 +148,45 @@ describe("lista dela", () => {
         kcal += (t.kcal * i.gramas) / 100;
         prot += (t.prot * i.gramas) / 100;
       }
-      expect(Math.abs(r.kcalPorcao - kcal / r.porcoes) / (kcal / r.porcoes), `${r.id} kcal`).toBeLessThanOrEqual(0.03);
-      expect(Math.abs(r.proteinaPorcao - prot / r.porcoes) / (prot / r.porcoes), `${r.id} proteína`).toBeLessThanOrEqual(0.03);
+      // Revisão do lote 4 (2026-12-21): antes a tolerância era ±3%; agora o número digitado é o recálculo arredondado
+      // (±1 kcal, ±0,5 g). Com ±3%, um dia de 150 g digitados podia ser 146 g de verdade.
+      expect(Math.abs(r.kcalPorcao - kcal / r.porcoes), `${r.id} kcal`).toBeLessThanOrEqual(1);
+      expect(Math.abs(r.proteinaPorcao - prot / r.porcoes), `${r.id} proteína`).toBeLessThanOrEqual(0.5);
     }
+  });
+
+  // O piso de proteína pelos ingredientes, não pelos números digitados: cada dia da Fundação (A e B, pior caso do
+  // rodízio) recalculado pela tabela. Dia útil com folga de 3 g sobre o piso (revisão do lote 4: ter, qui e sex estavam
+  // em 150 g exatos digitados, e a sexta dava 149,7 g recalculada).
+  it("cada dia da Fundação, recalculado pelos ingredientes: proteína no piso (dia útil com 3 g de folga) e kcal no teto", () => {
+    const real = (id: string) => {
+      const r = receita(id);
+      let kcal = 0;
+      let prot = 0;
+      for (const i of r.ingredientes) {
+        kcal += (TACO[i.produto].kcal * i.gramas) / 100;
+        prot += (TACO[i.produto].prot * i.gramas) / 100;
+      }
+      return { kcal: kcal / r.porcoes, prot: prot / r.porcoes };
+    };
+    const fora: string[] = [];
+    for (const variante of ["A", "B"] as const) {
+      for (let dia = 0; dia <= 6; dia++) {
+        const doDia = fundacao().refeicoes.filter((r) => r.dias.includes(dia) && (!r.fimDeSemana || r.fimDeSemana === variante));
+        const rodizios = doDia.filter((r) => r.rodizio);
+        const opcoes = rodizios.length === 0 ? [[]] : rodizios[0].rodizio!.map((_, k) => rodizios.map((r) => r.rodizio![k]));
+        for (const escolha of opcoes) {
+          const ids = [...doDia.filter((r) => r.receita).map((r) => r.receita!), ...escolha];
+          const k = ids.reduce((t, id) => t + real(id).kcal, 0);
+          const p = ids.reduce((t, id) => t + real(id).prot, 0);
+          const piso = PROTEINA_G[0] + (dia >= 1 && dia <= 5 ? 3 : 0);
+          if (p < piso || p > PROTEINA_G[1] || k > KCAL_DIA[1] || (dia !== 5 && k < KCAL_DIA[0])) {
+            fora.push(`dia ${dia} ${variante}: ${k.toFixed(0)} kcal, ${p.toFixed(1)} g (piso ${piso})`);
+          }
+        }
+      }
+    }
+    expect(fora).toEqual([]);
   });
 
   it("toda cor de pino é #RRGGBB e nenhuma é rosa (F34)", () => {

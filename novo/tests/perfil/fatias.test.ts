@@ -37,6 +37,8 @@ const ANTES = {
     "voz-aquecimento", "voz-tom", "voz-leitura",
     // Revisão da E6 (2026-12-19): a vitamina D do domingo (OBJETIVO §9, núcleo)
     "vitamina-d",
+    // Correção do objetivo (2026-12-21): a pele lisa com creme (pelos) e a flexibilidade da Construção (mobilidade)
+    "liso", "flexibilidade",
   ],
   exercicios: [
     "ponte-unilateral", "hip-thrust-maquina", "leg-press", "leg-press-horizontal", "abdutora", "adutora", "flexora-sentada",
@@ -59,16 +61,19 @@ const ANTES = {
   // Task 6: a comida de verdade (fatia comida) vem antes dos produtos de cuidado do provisório.
   produtos: [
     "frango", "acem", "sardinha", "ovos", "arroz", "feijao", "flocao", "cenoura", "tomate", "banana", "laranja", "azeite",
-    "pao-forma", "whey", "aveia-flocos", "tortilha-trigo", "mussarela", "amendoim", "pao-frances", "mandioca", "macarrao",
+    "whey", "aveia-flocos", "tortilha-trigo", "mussarela", "amendoim", "pao-frances", "mandioca", "macarrao",
     "creme-leite", "farinha-rosca", "leite-condensado", "leite", "acucar", "chocolate", "maca", "creatina", "vitamina-d", "mel",
     // Tasks 7 e 8: pele e cabelo (fatias próprias), na ordem da junção
-    "protetor", "protetor-corpo", "sabonete-rosto", "adapaleno",
-    "shampoo", "mascara-cabelo", "finalizador", "touca-cetim",
+    // (correção do objetivo, 2026-12-21: desodorante, sérum das dobras, shampoo anticaspa e creme depilatório)
+    "protetor", "protetor-corpo", "sabonete-rosto", "adapaleno", "hidratante-corpo", "desodorante", "niacinamida",
+    "shampoo", "mascara-cabelo", "finalizador", "touca-cetim", "shampoo-anticaspa",
     // Tasks 9 e 10: pelos e estilo
-    "aparador", "roupa-casa", "short-casa", "calca", "peca-roupa",
+    "aparador", "creme-depilatorio",
+    // estilo na ordem de compra (correção do objetivo, 2026-12-21: perfumes, argola e peça extra)
+    "roupa-casa", "perfume-dia", "argola", "perfume-noite", "calca", "peca-roupa", "peca-extra", "short-casa",
   ],
   receitas: [
-    "cafe-cuscuz", "cafe-frango", "marmita-acem", "marmita-frango", "almoco-casa", "almoco-domingo", "pao-banana", "vitamina-whey", "lanche-sexta",
+    "cafe-cuscuz", "cafe-frango", "cafe-cuscuz-queijo", "cafe-panqueca", "marmita-acem", "marmita-frango", "almoco-casa", "almoco-domingo", "cuscuz-banana", "vitamina-whey", "lanche-sexta",
     "jantar-frango", "jantar-sardinha", "jantar-leve", "jantar-domingo", "lanche-mesa", "banana-a-mais", "arroz-a-mais",
     "pizza-frigideira", "hamburguer", "escondidinho", "strogonoff", "tacos", "bolonhesa", "parmegiana", "cuscuz-recheado",
     "torta-maca", "banana-chocolate", "pudim", "bolo-banana",
@@ -99,31 +104,35 @@ const ANTES = {
     // Task 6: comida
     "agua-do-dia", "lanche-pre", "jantar", "jantar-fds", "creatina",
     // Tasks 7 e 8: pele e cabelo (itens, guias e instruções de produto)
-    "protetor-tarde", "pele-gel-noite", "pele-calor", "pele-cicatrizes",
-    "p-protetor", "p-protetor-corpo", "p-sabonete-rosto", "p-adapaleno",
+    "protetor-tarde", "hidratante-corpo", "pele-gel-noite", "pele-calor", "pele-uniforme", "pele-cicatrizes",
+    "p-protetor", "p-protetor-corpo", "p-sabonete-rosto", "p-adapaleno", "p-hidratante-corpo",
     "cabelo-lavar", "mascara", "cabelo-noite", "cabelo-meta", "cabelo-corte", "cabelo-cronograma",
     "p-shampoo", "p-mascara-cabelo", "p-finalizador", "p-touca-cetim",
     // Tasks 9 e 10: pelos e estilo (itens, guias e instruções de produto)
     "aparador", "depilar-pernas", "foliculite", "laser-rosto", "laser-corpo", "p-aparador",
-    "estilo-semana", "teste-branco-creme", "teste-tijolo-vinho", "teste-aluminio-cobre", "paleta", "estilo-degraus",
-    "estilo-medidas", "p-roupa-casa", "p-short-casa", "p-calca", "p-peca-roupa",
+    "estilo-semana", "teste-janela", "paleta", "estilo-termometro", "estilo-degraus", "estilo-medidas",
+    "p-roupa-casa", "p-perfume-dia", "p-argola", "p-perfume-noite", "p-calca", "p-peca-roupa", "p-peca-extra", "p-short-casa",
     // Task 11: as 7 posições da vez
     "sentar-apoiada", "sentar-ativa", "sentar-tornozelos", "sentar-pernas-cruzadas", "sentar-de-lado", "sentar-pe-recolhido", "em-pe",
     // Task 12: gingado e dança (o item da caminhada usa o guia "caminhada")
     "postura-em-pe", "caminhada", "sentar-com-presenca", "danca-livre", "uma-musica", "rebolado",
     // Task 20: o telefonema de segunda e os 4 guias das consultas
     "consultas-passo", "por-que-agora", "seis-meses-antes", "laser-antes", "o-que-confirmar",
+    // Lote 4 da correção do objetivo (2026-12-21): a trilha de arte e jogos e o planejamento familiar
+    "trilha-arte-jogos", "planejamento-familiar",
     // Task 13: o core profundo e os 5 guias da mobilidade
     "core-profundo", "mobilidade-fio", "borboleta-teste", "ponte-60", "pelve-coluna", "resistencia-posicoes",
     // Task 14: os guias do sono (os itens PC desligado e luz apagada já existiam)
     "sono-rampa", "sono-noite",
     "vacuum",
     // Tasks 15–19: a mesa abre o guia das mesas (a instrução "mesa-rpg" saiu); os guias do RPG, do conteúdo e das finanças
-    "rpg-mesas", "rpg-sistemas", "identidade-visual", "postar", "gameplay", "plano-contas", "reserva-grande",
+    "rpg-mesas", "rpg-sistemas", "identidade-visual", "postar", "gameplay", "plano-contas", "reserva-emergencia", "morar-junto", "reserva-grande",
     // Task 21: os 3 itens da voz e os 2 guias
     "voz-aquecimento", "voz-tom", "voz-leitura", "voz-ressonancia", "voz-conversa",
     // Revisão da E6: a vitamina D
     "vitamina-d",
+    // Correção do objetivo (2026-12-21): pele lisa, flexibilidade e as metas, e as instruções dos produtos novos
+    "liso", "flexibilidade", "flex-metas", "p-creme-depilatorio", "p-niacinamida", "p-desodorante", "p-shampoo-anticaspa",
   ],
 };
 
@@ -141,10 +150,10 @@ const COMIDA = [
   "cafe", "creatina", "marmita", "agua-do-dia", "almoco", "vitamina-d", "lanche-pre", "lanche", "jantar", "lanche-mesa", "amendoim", "jantar-fds", "cozinhar", "sobremesa",
 ];
 // Tasks 7 e 8: pele e cabelo têm fatia própria, entre a comida e o provisório na junção.
-const PELE = ["protetor", "protetor-tarde", "pele-noite"];
+const PELE = ["protetor", "protetor-tarde", "hidratante-corpo", "pele-noite"];
 const CABELO = ["cabelo-lavar", "mascara", "cabelo-noite"];
 // Tasks 9 e 10: pelos e estilo, depois do cabelo e antes do provisório.
-const PELOS = ["aparador", "depilar-pernas"];
+const PELOS = ["aparador", "liso", "depilar-pernas"];
 const ESTILO = ["estilo-semana"];
 // Task 11: postura no trabalho, depois do estilo e antes do provisório.
 const TRABALHO = ["como-sentar", "pausas", "olhos"];
@@ -154,7 +163,7 @@ const GINGADO = ["gingado-caminhada", "danca-livre", "rebolado"];
 const CONSULTAS = ["consultas-passo"];
 const SEM_CONSULTAS = ["forma", "manutencao"];
 // Task 13: a mobilidade avançada, depois do gingado e antes das consultas.
-const MOBILIDADE = ["core-profundo"];
+const MOBILIDADE = ["core-profundo", "flexibilidade"];
 // Task 14: PC desligado e luz apagada saíram do provisório pra fatia do sono, depois da mobilidade.
 const SONO = ["pc-desligado", "luz-apagada"];
 // Tasks 15–19: leitura, desenho, RPG, conteúdo e finanças, depois do sono e antes das consultas; o provisório esvaziou.
@@ -169,9 +178,9 @@ const ITENS_DEPOIS = [...TREINO, ...DE_AREA, ...PROVISORIO];
 const DO_DIA = [
   "cafe", "creatina", "marmita", "protetor",
   "como-sentar", "pausas", "olhos", "consultas-passo", "agua-do-dia", "almoco", "vitamina-d", "rpg-preparo", "lanche-pre", "protetor-tarde", "desenho", "identidade-visual", "gravar",
-  "gingado-caminhada", "lanche", "cabelo-lavar", "mascara", "jantar", "mesa-rpg", "lanche-mesa", "amendoim", "jantar-fds", "cozinhar", "sobremesa",
-  "danca-livre", "rebolado", "voz-aquecimento", "voz-tom", "voz-leitura", "estilo-semana", "postar",
-  "pc-desligado", "aparador", "depilar-pernas", "pele-noite", "cabelo-noite", "leitura", "gastos", "core-profundo", "luz-apagada",
+  "gingado-caminhada", "lanche", "cabelo-lavar", "depilar-pernas", "hidratante-corpo", "mascara", "jantar", "mesa-rpg", "lanche-mesa", "amendoim", "jantar-fds", "cozinhar", "sobremesa",
+  "danca-livre", "rebolado", "estilo-semana", "postar",
+  "pc-desligado", "aparador", "liso", "pele-noite", "cabelo-noite", "leitura", "gastos", "core-profundo", "luz-apagada",
 ];
 
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -208,18 +217,25 @@ describe("catálogo dela em fatias (E6, Task 2)", () => {
   });
 
   it("cada fase tem só os itens treino-* dos treinos dela, mais os do dia na ordem do dia dela (fases.ts)", () => {
-    expect([...DO_DIA].sort()).toEqual([...COMIDA, ...PELE, ...CABELO, ...PELOS, ...ESTILO, ...TRABALHO, ...GINGADO, ...MOBILIDADE, ...SONO, ...HABITOS_E_SONHOS, ...CONSULTAS, ...VOZ, ...PROVISORIO].sort());
+    expect([...DO_DIA, ...VOZ, "flexibilidade"].sort()).toEqual([...COMIDA, ...PELE, ...CABELO, ...PELOS, ...ESTILO, ...TRABALHO, ...GINGADO, ...MOBILIDADE, ...SONO, ...HABITOS_E_SONHOS, ...CONSULTAS, ...VOZ, ...PROVISORIO].sort());
     expect(PROVISORIO).toEqual([]);
     for (const f of CATALOGO.fases) {
       // Task 12: a dança opcional em todas as fases; o rebolado da Construção em diante.
       // Task 20: o telefonema de segunda da Fundação à Adaptação.
-      // Task 21: a voz da Construção em diante.
-      const doDia = DO_DIA.filter((id) => f.id !== "fundacao" || (id !== "rebolado" && !VOZ.includes(id))).filter((id) => !SEM_CONSULTAS.includes(f.id) || !CONSULTAS.includes(id));
-      expect(f.itens, f.id).toEqual([...treinoDa(f.id), ...MOVIMENTO, ...doDia]);
-      // no expediente: a água antes do almoço e o lanche antes do treino no fim
+      // Voz em todas as fases, já na Fundação (decisão dela, 2026-12-21); a flexibilidade da Construção em diante.
+      const doDia = DO_DIA.filter((id) => f.id !== "fundacao" || id !== "rebolado").filter((id) => !SEM_CONSULTAS.includes(f.id) || !CONSULTAS.includes(id));
+      // Em volta do treino (revisão do lote 1): a voz (carro parado) antes do treino; a flexibilidade (corpo quente) logo
+      // depois do treino e da caminhada inclinada, só da Construção em diante.
+      const flex = f.id === "fundacao" ? [] : ["flexibilidade"];
+      const ate = MOVIMENTO.indexOf("caminhada-inclinada") + 1;
+      // O lanche antes do treino é no carro, logo antes da voz (decisão dela, 2026-12-21): os dois abrem o "depois do trabalho".
+      const semLanche = doDia.filter((id) => id !== "lanche-pre");
+      expect(f.itens, f.id).toEqual(["lanche-pre", ...VOZ, ...treinoDa(f.id), ...MOVIMENTO.slice(0, ate), ...flex, ...MOVIMENTO.slice(ate), ...semLanche]);
+      // no expediente: a água antes do almoço; o lanche antes do treino saiu do expediente (é no carro)
       expect(porPeriodo(f.itens)["no-trabalho"], f.id).toEqual([
-        "como-sentar", "pausas", "olhos", ...(SEM_CONSULTAS.includes(f.id) ? [] : CONSULTAS), "agua-do-dia", "almoco", "vitamina-d", "rpg-preparo", "lanche-pre", "protetor-tarde", "desenho", "identidade-visual", "gravar",
+        "como-sentar", "pausas", "olhos", ...(SEM_CONSULTAS.includes(f.id) ? [] : CONSULTAS), "agua-do-dia", "almoco", "vitamina-d", "rpg-preparo", "protetor-tarde", "desenho", "identidade-visual", "gravar",
       ]);
+      expect(porPeriodo(f.itens)["depois-trabalho"].slice(0, 2), f.id).toEqual(["lanche-pre", VOZ[0]]);
     }
     expect(treinoDa("fundacao")).toEqual(TREINO.slice(0, 5));
   });

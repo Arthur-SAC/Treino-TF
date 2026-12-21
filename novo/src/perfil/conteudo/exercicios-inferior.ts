@@ -8,6 +8,15 @@ const QUANTO =
 const PARCIAIS =
   "Na última série, quando não sair mais uma repetição inteira, faça mais 3 a 5 meias repetições na parte esticada (o começo do movimento, com o músculo alongado).";
 const SEM_ESTUDO = "Não há estudo testando essas dicas pra esse problema. É prática comum, não prova.";
+// Lado esquerdo (OBJETIVO §5): o glúteo esquerdo é o menor e a perna esquerda, a "mais lenta". Nos exercícios de uma
+// perna, o esquerdo vai primeiro e dita as repetições; nos de glúteo, quando a diferença for visível, uma série a mais
+// só dele. "Termine um lado e troque" continua no passo: o teste do teto do miolo conta por ele quem é de um lado só.
+/** Passo final dos exercícios de uma perna, depois do "Termine um lado e troque": o esquerdo primeiro e dita as repetições. */
+export const LADO_FRACO_PASSO =
+  "Comece sempre pelo esquerdo, o mais fraco: as repetições que ele fizer com boa forma são as do direito, nem uma a mais.";
+/** Nos exercícios de glúteo de uma perna: a série extra do lado fraco, quando a diferença aparecer. */
+export const LADO_FRACO_EXTRA =
+  "Enquanto o lado esquerdo do bumbum estiver visivelmente menor no espelho, faça no fim uma série a mais só dele. Não precisa marcar: é a mais.";
 
 export const EXERCICIOS_INFERIOR: Exercicio[] = [
   // preferidos
@@ -269,8 +278,9 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       "Leve a perna da tornozeleira pra trás, com o joelho levemente dobrado, empurrando com o calcanhar.",
       "Pare quando o bumbum apertar, antes de a lombar arquear, e segure 1 segundo.",
       "Volte devagar até o pé passar um pouco à frente da perna de apoio. Termine um lado e troque.",
+      LADO_FRACO_PASSO,
     ],
-    praRenderMais: "Movimento curto e apertado vale mais que perna alta. Pense em levar o calcanhar pra trás, não pra cima.",
+    praRenderMais: `Movimento curto e apertado vale mais que perna alta. Pense em levar o calcanhar pra trás, não pra cima. ${LADO_FRACO_EXTRA}`,
     comoSaberSeEstaCerto: "Você sente o bumbum do lado que chuta, no meio e em cima. A lombar fica quieta.",
     errosComuns: [
       "Arqueia a lombar pra levantar mais a perna → pare antes, quando o bumbum apertar.",
@@ -401,8 +411,9 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       "Fique em pé na perna de dentro, joelho levemente dobrado, e firme a barriga.",
       "Leve a perna de fora pra fora e um pouco pra trás, com a ponta do pé virada pra frente.",
       "Segure 1 segundo e volte devagar até a perna cruzar um pouco à frente da outra. Termine um lado e troque.",
+      LADO_FRACO_PASSO,
     ],
-    praRenderMais: "Incline o tronco um pouco na direção da máquina e mantenha a ponta do pé pra frente: o trabalho vai pro bumbum.",
+    praRenderMais: `Incline o tronco um pouco na direção da máquina e mantenha a ponta do pé pra frente: o trabalho vai pro bumbum. ${LADO_FRACO_EXTRA}`,
     comoSaberSeEstaCerto: "Você sente o lado de cima do bumbum, perto do osso do quadril, do lado que abre.",
     errosComuns: [
       "Inclina o corpo pro outro lado pra abrir mais → abra menos e fique reta.",
@@ -427,6 +438,7 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       "Deixe a perna da tornozeleira começar um pouco aberta, na direção da máquina.",
       "Traga essa perna pra dentro, passando na frente da perna de apoio, com a ponta do pé virada pra frente.",
       "Segure 1 segundo e volte devagar até a perna abrir de novo na direção da máquina. Termine um lado e troque.",
+      LADO_FRACO_PASSO,
     ],
     praRenderMais: "Volte devagar e deixe a parte de dentro da coxa esticar antes de puxar de novo. O tronco fica parado.",
     comoSaberSeEstaCerto: "Você sente a parte de dentro da coxa da perna que puxa. O quadril não gira.",
@@ -451,8 +463,9 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       "Incline o tronco um pouco pra frente, mantendo as costas retas.",
       "Desça dobrando o joelho da frente até a coxa da frente ficar quase paralela ao chão.",
       "Suba empurrando o chão com o calcanhar da frente. Termine um lado e troque.",
+      LADO_FRACO_PASSO,
     ],
-    praRenderMais: "Passo mais longo e tronco inclinado puxam o trabalho pro bumbum. Pare a série uma repetição antes de perder o equilíbrio: com halteres, não vá até a falha.",
+    praRenderMais: `Passo mais longo e tronco inclinado puxam o trabalho pro bumbum. Pare a série uma repetição antes de perder o equilíbrio: com halteres, não vá até a falha. ${LADO_FRACO_EXTRA}`,
     evidenciaFraca: true,
     comoSaberSeEstaCerto: "Você sente o bumbum e a coxa da perna da frente. A perna de trás só equilibra.",
     errosComuns: [
@@ -526,8 +539,9 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       "Com o joelho dobrado, leve o pé da caneleira em direção ao teto, empurrando com o calcanhar.",
       "Pare quando a coxa ficar na linha do tronco, antes de a lombar arquear, e segure 1 segundo.",
       "Volte devagar até o joelho quase encostar no chão. Termine um lado e troque.",
+      LADO_FRACO_PASSO,
     ],
-    praRenderMais: "Pense em empurrar o teto com o calcanhar. Movimento curto e apertado vale mais que perna alta.",
+    praRenderMais: `Pense em empurrar o teto com o calcanhar. Movimento curto e apertado vale mais que perna alta. ${LADO_FRACO_EXTRA}`,
     comoSaberSeEstaCerto: "Você sente o bumbum do lado que sobe. A lombar fica quieta.",
     errosComuns: [
       "Arqueia a lombar pra subir mais → pare quando a coxa chegar na linha do tronco.",
@@ -549,6 +563,7 @@ export const INSTRUCOES_INFERIOR: Record<Id, Instrucao> = {
       "Segure a borda do banco com as mãos e fique com as costas retas.",
       "Estique a perna da caneleira até quase reto e segure 1 segundo.",
       "Volte devagar. Termine um lado e troque.",
+      LADO_FRACO_PASSO,
     ],
     praRenderMais: "Aperte a frente da coxa lá em cima, como se quisesse travar o joelho, sem travar.",
     comoSaberSeEstaCerto: "Você sente a frente da coxa queimando, sem dor dentro do joelho.",

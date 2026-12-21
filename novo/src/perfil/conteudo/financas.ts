@@ -1,5 +1,6 @@
 import type { Fatia } from "@/catalogo/juntar";
 import type { Id, Instrucao, ItemRotina } from "@/catalogo/tipos";
+import { RESERVA_EMERGENCIA_MESES } from "../objetivo/metas";
 import { PRODUTOS_PELOS } from "./pelos";
 
 // Fatia das finanças (E6, Task 19).
@@ -8,12 +9,16 @@ import { PRODUTOS_PELOS } from "./pelos";
 //   dívida ou valor dela entra no fonte, no texto ou no teste; os valores ficam no doc privado dela, fora do repo.
 // - Item: anotar os gastos antes de dormir, todo dia, 2 min (o financas-n2 conta o item; 24 de 28 deixa a sexta da
 //   noite livre e mais três noites de folga).
-// - Guias: "Plano das contas" (N3: tudo numa lista, o de juros mais alto primeiro; o título nunca diz dívida) e
-//   "Reserva" (N4: laser, congelamento e consultas antes da data de começar, em meses diferentes, e depois a
-//   cirurgia; recebe o que passa da verba de cuidado e estilo, como o
-//   aparador da Task 9: decisão dela, a Reserva paga o que passa).
+// - Guias, na ordem dos níveis (decisão dela, 2026-12-21): "Plano das contas" (N3: tudo numa lista, o de juros mais
+//   alto primeiro; o título nunca diz dívida), "Reserva de emergência" (N4: RESERVA_EMERGENCIA_MESES meses do custo
+//   essencial, ANTES de laser e cirurgias; o custo é dela e o guia ensina a calcular), "Plano de morar junto" (N5: o
+//   método, sem bairro nem valor) e "Reserva dos itens grandes" (N6: laser, consultas, o congelamento se ela decidir e
+//   as cirurgias). Nenhuma reserva paga o que passa das verbas de cuidado e de estilo: o que passa espera o mês
+//   seguinte (ou parcela sem juros), e a emergência só sai pra emergência.
 // - Franco e sem culpa; comida nunca entra em corte (o ajuste é a ordem de pagar e a negociação).
-// - Fontes: objetivo-2026-12 §4 (N1 anotar, N2 plano da dívida, N3 reserva pros itens grandes); Banco Central,
+// - Fontes: objetivo-2026-12 §4 (N1 anotar, N2 plano da dívida, N3 reserva de emergência, N4 morar junto, N5 itens
+//   grandes); reserva de 3 a 6 meses do custo essencial e aluguel até ~30% da renda
+//   (referências comuns de educação financeira, não estudo); Banco Central,
 //   Relatório de Cidadania Financeira 2025 (rotativo e parcelado do cartão entre os créditos mais caros; superendivida-
 //   mento crescente); Lei 14.181/2021 (Superendividamento: repactuação no Procon preservando o mínimo existencial);
 //   Gal & McShane, J. Marketing Research 2012 (quitar contas inteiras, uma de cada vez, ajuda a seguir: base do "mais
@@ -34,7 +39,7 @@ export const INSTRUCOES_FINANCAS: Record<Id, Instrucao> = {
     quanto: "2 min antes de dormir, todo dia. Sexta é noite livre: se não der, anote a sexta junto com o sábado.",
     passos: [
       "Abra o extrato do banco no celular: o Pix e o cartão do dia já estão lá.",
-      "Anote cada gasto com o valor e uma categoria: comida, casa, transporte, cuidado e estilo, contas, lazer ou outros.",
+      "Anote cada gasto com o valor e uma categoria: comida, casa, transporte, cuidado, estilo, contas, lazer ou outros.",
       "Anote também o que pagou em dinheiro vivo, de cabeça.",
       "Feche. Hoje não se decide nada: só se anota.",
     ],
@@ -84,33 +89,94 @@ export const INSTRUCOES_FINANCAS: Record<Id, Instrucao> = {
     },
   },
 
-  "reserva-grande": {
-    titulo: "Reserva",
+  "reserva-emergencia": {
+    titulo: "Reserva de emergência",
     praQueServe:
-      "Juntar, separado do dia a dia, o dinheiro das coisas grandes do objetivo: o laser, o congelamento e as consultas e, mais pra frente, a cirurgia. A Reserva também paga o que passa da verba de cuidado e estilo, pra nada sair da comida nem das contas.",
+      "Ter dinheiro guardado pra um imprevisto grande sem voltar pro cartão nem pedir emprestado: perder a renda, um conserto do carro, um problema de saúde, qualquer imprevisto grande. Ela vem antes do laser e das cirurgias: sem ela, o primeiro imprevisto desmonta o resto do plano.",
+    quanto:
+      `O tamanho: ${RESERVA_EMERGENCIA_MESES} meses do seu custo essencial. Uma transferência fixa por mês, no dia em que o dinheiro entra, até completar. O valor é seu e mora no seu Plano das contas, fora do app.`,
+    passos: [
+      "Calcule o custo essencial de um mês: some só o que não dá pra cortar. Use as somas dos gastos anotados.",
+      "Entra: comida (o mercado da Compras e o que você come fora) e transporte (combustível, ônibus, manutenção do carro).",
+      "Entra também: as contas no seu nome ou que você combinou pagar (celular, internet, a sua parte da casa, remédio).",
+      "Não entra: estilo, lazer, as verbas de cuidado e as parcelas que vão acabar.",
+      `Multiplique esse total por ${RESERVA_EMERGENCIA_MESES}: é o tamanho da reserva. Anote no Plano das contas, fora do app.`,
+      "Abra uma conta ou caixinha separada, com rendimento diário e saque na hora, com o nome Emergência.",
+      "Programe a transferência fixa pro dia em que o dinheiro entra, antes de gastar.",
+      "Quando ela completar, a mesma transferência passa a ir pro plano de morar junto.",
+    ],
+    praRenderMais:
+      "Dinheiro que sai antes de você ver faz menos falta: a transferência automática no dia do pagamento é o que mais funciona pra guardar (o \"pague-se primeiro\"). Hoje, uma caixinha que rende 100% do CDI faz o dinheiro crescer mais que na poupança, com o mesmo saque na hora. Refaça a conta do custo uma vez por ano ou quando algo grande mudar.",
+    comoSaberSeEstaCerto: `A caixinha Emergência tem ${RESERVA_EMERGENCIA_MESES} vezes o seu custo essencial, e você não mexeu nela sem um imprevisto de verdade.`,
+    errosComuns: [
+      "Usar a emergência pra compra que passou da verba (aparador, roupa, perfume) → o que passa espera o mês seguinte ou parcela sem juros.",
+      "Guardar na conta do dia a dia → some sem você perceber.",
+      "Encher a emergência com o rotativo aberto → primeiro tire o rotativo e o cheque especial do Plano das contas.",
+      "Tirou por um imprevisto e parou → volte a transferência no mês seguinte até completar de novo.",
+    ],
+    adaptar: {
+      maisFacil: "Comece com a meta de 1 mês do custo essencial: chegar nela já tira você do cartão no primeiro imprevisto.",
+      maisDificil: "Com a emergência cheia, deixe uma parte rendendo em título do Tesouro Selic, que também tem saque rápido.",
+    },
+  },
+
+  "morar-junto": {
+    titulo: "Plano de morar junto",
+    praQueServe:
+      "Transformar o morar junto numa conta que fecha: quanto custa por mês, quanto custa pra entrar, como vocês dividem e quando dá pra começar a procurar. Vem depois da reserva de emergência, que continua guardada.",
+    quanto:
+      "Montar numa conversa com ela, num domingo calmo. Revisar a cada 3 meses, junto com o Plano das contas.",
+    passos: [
+      "Custo de cada mês: aluguel, condomínio, IPTU, luz, água, gás, internet e o mercado das duas.",
+      "Custo de entrar: caução ou seguro-fiança, mudança, os primeiros móveis e eletros, e as taxas do contrato.",
+      "Combinem a divisão: meio a meio ou proporcional ao que cada uma ganha. Escrevam o combinado.",
+      "Referência comum: o aluguel com condomínio fica até perto de 30% do que vocês duas ganham juntas.",
+      "Filtros da busca: aceita cachorro, perto do trabalho e da academia, e dá pra fazer o dia sem carro.",
+      "Abra uma caixinha Casa e mande pra ela a transferência que ia pra emergência, até juntar o custo de entrar.",
+      "Comece a procurar quando: as contas de juros altos estiverem quitadas, a emergência estiver cheia e a caixinha Casa cobrir o custo de entrar.",
+    ],
+    praRenderMais:
+      "Antes de assinar, vivam um mês de teste no papel: separem todo mês o valor do aluguel e das contas como se já morassem juntas. Se esse mês fecha sem aperto, a conta está certa; o que foi separado vai pra caixinha Casa.",
+    comoSaberSeEstaCerto: "Vocês duas sabem o custo de cada mês, o custo de entrar, a divisão e o que falta pra começar a procurar.",
+    errosComuns: [
+      "Olhar só o aluguel → condomínio, IPTU e contas costumam somar boa parte do aluguel.",
+      "Gastar a reserva de emergência na mudança → ela continua guardada depois da mudança.",
+      "Fechar contrato com as contas caras ainda abertas → a parcela e o aluguel juntos apertam o mês.",
+      "Esquecer a caução e os móveis → é o custo que pega de surpresa.",
+    ],
+    adaptar: {
+      maisFacil: "Comecem só pelo custo de cada mês, numa lista simples, sem buscar imóvel ainda.",
+      maisDificil: "Visitem dois ou três lugares que passam nos filtros, só pra calibrar o preço real.",
+    },
+    praVoces: "É o plano de vocês duas: decidam juntas a divisão e os filtros, e a caixinha Casa cresce com as duas.",
+  },
+
+  "reserva-grande": {
+    titulo: "Reserva dos itens grandes",
+    praQueServe:
+      "Juntar, separado do dia a dia e da emergência, o dinheiro das coisas grandes do objetivo: o laser, as consultas, o congelamento (se você decidir mantê-lo) e, mais pra frente, as cirurgias do seu plano. Começa depois da reserva de emergência e do plano de morar junto.",
     quanto:
       "Uma transferência fixa por mês, no dia em que o dinheiro entra, mesmo pequena. O valor é seu e mora no seu Plano das contas, fora do app.",
     passos: [
-      "Abra uma conta ou caixinha separada, com rendimento diário e saque na hora, com o nome Reserva.",
-      "Escolha um valor fixo por mês que caiba depois das contas e da comida.",
+      "Abra uma caixinha separada da Emergência e da Casa, com rendimento diário, com o nome Reserva.",
+      "Escolha um valor fixo por mês que caiba depois das contas, da comida, da emergência e da caixinha Casa.",
       "Programe a transferência pro dia em que o dinheiro entra, antes de gastar.",
-      "Primeiro, junte um colchão pra imprevisto: é ele que evita voltar pro cartão quando algo quebra.",
-      "Com o colchão pronto, o resto vai pras coisas grandes pela data: o congelamento e o laser antes da data de começar, em meses diferentes; a cirurgia depois.",
-      `Quando a Compras mostrar "Passa R$", como no ${APARADOR}, pague a diferença com a Reserva.`,
-      "Tirou da Reserva: anote no gasto do dia e mantenha a transferência do mês seguinte.",
+      "Ordem pela data: o laser e as consultas antes da data de começar, em meses diferentes; o congelamento, se decidir, também antes; as cirurgias depois.",
+      `Compra que passou da verba, como o ${APARADOR}: espere o mês seguinte ou parcele sem juros. A Reserva não paga verba.`,
+      "Tirou da Reserva pra um item grande: anote no gasto do dia e mantenha a transferência do mês seguinte.",
     ],
     praRenderMais:
-      "Dinheiro que sai antes de você ver faz menos falta: a transferência automática no dia do pagamento é o que mais funciona pra guardar (o \"pague-se primeiro\"). Hoje, uma caixinha que rende 100% do CDI faz o dinheiro crescer mais que na poupança, com o mesmo saque na hora.",
-    comoSaberSeEstaCerto: "A Reserva cresce todo mês sem você lembrar, e a compra que passa da verba não vira parcela no cartão.",
+      "Dinheiro que sai antes de você ver faz menos falta: a transferência automática no dia do pagamento é o que mais funciona pra guardar (o \"pague-se primeiro\"). Pacote de laser pago de uma vez costuma sair mais barato por sessão: juntar antes e pagar à vista rende desconto.",
+    comoSaberSeEstaCerto: "A Reserva cresce todo mês sem você lembrar, e cada item grande é pago à vista, sem parcela no cartão.",
     errosComuns: [
+      "Começar a Reserva antes da emergência → o primeiro imprevisto leva tudo.",
       "Guardar na conta do dia a dia → some sem você perceber.",
-      "Encher a Reserva com o rotativo aberto → primeiro o colchão e a conta cara; depois as coisas grandes.",
-      "Parcelar no cartão o que passa da verba → espere a Reserva ter o valor.",
-      "Usar a Reserva pra gasto comum do mês → ela é só pra imprevisto e coisa grande.",
+      "Parcelar no cartão um item grande → espere a Reserva ter o valor.",
+      "Usar a Reserva pra gasto comum do mês ou pra compra que passou da verba → ela é só pros itens grandes.",
     ],
     adaptar: {
       maisFacil: "Mês apertado: transfira qualquer valor, até simbólico, pra manter o hábito.",
-      maisDificil: "Separe uma caixinha por objetivo, com o nome de cada um e quanto falta.",
+      maisDificil: "Separe uma caixinha por item, com o nome de cada um e quanto falta.",
     },
   },
 };

@@ -2,9 +2,10 @@ import { areaDoProduto } from "../lista/areas";
 import { duplicados, FIM_DE_SEMANA, SEXTA } from "./ids";
 import type { Catalogo, Id, Lugar, Momento, Secao } from "./tipos";
 import type { RegrasDoCatalogo } from "./validar";
+import { validarTrocas } from "./validar-trocas";
 
 const LUGARES: readonly Lugar[] = ["mercado", "farmacia", "online"];
-const SECOES: readonly Secao[] = ["treino", "cardapio", "receitas", "rotina", "produtos", "mural", "guias"];
+const SECOES: readonly Secao[] = ["treino", "cardapio", "receitas", "rotina", "produtos", "mural", "guias", "trocas"];
 // O tipo não protege conteúdo escrito errado (E6): o momento é conferido em runtime.
 const MOMENTOS: readonly Momento[] = ["cafe", "almoco", "lanche", "jantar", "sobremesa"];
 /** Id de área que é rota da Lista. */
@@ -53,6 +54,14 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
     // A compra deixaria o ingrediente de fora sem aviso: o cardápio manda, não o nível.
     if (p.nivelMin !== undefined && emReceita.has(p.id)) erros.push(`${r}: nivelMin em produto usado em receita`);
     if (p.instrucao !== undefined && !c.instrucoes[p.instrucao]) erros.push(`${r}: instrução "${p.instrucao}" não existe`);
+    for (const d of p.depoisDe ?? []) {
+      const anterior = c.produtos.find((x) => x.id === d);
+      if (d === p.id) erros.push(`${r}: depoisDe "${d}" é ele mesmo`);
+      else if (!anterior) erros.push(`${r}: depoisDe "${d}" não existe`);
+      // Um anterior que nunca entra na compra trava a fila pra sempre (o nivelMin já é conferido acima).
+      else if (!c.fases.some((f) => f.atributos.includes(anterior.atributo))) erros.push(`${r}: depoisDe "${d}" nunca entra na compra`);
+    }
+    if (p.depoisDe?.some((d) => d !== p.id) && naFilaEmCiclo(c, p.id)) erros.push(`${r}: depoisDe forma ciclo`);
     expoe(r, "nome", p.nome);
     if (p.dose !== undefined) {
       if (!p.dose.singular?.trim() || !p.dose.plural?.trim()) erros.push(`${r}: dose inválida`);
@@ -133,4 +142,21 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
       if (p.link !== undefined && !p.link.startsWith("https://")) erros.push(`${r}: link precisa ser https`);
     }
   }
+
+  validarTrocas(c, regras, erros);
+}
+
+/** O produto volta a si mesmo seguindo os `depoisDe` (a fila nunca andaria). */
+function naFilaEmCiclo(c: Catalogo, id: Id): boolean {
+  const depoisDe = new Map(c.produtos.map((p) => [p.id, p.depoisDe ?? []]));
+  const vistos = new Set<Id>();
+  const pilha = [...(depoisDe.get(id) ?? [])].filter((d) => d !== id);
+  while (pilha.length) {
+    const atual = pilha.pop()!;
+    if (atual === id) return true;
+    if (vistos.has(atual)) continue;
+    vistos.add(atual);
+    pilha.push(...(depoisDe.get(atual) ?? []));
+  }
+  return false;
 }

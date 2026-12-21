@@ -1,6 +1,7 @@
 import Dexie, { type Table } from "dexie";
 import { PERFIL } from "@perfil";
 import { traduzirEstado, traduzirSessao } from "./academias-renomeadas";
+import { CHAVE_RECALCULAR_NIVEIS, VERSAO_BANCO_NIVEL_ACEITO } from "./chaves-nivel";
 import type { Id } from "../catalogo";
 import type { ConfigLembrete } from "../nativo/tipos";
 import type { Serie, Sessao } from "../treino/tipos";
@@ -76,4 +77,14 @@ db.version(6)
     await tx.table("sessoes").toCollection().modify((s: Record<string, unknown>) => {
       Object.assign(s, traduzirSessao(s, mapa));
     });
+  });
+
+// Lote 3 (decisão dela, 2026-12-21): subir de nível pede aceite e o nível que vale passa a ser o aceito
+// (`nivelAceito:<id>`). Sem mudança de esquema; quem já tinha dados ganha a marca de recalcular, e a primeira leitura
+// grava como aceito o nível que ela via (dados/niveis.ts): nada desce na tela. Instalação nova não passa por aqui
+// (começa no 1 e pergunta). A conta precisa do catálogo e de várias tabelas, por isso fica fora do upgrade.
+db.version(VERSAO_BANCO_NIVEL_ACEITO) // 7
+  .stores({})
+  .upgrade(async (tx) => {
+    await tx.table<Estado, string>("estado").put({ chave: CHAVE_RECALCULAR_NIVEIS, valor: true });
   });

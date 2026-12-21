@@ -103,4 +103,15 @@ describe("gingado e dança (E6, Task 12)", () => {
     for (const r of rotulosDaFatia(F)) expect(quantosProibidos(r.texto), `${r.id}: termo proibido presente`).toBe(0);
     for (const id of Object.keys(F.instrucoes)) expect(quantosProibidos(texto(id)), `${id}: termo proibido presente`).toBe(0);
   });
+
+  // Rodada final (2026-12-21, OBJETIVO §5): a casa não é segura e a academia tem câmera.
+  it("dança no quarto, com fone, com cara de alongamento; o horizonte é o pole dance", () => {
+    for (const id of ["danca-livre", "uma-musica", "rebolado"]) {
+      expect(texto(id), id).toMatch(/quarto/);
+      expect(texto(id), id).toMatch(/fone/);
+      expect(texto(id), id).toMatch(/alongand|alongamento/);
+    }
+    expect(texto("rebolado")).toMatch(/pole dance/);
+    expect(expoe(texto("rebolado"))).toBe(false);
+  });
 });

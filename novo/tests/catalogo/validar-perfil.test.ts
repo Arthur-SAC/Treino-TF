@@ -87,6 +87,36 @@ describe("validarPerfil", () => {
     expect(validarPerfil(exposto)).toContain('Perfil: rótulo da verba expõe ("segredo")');
   });
 
+  it("verba separada: limite, atributos que existem (nunca o de comida) e rótulo que não expõe", () => {
+    const [a0] = PERFIL.catalogo.atributos.filter((a) => a.id !== PERFIL.atributoComida);
+    const com = (verbaSeparada: { limite: number; atributos: string[] }, verba?: string) =>
+      validarPerfil({ ...PERFIL, metas: { ...PERFIL.metas, verbaSeparada }, textos: { ...PERFIL.textos, verbaSeparada: verba } });
+    expect(com({ limite: 80, atributos: [a0.id] }, "Outra")).toEqual([]);
+    expect(com({ limite: 0, atributos: [a0.id] }, "Outra")).toContain("Perfil: verba separada com limite inválido (0)");
+    expect(com({ limite: 80, atributos: [] }, "Outra")).toContain("Perfil: verba separada sem atributos");
+    expect(com({ limite: 80, atributos: ["nada"] }, "Outra")).toContain('Perfil: verba separada cita o atributo "nada", que não existe');
+    expect(com({ limite: 80, atributos: [PERFIL.atributoComida] }, "Outra")).toContain("Perfil: a verba separada não pode levar o atributo de comida");
+    expect(com({ limite: 80, atributos: [a0.id] })).toContain("Perfil: rótulo da verba separada vazio");
+  });
+
+  it("verba de cuidado por nível: atributo que existe, níveis e limites que sobem", () => {
+    const a0 = PERFIL.catalogo.atributos.find((a) => a.niveis.length >= 3)!;
+    const com = (degraus: { nivelMin: number; limite: number }[], atributo = a0.id) =>
+      validarPerfil({ ...PERFIL, metas: { ...PERFIL.metas, verbaCuidadoPorNivel: { atributo, degraus } } });
+    const base = PERFIL.metas.verbaCuidadoMes;
+    expect(com([{ nivelMin: 2, limite: base + 50 }])).toEqual([]);
+    expect(com([{ nivelMin: 2, limite: base + 50 }], "nada")).toContain('Perfil: verba de cuidado por nível cita o atributo "nada", que não existe');
+    expect(com([{ nivelMin: 1, limite: base + 50 }])).toContain("Perfil: degrau da verba de cuidado com nível inválido (1)");
+    expect(com([{ nivelMin: 2, limite: base }])).toContain(`Perfil: degrau da verba de cuidado não sobe (${base})`);
+  });
+
+  it("espera do \"Agora não\" do nível: inteiro de 1 dia em diante", () => {
+    const com = (nivelAgoraNaoDias: number) => validarPerfil({ ...PERFIL, metas: { ...PERFIL.metas, nivelAgoraNaoDias } });
+    expect(com(7)).toEqual([]);
+    expect(com(0)).toContain("Perfil: metas.nivelAgoraNaoDias precisa ser um inteiro de 1 em diante (0)");
+    expect(com(2.5)).toContain("Perfil: metas.nivelAgoraNaoDias precisa ser um inteiro de 1 em diante (2.5)");
+  });
+
   it("atributo sem ícone", () => {
     const [a0] = PERFIL.catalogo.atributos;
     expect(validarPerfil({ ...PERFIL, icones: {} })).toContain(`Perfil: atributo "${a0.id}" sem ícone`);

@@ -12,7 +12,8 @@ import { HA_PROIBIDOS, quantosProibidos, rotulosDaFatia } from "../proibidos";
 // serviço, cidade, DDD nem telefone. A lista dos nomes proibidos vem de REVISAO_PROIBIDOS, nunca escrita no repo.
 
 const F = FATIAS.consultas;
-const GUIAS = ["por-que-agora", "seis-meses-antes", "laser-antes", "o-que-confirmar"];
+// Lote 4 (2026-12-21): o guia do planejamento familiar entra (decisões 6, 17 e 20).
+const GUIAS = ["por-que-agora", "seis-meses-antes", "laser-antes", "o-que-confirmar", "planejamento-familiar"];
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
 const idsDaArea = [...ids(F.itens), ...Object.keys(F.instrucoes), "consultas"];
 const item = (id: string) => CATALOGO.itens.find((i) => i.id === id)!;
@@ -32,7 +33,7 @@ describe("consultas dela (E6, Task 20)", () => {
     expect(validarPerfil(PERFIL).filter((e) => idsDaArea.some((id) => e.includes(`"${id}"`)))).toEqual([]);
   });
 
-  it("o atributo se chama Consultas e tem os 4 guias, todos com título", () => {
+  it("o atributo se chama Consultas e tem os 5 guias, todos com título", () => {
     expect(atributo().nome).toBe("Consultas");
     expect(atributo().guias).toEqual(GUIAS);
     for (const g of GUIAS) expect(ins(g).titulo?.trim(), g).toBeTruthy();
@@ -91,6 +92,44 @@ describe("consultas dela (E6, Task 20)", () => {
     expect(t).toMatch(/orçamento/);
     expect(t).toMatch(/hemograma/);
     expect(ins("seis-meses-antes").praVoces?.trim()).toBeTruthy();
+  });
+
+  // Decisões 6, 17 e 20 da conferência (2026-12-21): planejamento familiar antes da TH; no app, só "planejamento
+  // familiar" (o detalhe fica no doc privado); congelar sêmen como garantia fica em aberto ("se decidir").
+  it("planejamento familiar: guia neutro, antes da data de começar, detalhe no doc dela, sem nada tratado como certo", () => {
+    const t = texto("planejamento-familiar");
+    expect(ins("planejamento-familiar").titulo).toBe("Planejamento familiar");
+    expect(t).toMatch(/antes da data de começar/);
+    expect(t).toMatch(/seu doc do objetivo/);
+    expect(t).toMatch(/se (você )?decidir/i);
+    // o app não diz o que elas decidiram: nada de "ter filhos", "gravidez" ou "bebê" no texto
+    expect(t).not.toMatch(/ter filhos|filhos antes|gravidez|grávida|beb[êe]|s[êe]men/i);
+    // nenhum passo truncado: todo passo termina em ponto
+    for (const p of ins("planejamento-familiar").passos) expect(p, p).toMatch(/\.$/);
+  });
+
+  it("o congelamento virou opção em aberto em todo texto das consultas: nenhuma ordem de congelar sem o \"se decidir\"", () => {
+    for (const id of Object.keys(F.instrucoes)) {
+      const i = ins(id);
+      const frases = [i.praQueServe, i.quanto, ...i.passos, i.praRenderMais, i.comoSaberSeEstaCerto, ...i.errosComuns, i.adaptar.maisFacil, i.adaptar.maisDificil, i.praVoces ?? ""]
+        .flatMap((x) => x.split(/(?<=[.:;])\s+/));
+      for (const f of frases.filter((x) => /congel/i.test(x))) expect(f, `${id}: ${f}`).toMatch(/decid|em aberto|opção|garantia|se for congelar|congelando/i);
+    }
+    expect(texto("seis-meses-antes")).not.toMatch(/se querem filhos/);
+  });
+
+  it("a saída da Preparação e o N4 de Consultas pedem o planejamento familiar; os rótulos não expõem", () => {
+    const prep = CATALOGO.fases.find((f) => f.id === "preparacao")!;
+    const c = prep.criteriosSaida.find((x) => x.id === "saida-f3-familia");
+    // declarado e cumprível com parte em aberto (revisão do lote 4): "ainda decidindo" conta, a fase não trava
+    expect(c).toMatchObject({ tipo: "declarado", descricao: "Planejamento familiar conversado e anotado" });
+    expect(c!.descricao).not.toMatch(/resolvid|decidid/);
+    expect(ins("planejamento-familiar").quanto).toMatch(/mesmo com parte da decisão ainda em aberto/);
+    expect(prep.descricao).toMatch(/planejamento familiar/);
+    const n4 = atributo().niveis.find((n) => n.numero === 4)!.criterios[0];
+    expect(n4.id).toBe("consultas-n4");
+    expect(n4.descricao).toMatch(/^Planejamento familiar/);
+    for (const r of [c!.descricao, n4.descricao, prep.descricao]) expect(expoe(r), r).toBe(false);
   });
 
   it("laser-antes aponta pro guia do laser no rosto sem copiar os passos dele", () => {

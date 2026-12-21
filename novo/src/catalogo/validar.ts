@@ -400,6 +400,41 @@ export function validarPerfil(p: Perfil): string[] {
   else if (p.expoe(p.textos.chegouLa)) erros.push(`Perfil: texto da grande expõe ("${p.textos.chegouLa}")`);
   if (!p.textos.verba.trim()) erros.push("Perfil: rótulo da verba vazio");
   else if (p.expoe(p.textos.verba)) erros.push(`Perfil: rótulo da verba expõe ("${p.textos.verba}")`);
+  const espera = p.metas.nivelAgoraNaoDias;
+  if (!Number.isInteger(espera) || espera < 1) erros.push(`Perfil: metas.nivelAgoraNaoDias precisa ser um inteiro de 1 em diante (${espera})`);
+  const porNivel = p.metas.verbaCuidadoPorNivel;
+  if (porNivel) {
+    const atr = p.catalogo.atributos.find((x) => x.id === porNivel.atributo);
+    if (!atr) erros.push(`Perfil: verba de cuidado por nível cita o atributo "${porNivel.atributo}", que não existe`);
+    let anterior = { nivelMin: 1, limite: p.metas.verbaCuidadoMes };
+    for (const d of porNivel.degraus) {
+      if (!Number.isInteger(d.nivelMin) || d.nivelMin <= anterior.nivelMin || (atr && d.nivelMin > atr.niveis.length)) {
+        erros.push(`Perfil: degrau da verba de cuidado com nível inválido (${d.nivelMin})`);
+      }
+      if (!(d.limite > anterior.limite)) erros.push(`Perfil: degrau da verba de cuidado não sobe (${d.limite})`);
+      anterior = d;
+    }
+  }
+  const limitesTroca = p.metas.trocas;
+  if (limitesTroca) {
+    if (!(limitesTroca.proteinaMin > 0)) erros.push(`Perfil: metas.trocas.proteinaMin inválido (${limitesTroca.proteinaMin})`);
+    for (const [fase, teto] of Object.entries(limitesTroca.kcalMax)) {
+      if (!p.catalogo.fases.some((f) => f.id === fase)) erros.push(`Perfil: metas.trocas.kcalMax cita a fase "${fase}", que não existe`);
+      if (!(teto > 0)) erros.push(`Perfil: metas.trocas.kcalMax da fase "${fase}" inválido (${teto})`);
+    }
+  }
+  const separada = p.metas.verbaSeparada;
+  if (separada) {
+    if (!(separada.limite > 0)) erros.push(`Perfil: verba separada com limite inválido (${separada.limite})`);
+    if (separada.atributos.length === 0) erros.push("Perfil: verba separada sem atributos");
+    for (const a of separada.atributos) {
+      if (!p.catalogo.atributos.some((x) => x.id === a)) erros.push(`Perfil: verba separada cita o atributo "${a}", que não existe`);
+      if (a === p.atributoComida) erros.push("Perfil: a verba separada não pode levar o atributo de comida");
+    }
+    const rotulo = p.textos.verbaSeparada ?? "";
+    if (!rotulo.trim()) erros.push("Perfil: rótulo da verba separada vazio");
+    else if (p.expoe(rotulo)) erros.push(`Perfil: rótulo da verba separada expõe ("${rotulo}")`);
+  }
 
   const periodos = p.periodos.ids as readonly string[];
   for (const id of p.periodos.ids) {

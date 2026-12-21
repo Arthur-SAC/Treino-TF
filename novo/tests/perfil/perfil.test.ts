@@ -11,5 +11,9 @@ it("o motor lê o catálogo e a partida do perfil", () => {
 it("a cor dos rótulos e o texto da grande são os dela", () => {
   expect(PERFIL.marca.classes.rotulo).toBe("text-atributo-tijolo");
   expect(PERFIL.textos.chegouLa).toBe("Você chegou lá");
-  expect(PERFIL.textos.verba).toBe("Cuidado e estilo");
+  // 2026-12-21: estilo com verba própria; a de cuidado sobe no N2 da Pele
+  expect(PERFIL.textos.verba).toBe("Cuidado");
+  expect(PERFIL.textos.verbaSeparada).toBe("Estilo");
+  expect(PERFIL.metas.verbaSeparada).toEqual({ limite: 200, atributos: ["estilo"] });
+  expect(PERFIL.metas.verbaCuidadoPorNivel).toEqual({ atributo: "pele", degraus: [{ nivelMin: 2, limite: 250 }] });
 });

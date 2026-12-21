@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { db } from "../../src/dados/banco";
 import {
-  desmarcarComprado, gastoCuidadoNoMes, marcarComprado, ultimasCompras, useCompradosDaSemana,
+  desmarcarComprado, gastoCuidadoNoMes, marcarComprado, marcarPulado, primeirasCompras, ultimasCompras, useCompradosDaSemana,
+  usePuladosDaSemana,
 } from "../../src/dados/compras";
 import { CATALOGO } from "@/catalogo";
 import { comprasDaSemana } from "@/lista/compras";
@@ -142,3 +143,60 @@ describe("banco", () => {
     );
   });
 });
+
+// Fila de compra (correção do objetivo, 2026-12-21): "não quero" grava o produto como pulado na semana. Conta como
+// comprado pra fila (libera os seguintes no mês que vem), não custa nada na verba e desfaz como um check.
+describe("pular um produto da fila", () => {
+  // Rodada final (2026-12-21): o pulado saiu das últimas compras. Contado ali, a reposição (`duraDias`) escondia o
+  // produto como se tivesse sido comprado (o perfume de dia sumia por 4 meses).
+  it("pulado entra só nas primeiras compras (a fila), com valor 0 e marcado como pulado; nas últimas, não", async () => {
+    await marcarPulado("creme-x", "2026-W48");
+    expect(await db.comprados.get("creme-x@2026-W48")).toMatchObject({ produto: "creme-x", semana: "2026-W48", valor: 0, pulado: true });
+    expect(await ultimasCompras()).toEqual({});
+    expect(await primeirasCompras()).toEqual({ "creme-x": "2026-W48" });
+    expect(await gastoCuidadoNoMes("2026-11", () => true)).toBe(0);
+  });
+
+  it("comprado e depois pulado: a última compra é a de verdade, e a reposição corre dela", async () => {
+    await marcarComprado("locao", "2026-W40", 20);
+    await marcarPulado("locao", "2026-W48");
+    expect(await ultimasCompras()).toEqual({ locao: "2026-W40" });
+    expect(await primeirasCompras()).toEqual({ locao: "2026-W40" });
+  });
+
+  it("pular um produto com reposição não o esconde: na semana seguinte ele volta à Compras", async () => {
+    const compras = async (semana: string) =>
+      comprasDaSemana(CATALOGO, "etapa-um", semana, { ancora: ANCORA_PADRAO, ultimaCompra: await ultimasCompras(), primeiraCompra: await primeirasCompras() }).map((i) => i.produto);
+    expect(CATALOGO.produtos.find((p) => p.id === "locao")!.duraDias).toBeGreaterThan(7);
+    await marcarPulado("locao", "2026-W48");
+    expect(await compras("2026-W48")).toContain("locao"); // na semana do pulo, a linha fica (pulada)
+    expect(await compras("2026-W49")).toContain("locao");
+  });
+
+  it("primeiras compras: a semana mais antiga de cada produto", async () => {
+    await marcarComprado("creme-x", "2026-W51", 35);
+    await marcarComprado("creme-x", "2026-W45", 35);
+    expect(await primeirasCompras()).toEqual({ "creme-x": "2026-W45" });
+  });
+
+  it("na Compras de exemplo, pular libera o seguinte da fila no mês seguinte; desfazer volta a travar", async () => {
+    const c = structuredClone(CATALOGO);
+    c.produtos.find((p) => p.id === "esfoliante")!.depoisDe = ["locao"];
+    const compras = async (semana: string) =>
+      comprasDaSemana(c, "etapa-um", semana, { ancora: ANCORA_PADRAO, ultimaCompra: await ultimasCompras(), primeiraCompra: await primeirasCompras() }).map((i) => i.produto);
+    expect(await compras("2026-W51")).not.toContain("esfoliante");
+    await marcarPulado("locao", "2026-W48");
+    expect(await compras("2026-W51")).toContain("esfoliante");
+    await desmarcarComprado("locao", "2026-W48");
+    expect(await compras("2026-W51")).not.toContain("esfoliante");
+  });
+
+  it("usePuladosDaSemana: só os pulados da semana", async () => {
+    await marcarPulado("creme-x", "2026-W51");
+    await marcarComprado("oleo-y", "2026-W51", 20);
+    await marcarPulado("creme-x", "2026-W50");
+    const { result } = renderHook(() => usePuladosDaSemana("2026-W51"));
+    await waitFor(() => expect(result.current && [...result.current]).toEqual(["creme-x"]));
+  });
+});
+

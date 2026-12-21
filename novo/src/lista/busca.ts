@@ -1,5 +1,6 @@
 import { guiasDosAtributos } from "../catalogo/consultas";
 import type { Catalogo, Id, Instrucao } from "../catalogo/tipos";
+import { nomeDoAlimento } from "../catalogo/trocas";
 import { rotaDoGuia } from "../rotina/rota-guia";
 import { rotaDoItem } from "../rotina/rota-item";
 import { areaDaSecao, areaDoProduto, DIAS_SLUG } from "./areas";
@@ -8,7 +9,7 @@ import { areaDaSecao, areaDoProduto, DIAS_SLUG } from "./areas";
 // mas o resultado só carrega o rótulo neutro e o tipo: o trecho que casou nunca sai daqui.
 // Só devolve o que tem tela: cada rota aponta pra uma camada que existe.
 
-export type TipoResultado = "exercicio" | "item" | "treino" | "produto" | "receita" | "medida" | "guia";
+export type TipoResultado = "exercicio" | "item" | "treino" | "produto" | "receita" | "medida" | "guia" | "troca";
 export interface ResultadoBusca {
   tipo: TipoResultado;
   id: Id;
@@ -81,6 +82,13 @@ function candidatos(c: Catalogo, fase: Id): Candidato[] {
         { tipo: "receita", id: r.id, titulo: r.nome, rota: `/lista/${areaReceitas.id}/${fase}/receitas/${r.id}` },
         [...r.passos, ...r.ingredientes.map((i) => nomeDoProduto.get(i.produto) ?? "")],
       );
+    }
+  }
+  // Lote 5: cada lista de troca, pelo nome e pelos alimentos dela (achar um alimento leva à lista que o tem).
+  const areaTrocas = areaDaSecao(c, "trocas");
+  if (areaTrocas) {
+    for (const g of c.trocas ?? []) {
+      incluir({ tipo: "troca", id: g.id, titulo: g.nome, rota: `/lista/${areaTrocas.id}/${fase}/trocas/${g.id}` }, g.alimentos.map((a) => nomeDoAlimento(c, a)));
     }
   }
   for (const m of c.medidas) {

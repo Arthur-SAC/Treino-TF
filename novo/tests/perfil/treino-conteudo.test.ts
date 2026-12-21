@@ -372,7 +372,9 @@ describe("treinos de cima da Fundação e itens de rotina do treino", () => {
     expect(inf.esperas).toEqual([{ passo: 0, segundos: 300 }, { passo: 7, segundos: 60 }, { passo: 8, segundos: 60 }, { passo: 9, segundos: 60 }]);
     expect(sup.esperas).toEqual([{ passo: 0, segundos: 300 }, { passo: 6, segundos: 60 }, { passo: 7, segundos: 30 }, { passo: 8, segundos: 30 }]);
     expect(inf.praRenderMais).toBe("Chegue perto da falha (sobrando 1–2 repetições) nas séries de trabalho. É isso que faz crescer, não o número de exercícios.");
-    expect(inf.adaptar.maisFacil).toBe("Dia ruim: faça só a ponte e o hip thrust. Conta como treino.");
+    // "Hoje só o essencial" (rodada final, 2026-12-21): o texto diz como fechar a sessão curta pra contar
+    expect(inf.adaptar.maisFacil).toBe("Hoje só o essencial: a ponte e o hip thrust. Depois, Terminar treino e Terminar assim mesmo: conta como treino.");
+    expect(sup.adaptar.maisFacil).toMatch(/^Hoje só o essencial: .*Terminar assim mesmo: conta como treino\.$/);
   });
 
   it("37 exercícios na Fundação (47 no catálogo), nenhuma preferida da Fundação de peso livre, peso livre sempre por último e alternativa de aparelho diferente na parte de cima", () => {

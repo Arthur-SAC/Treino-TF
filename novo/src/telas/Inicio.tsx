@@ -14,7 +14,7 @@ import { noiteLivre, rotuloPeriodo } from "../rotina/fim-de-semana";
 import { faseSeguinte } from "../rotina/niveis";
 import { useConquistas } from "../rotina/useConquistas";
 import { useHoje } from "../rotina/useHoje";
-import { useSubiuDeNivel } from "../rotina/useSubiuDeNivel";
+import { useNivelAceito } from "../rotina/useNivelAceito";
 import { Comemoracao } from "../ui/Comemoracao";
 import { RESERVA_TOAST, useDesfazer } from "../ui/Desfazer";
 import { LINK } from "../ui/estilos";
@@ -22,6 +22,7 @@ import { Folha } from "../ui/Folha";
 import { SeletorFimDeSemana } from "../ui/SeletorFimDeSemana";
 import { COR_ATRIBUTO } from "../ui/tema";
 import { AVISO_FALHA_AO_SALVAR } from "../ui/texto";
+import { AvisoNivel } from "./inicio/AvisoNivel";
 import { CardPeriodo } from "./inicio/CardPeriodo";
 import { Chips } from "./inicio/Chips";
 import { FolhaAtributo } from "./inicio/FolhaAtributo";
@@ -92,7 +93,10 @@ export function Inicio() {
   // a folha fechar: ela (z-[55]) fica abaixo da folha (z-[60]), e o chip que pulsa fica atrás do fundo.
   // Camadas: curta 55 < folha 60 = média 60 < toast do Desfazer 65 < grande 70.
   const conquistas = useConquistas(CATALOGO, dia?.fase.id, ctx);
-  const { subiu, visto: vistoNivel } = useSubiuDeNivel(atributos, ctx);
+  // Subir de nível pede aceite (decisão dela, 2026-12-21): o aviso fica no Início; a comemoração nasce do "Aceitar".
+  const niveis = useNivelAceito(atributos, ctx, hoje);
+  const { subiu, visto: vistoNivel, oferta } = niveis;
+  const travaDeNivel = useRef(Number.NEGATIVE_INFINITY); // o último toque em Aceitar / Agora não (aviso e folha)
   const conquista = conquistas.mostrar;
   const nivel = !conquista && !algumaFolha ? subiu : null;
   const nivelNaTela = useRef(nivel);
@@ -101,6 +105,37 @@ export function Inicio() {
   const aoFimNivel = (n: typeof nivel) => {
     if (nivelNaTela.current === n) vistoNivel();
   };
+
+  // Os dois devolvem se mudou: o botão que tocou solta quando não mudou nada ou falhou ao salvar.
+  function mudarNivel(a: Atributo, nivel: number, tipo: "subir" | "voltar"): Promise<boolean> {
+    return (tipo === "subir" ? niveis.aceitar(a, nivel) : niveis.voltar(a, nivel)).then(
+      (desfazer) => {
+        if (!desfazer) return false; // toque duplo ou já mudou: nada mudou
+        const texto = tipo === "subir" ? `${a.nome}: Nv ${nivel} aceito` : `${a.nome}: de volta ao Nv ${nivel}`;
+        avisar(texto, () => void desfazer().catch(() => avisar(AVISO_FALHA_AO_SALVAR)));
+        return true;
+      },
+      () => {
+        avisar(AVISO_FALHA_AO_SALVAR);
+        return false;
+      },
+    );
+  }
+
+  function silenciarNivel(a: Atributo, tipo: "subir" | "voltar"): Promise<boolean> {
+    return niveis.silenciar(a, tipo).then(
+      (desfazer) => {
+        const dias = PERFIL.metas.nivelAgoraNaoDias;
+        const texto = tipo === "subir" ? `${a.nome}: o aviso volta em ${dias} dias` : `${a.nome}: fica no nível de agora; a pergunta volta em ${dias} dias`;
+        avisar(texto, () => void desfazer().catch(() => avisar(AVISO_FALHA_AO_SALVAR)));
+        return true;
+      },
+      () => {
+        avisar(AVISO_FALHA_AO_SALVAR);
+        return false;
+      },
+    );
+  }
 
   function abrirAtributo(id: Id) {
     const a = atributos.find((x) => x.id === id);
@@ -172,7 +207,16 @@ export function Inicio() {
     <div className={`space-y-3 ${RESERVA_TOAST}`}>
       <LinhaAdiada />
       <Topo fase={dia?.fase} numero={dia?.numero ?? 1} semana={semana} ctx={ctx} onAbrirFase={() => setFaseAberta(true)} />
-      <Chips atributos={atributos} ctx={ctx} onAbrirAtributo={abrirAtributo} pulsar={nivel?.atributo.id} />
+      <Chips atributos={atributos} niveis={niveis.niveis} onAbrirAtributo={abrirAtributo} pulsar={nivel?.atributo.id} />
+      {oferta && (
+        <AvisoNivel
+          key={`${oferta.atributo.id}-${oferta.nivel}-${oferta.tipo}`}
+          oferta={oferta}
+          onMudar={() => mudarNivel(oferta.atributo, oferta.nivel, oferta.tipo)}
+          onSilenciar={() => silenciarNivel(oferta.atributo, oferta.tipo)}
+          trava={travaDeNivel}
+        />
+      )}
 
       {dia?.variante && <SeletorFimDeSemana semana={semanaISO(hoje)} variante={dia.variante} />}
 
@@ -202,7 +246,16 @@ export function Inicio() {
       {festa}
 
       <Folha aberta={atributoAberto !== null} titulo={atributoDaFolha?.nome ?? ""} onFechar={() => setAtributoAberto(null)}>
-        {atributoDaFolha && <FolhaAtributo atributo={atributoDaFolha} ctx={ctx} hoje={hoje} />}
+        {atributoDaFolha && (
+          <FolhaAtributo
+            atributo={atributoDaFolha}
+            ctx={ctx}
+            hoje={hoje}
+            aceito={niveis.niveis?.[atributoDaFolha.id]}
+            onAceitar={(n) => mudarNivel(atributoDaFolha, n, "subir")}
+            trava={travaDeNivel}
+          />
+        )}
       </Folha>
       <Folha aberta={faseAberta && dia !== undefined} titulo={faseDaFolha?.fase.nome ?? ""} onFechar={() => setFaseAberta(false)}>
         {faseDaFolha && (

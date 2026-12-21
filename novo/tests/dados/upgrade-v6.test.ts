@@ -52,7 +52,7 @@ describe("upgrade do banco da v5 pra v6 (academia renomeada)", () => {
     expect(PERFIL.academias.renomeadas).toEqual({ [resumoDoId("velha")]: "norte", [resumoDoId("antiga")]: "sul" });
   });
 
-  it("abre na versão 6", () => expect(db.verno).toBe(6));
+  it("abre na versão 6 ou mais nova", () => expect(db.verno).toBeGreaterThanOrEqual(6));
 
   it("a academia atual e as variantes de cada academia vêm com o id novo; as chaves velhas somem", async () => {
     expect(await lerAcademia()).toBe("sul");

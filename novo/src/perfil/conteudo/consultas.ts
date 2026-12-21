@@ -13,6 +13,10 @@ import type { Id, Instrucao, ItemRotina } from "@/catalogo/tipos";
 // - Discrição: rótulo e título neutros ("Telefonema", "Consultas"); a palavra que expõe só aparece no texto, que
 //   abre com a tela.
 // - Nenhuma idade nem data no texto (repo público): "a data que você decidiu" mora no doc privado dela.
+// - Planejamento familiar (decisões 6, 17 e 20 da conferência, 2026-12-21): vem antes da data de começar; no app, só
+//   "planejamento familiar", o que elas decidiram fica no doc privado. Congelar sêmen como garantia está em aberto (ela
+//   decide depois): todo texto que cita o congelamento diz "se decidir". Exames: só os que a endocrinologia pedir
+//   (decisão 7: sem exame além da vitamina D).
 
 const SEGUNDA = [1];
 
@@ -54,7 +58,7 @@ export const INSTRUCOES_CONSULTAS: Record<Id, Instrucao> = {
     adaptar: {
       maisFacil: "Sem energia pra falar: mande as mesmas perguntas por escrito, pelo canal que estiver no site oficial do hospital ou pela ouvidoria.",
       maisDificil:
-        "Com consulta marcada: leve por escrito a data em que quer começar, o congelamento e o laser, e pergunte quanto tempo falta até a primeira consulta com a endocrinologia.",
+        "Com consulta marcada: leve por escrito a data em que quer começar, o planejamento familiar e o laser, e pergunte quanto tempo falta até a primeira consulta com a endocrinologia.",
     },
   },
 
@@ -90,34 +94,35 @@ export const INSTRUCOES_CONSULTAS: Record<Id, Instrucao> = {
   "seis-meses-antes": {
     titulo: "Seis meses antes",
     praQueServe:
-      "Deixar pronto o que precisa estar feito antes da primeira dose: o congelamento de sêmen, os exames e a conversa em casa. Depois de começar, o congelamento fica incerto.",
+      "Deixar pronto o que precisa estar feito antes da primeira dose: o planejamento familiar conversado e anotado (guia próprio), os exames e a conversa em casa. O congelamento de sêmen como garantia é opção em aberto, que você decide depois; se decidir manter, ele também entra aqui.",
     quanto:
-      "Na Preparação, os ~6 meses finais da Construção. O orçamento do congelamento vem antes, já na Construção, pra dar tempo de juntar na Reserva das Finanças.",
+      "Na Preparação, os ~6 meses finais da Construção. Se você decidir pelo congelamento, o orçamento vem antes, já na Construção, pra dar tempo de juntar na Reserva dos itens grandes (Finanças).",
     passos: [
-      "Peça orçamento a 2 ou 3 clínicas de reprodução assistida: espermograma, coleta, congelamento e o valor da guarda por ano.",
-      "A referência de preço é antiga, de 2021: cerca de R$ 3 mil pra congelar e R$ 100 por mês pra guardar. Hoje deve custar mais; vale o orçamento.",
+      "Confira o planejamento familiar: conversado e anotado no seu doc do objetivo (guia Planejamento familiar).",
+      "Se decidir pelo congelamento, peça orçamento a 2 ou 3 clínicas de reprodução assistida (espermograma, coleta, congelamento e o valor da guarda por ano).",
+      "A referência de preço é antiga, de 2021: cerca de R$ 3 mil e R$ 100 por mês pra guardar. Hoje deve custar mais; vale o orçamento.",
       "Pergunte quantas coletas a clínica recomenda: costuma ser mais de uma, em dias diferentes.",
       "Antes de cada coleta, siga a abstinência que a clínica pedir (em geral de 2 a 5 dias).",
-      "Congele antes da primeira dose: o hormônio derruba a produção de espermatozoides, e a volta depois de parar é incerta.",
+      "Se for congelar, faça antes da primeira dose: o hormônio derruba a produção de espermatozoides, e a volta depois de parar é incerta.",
       "Faça os exames que a endocrinologista pedir. Os de costume: hemograma, fígado, rim, colesterol, glicemia, prolactina, potássio, testosterona e estradiol.",
       "No retorno com os resultados, pergunte: qual remédio, qual dose e quando é o primeiro exame de controle.",
       "Converse em casa sobre o que muda: o desejo e a ereção mudam de 1 a 3 meses depois do começo.",
     ],
     praRenderMais:
-      "Junte o valor do congelamento na Reserva das Finanças desde a Construção, como o do laser. Serviço de reprodução de hospital universitário às vezes cobra menos: pergunte na ligação de segunda.",
+      "Se decidir pelo congelamento, junte o valor na Reserva dos itens grandes (Finanças) desde a Construção, como o do laser. Serviço de reprodução de hospital universitário às vezes cobra menos: pergunte na ligação de segunda.",
     comoSaberSeEstaCerto:
-      "Antes da data de começar você tem o comprovante do congelamento, os exames recentes avaliados pela endocrinologista e a conversa feita.",
+      "Antes da data de começar você tem o planejamento familiar conversado e anotado, os exames recentes avaliados pela endocrinologista e a conversa feita (e, se decidiu pelo congelamento, o comprovante).",
     errosComuns: [
-      "Deixar o congelamento pra depois de começar.",
+      "Se decidiu pelo congelamento, deixar pra depois de começar.",
       "Fechar sem saber o valor da guarda por ano: é ele que pesa com o tempo.",
       "Fazer da conversa um aviso de última hora.",
     ],
     adaptar: {
-      maisFacil: "Sem o valor ainda: faça só o espermograma e os orçamentos; a decisão vem depois.",
+      maisFacil: "Ainda sem decidir: faça só os orçamentos; a decisão vem depois.",
       maisDificil: "Peça o contrato da guarda por escrito, com o reajuste por ano e o que acontece se atrasar um pagamento.",
     },
     praVoces:
-      "Congelar é decisão das duas: se querem filhos, quando, e quanto custa guardar. Depois do começo, o desejo e a ereção mudam em 1 a 3 meses; o fio passa a ser redescobrir juntas, com tempo e sem pressa. O beijo, as mãos e ela primeiro não dependem de hormônio e continuam.",
+      "O planejamento familiar e a garantia do congelamento são decisão das duas, no tempo de vocês. Depois do começo, o desejo e a ereção mudam em 1 a 3 meses; o fio passa a ser redescobrir juntas, com tempo e sem pressa. O beijo, as mãos e ela primeiro não dependem de hormônio e continuam.",
   },
 
   "laser-antes": {
@@ -129,14 +134,14 @@ export const INSTRUCOES_CONSULTAS: Record<Id, Instrucao> = {
       "O passo a passo está no guia \"Laser no rosto: a barba primeiro\", em Pelos.",
       "Conte de trás pra frente: de 8 a 12 sessões, uma a cada 4 a 6 semanas, dão de 8 meses a 1 ano e meio.",
       "A barba continua escura sem o hormônio, e pelo escuro é o que o laser pega melhor: começar antes não perde nada.",
-      "Laser e congelamento são os dois gastos grandes antes da data: os dois saem da Reserva das Finanças, em meses diferentes.",
+      "O laser (e o congelamento, se você decidir) são os gastos grandes antes da data: saem da Reserva dos itens grandes (Finanças), em meses diferentes.",
       "Na primeira consulta com a endocrinologista, conte que está no laser e quantas sessões faltam.",
     ],
-    praRenderMais: "Com o grosso do laser feito antes, a Preparação fica só com exames, congelamento e a conversa.",
+    praRenderMais: "Com o grosso do laser feito antes, a Preparação fica só com exames, a conversa e o que você decidir sobre o congelamento.",
     comoSaberSeEstaCerto: "Quando a Preparação chegar, você está nas últimas sessões ou já nos retoques.",
     errosComuns: [
       "Esperar o hormônio afinar a barba: ele afina o pelo do corpo, a barba fica.",
-      "Pagar laser e congelamento no mesmo mês, fora da Reserva.",
+      "Pagar o laser e o congelamento (se decidir) no mesmo mês, fora da Reserva.",
     ],
     adaptar: {
       maisFacil: "Comece só por queixo e buço, a parte que mais aparece.",
@@ -154,9 +159,9 @@ export const INSTRUCOES_CONSULTAS: Record<Id, Instrucao> = {
       "Se precisa de encaminhamento da UBS ou se dá pra marcar direto.",
       "Quanto tempo de espera eles estimam até a primeira consulta.",
       "Se psiquiatria e endocrinologia são no mesmo serviço, ou se cada uma tem a sua fila.",
-      "O orçamento do congelamento em 2 ou 3 clínicas da sua região.",
+      "Se decidir pelo congelamento: o orçamento em 2 ou 3 clínicas da sua região.",
       "O orçamento do laser no rosto, se ainda não tiver (guia em Pelos).",
-      "Se o SUS da sua região congela sêmen pra quem vai começar: em geral não, mas pergunte.",
+      "Se decidir pelo congelamento: se o SUS da sua região faz pra quem vai começar (em geral não, mas pergunte).",
     ],
     praRenderMais: "Anote cada resposta com a data no seu doc do objetivo. O que for confirmado sai da lista.",
     comoSaberSeEstaCerto: "Cada pergunta tem uma resposta anotada, com a data e o nome de quem respondeu.",
@@ -166,8 +171,36 @@ export const INSTRUCOES_CONSULTAS: Record<Id, Instrucao> = {
     ],
     adaptar: {
       maisFacil: "Comece só pela primeira pergunta: ela destrava as outras.",
-      maisDificil: "Com as respostas, monte a linha do tempo: primeira consulta, ano de acompanhamento, congelamento e data de começar.",
+      maisDificil: "Com as respostas, monte a linha do tempo: primeira consulta, ano de acompanhamento, planejamento familiar e data de começar.",
     },
+  },
+
+  "planejamento-familiar": {
+    titulo: "Planejamento familiar",
+    praQueServe:
+      "Deixar conversado e anotado, antes da data de começar, o que vocês duas querem pra família. O que vocês decidirem é de vocês e fica no seu doc do objetivo; aqui fica só a ordem: o planejamento familiar vem antes, e a data se ajusta a ele.",
+    quanto:
+      "Uma conversa a duas, sem pressa, e uma revisão por ano. Entra já, porque pode pedir tempo. Pra sair da Preparação basta a conversa feita e anotada, mesmo com parte da decisão ainda em aberto: o que você escolheu decidir depois não trava a fase.",
+    passos: [
+      "Converse com ela sobre o que vocês querem e em que prazo. Anote a decisão, com a data, no seu doc do objetivo, fora do app.",
+      "Marque a data de começar só depois dessa conversa: a data se ajusta ao que vocês decidirem, nunca o contrário.",
+      "Dúvidas: o planejamento familiar é atendimento da UBS, sem custo. Dá pra marcar consulta e ir as duas.",
+      "O congelamento está em aberto: você decide depois. Se decidir manter como garantia, o guia Seis meses antes tem o passo a passo.",
+      "Revise a decisão uma vez por ano, ou quando algo mudar, e atualize o seu doc.",
+    ],
+    praRenderMais:
+      "Decidir cedo não obriga a nada; decidir tarde é o que aperta a data. O hormônio muda a fertilidade, e a volta depois de parar é incerta: por isso o planejamento vem antes da data de começar.",
+    comoSaberSeEstaCerto: "O que vocês decidiram (e o que ficou em aberto) está escrito no seu doc, com a data, e a data de começar cabe depois disso.",
+    errosComuns: [
+      "Marcar a data de começar antes de conversar.",
+      "Tratar o congelamento como certo ou como descartado, quando a decisão ainda está em aberto.",
+      "Deixar a conversa pra Preparação.",
+    ],
+    adaptar: {
+      maisFacil: "Hoje, só combinem quando vão conversar.",
+      maisDificil: "Levem as dúvidas a uma consulta de planejamento familiar na UBS, as duas juntas.",
+    },
+    praVoces: "É decisão das duas, no tempo das duas. O app só guarda a ordem; o resto é de vocês.",
   },
 };
 

@@ -47,12 +47,13 @@ describe("catálogo real", () => {
   it("6 fases na ordem", () =>
     expect(CATALOGO.fases.map((f) => f.id)).toEqual(["fundacao", "construcao", "preparacao", "adaptacao", "forma", "manutencao"]));
 
-  it("22 atributos; fundação tem 19 (sem peito, voz e dança) e as demais fases 22", () => {
+  // A voz entra já na Fundação (decisão dela, 2026-12-21): eram 19, sem a voz.
+  it("22 atributos; fundação tem 20 (sem peito e dança) e as demais fases 22", () => {
     expect(CATALOGO.atributos).toHaveLength(22);
-    expect(fase("fundacao").atributos).toHaveLength(19);
+    expect(fase("fundacao").atributos).toHaveLength(20);
     for (const id of ["construcao", "preparacao", "adaptacao", "forma", "manutencao"]) expect(fase(id).atributos).toHaveLength(22);
     expect(fase("construcao").atributos).toEqual(expect.arrayContaining(["peito", "danca", "voz"]));
-    expect(fase("fundacao").atributos).not.toContain("voz");
+    expect(fase("fundacao").atributos).toContain("voz");
     const todos = new Set(CATALOGO.fases.flatMap((f) => f.atributos));
     for (const a of CATALOGO.atributos) expect(todos.has(a.id), a.id).toBe(true);
   });
@@ -376,7 +377,10 @@ describe("catálogo real", () => {
     const sabadoB = ids(new Date(2026, 11, 26));
     const sexta = ids(new Date(2026, 11, 18));
     expect([sabadoA.v, sabadoB.v]).toEqual(["A", "B"]);
-    expect(sabadoA.ids).toEqual(expect.arrayContaining(["mesa-rpg", "lanche-mesa", "jantar-fds", "depilar-pernas"]));
+    expect(sabadoA.ids).toEqual(expect.arrayContaining(["mesa-rpg", "lanche-mesa", "jantar-fds"]));
+    // as pernas são no domingo do A (lote 4: fora da noite de sábado, pelo teto de 30 min)
+    expect(ids(new Date(2026, 11, 20)).ids).toContain("depilar-pernas");
+    expect(ids(new Date(2026, 11, 27)).ids).not.toContain("depilar-pernas");
     for (const id of ["cozinhar", "sobremesa"]) expect(sabadoA.ids).not.toContain(id);
     expect(sabadoB.ids).toEqual(expect.arrayContaining(["cozinhar", "sobremesa"]));
     for (const id of ["mesa-rpg", "lanche-mesa", "jantar-fds", "depilar-pernas"]) expect(sabadoB.ids).not.toContain(id);

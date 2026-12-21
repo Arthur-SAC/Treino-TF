@@ -1,12 +1,14 @@
 import { useId, type ReactNode } from "react";
 import { CATALOGO } from "../../catalogo";
 import { gramasNaPanela, refeicaoDoDia, totaisDoDia } from "../../catalogo/cardapio";
+import { trocasDoIngrediente } from "../../catalogo/trocas";
 import type { Momento } from "../../catalogo/tipos";
 import { useAncoraFimDeSemana } from "../../dados/fim-de-semana";
 import { porcoes } from "../../lista/camadas";
 import { useDia } from "../../rotina/useDia";
 import { NOME_MOMENTO } from "../lista/CardapioDoDia";
 import { NOME_PRODUTO, PesosDoIngrediente, pesoCru, pesoDePesar } from "../lista/Receita";
+import { TrocarPor } from "../lista/Trocas";
 import { PERFIL } from "@perfil";
 
 const numero = (n: number) => n.toLocaleString("pt-BR");
@@ -27,7 +29,8 @@ function Caixa({ titulo, children }: { titulo: string; children: ReactNode }) {
  * O prato do momento no dia, dentro do item aberto: cada ingrediente com o peso de pesar ("no prato", pronto quando
  * muda no preparo, pelas porções dela) e a panela crua ("na panela", o que se compra e cozinha). O "no prato" sai do
  * `Produto.pronto` (E6: o `noPrato` por receita saiu). Nada aparece antes de a fase e a âncora do fim de semana
- * carregarem: nunca um prato que vira outro.
+ * carregarem: nunca um prato que vira outro. Lote 5: o ingrediente de um grupo de troca ganha o "Trocar por…", só com as
+ * trocas que mantêm o dia dentro dos limites do perfil (é consulta: o cardápio e a compra não mudam).
  */
 export function BlocoRefeicao({ momento, hoje }: { momento: Momento; hoje: string }) {
   const dia = useDia(hoje);
@@ -77,6 +80,14 @@ export function BlocoRefeicao({ momento, hoje }: { momento: Momento; hoje: strin
                       panela={pesoCru(ing.produto, gramasNaPanela(ing.gramas, receita.porcoes, n, casal))}
                     />
                   </span>
+                  <TrocarPor
+                    nome={NOME_PRODUTO.get(ing.produto) ?? ing.produto}
+                    opcoes={trocasDoIngrediente(CATALOGO, PERFIL.metas.trocas, dia.fase.id, doDia, receita, ing.produto, n)}
+                    receita={receita}
+                    gramasDaReceita={ing.gramas}
+                    porcoesDela={n}
+                    casal={casal}
+                  />
                 </li>
               ))}
             </ul>

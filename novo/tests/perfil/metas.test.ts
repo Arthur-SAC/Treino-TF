@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { CATALOGO } from "@/catalogo";
 import {
   CADENCIA, HABITO, HABITO_UTIL, KCAL_DIA, METAS_NIVEL, PARTIDA, PASSOS_DIA, PERDA_KG_SEMANA, PERFIL, PISO_CINTURA_CM, PROTEINA_G, SERIES_SEMANA_CONSTRUCAO,
-  SERIES_SEMANA_FUNDACAO, SONO_RAMPA, VERBA_CUIDADO_MES, VOZ_HZ,
+  SERIES_SEMANA_FUNDACAO, SONO_RAMPA, VERBA_CUIDADO_MES, VERBA_CUIDADO_POR_NIVEL_PELE, VERBA_ESTILO_MES, VOZ_HZ,
 } from "@perfil";
 
 describe("metas", () => {
@@ -16,9 +17,23 @@ describe("metas", () => {
     expect(PISO_CINTURA_CM).toEqual([78, 84]);
     expect(CADENCIA).toEqual({ pesoDias: 7, fitaEFotosDias: 28 });
   });
-  it("verba de cuidado e estilo: R$ 200/mês, confirmada por ela em 2026-12-18 (o objetivo falava em 100)", () => {
+  it("verbas (decisão dela, 2026-12-21): cuidado 200 no N1 da Pele e 250 do N2 em diante; estilo com verba própria de 200", () => {
     expect(VERBA_CUIDADO_MES).toBe(200);
+    expect(VERBA_CUIDADO_POR_NIVEL_PELE).toEqual([200, 250]);
+    expect(VERBA_ESTILO_MES).toBe(200);
     expect(PERFIL.metas.verbaCuidadoMes).toBe(VERBA_CUIDADO_MES);
+  });
+  it("a reposição de cuidado (pele, cabelo e pelos) cabe na verba do nível da Pele: N1 ≤ 200, N2 ≤ 250", () => {
+    // R$ por mês de cada consumível = preço × (365/12) ÷ duraDias; compra única (aparador, touca) fica fora da reposição.
+    const reposicao = (nivelPele: number) =>
+      CATALOGO.produtos
+        .filter((p) => ["pele", "cabelo", "pelos"].includes(p.atributo) && p.duraDias !== undefined)
+        .filter((p) => p.atributo !== "pele" || (p.nivelMin ?? 1) <= nivelPele)
+        .filter((p) => p.atributo === "pele" || p.nivelMin === undefined)
+        .reduce((s, p) => s + (p.precoRef * 365) / 12 / p.duraDias!, 0);
+    expect(reposicao(1)).toBeLessThanOrEqual(VERBA_CUIDADO_POR_NIVEL_PELE[0]);
+    expect(reposicao(2)).toBeLessThanOrEqual(VERBA_CUIDADO_POR_NIVEL_PELE[1]);
+    expect(reposicao(2)).toBeGreaterThan(VERBA_CUIDADO_POR_NIVEL_PELE[0]); // é por isso que a verba sobe no N2
   });
   it("hábito é alcançável na janela", () => {
     expect(HABITO.dias).toBeLessThanOrEqual(HABITO.janelaDias);

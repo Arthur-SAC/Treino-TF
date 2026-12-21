@@ -1,14 +1,15 @@
 import type { Fatia } from "@/catalogo/juntar";
 import type { Id, Instrucao, ItemRotina } from "@/catalogo/tipos";
-import { VOZ_HZ } from "../objetivo/metas";
+import { VOZ_HZ, VOZ_MIN_DIA } from "../objetivo/metas";
 
 // Fatia da voz (E6, Task 21).
 //
-// - O hormônio não muda a voz: é treino (OBJETIVO §3; objetivo-2026-12 §4, Voz [F2]). Nenhum item na Fundação; os
-//   três da Construção em diante (quem decide a fase é fases.ts, por VOZ_DA_CONSTRUCAO abaixo).
-// - Itens curtos, de segunda a quinta, em casa, depois do trabalho: aquecer (2 min) e cantarolar no tom com o medidor
-//   (3 min) nos 4 dias; ler em voz alta (5 min) na segunda e na quarta, os dias sem o rebolado. Sexta à noite é livre.
-//   4 dias marcados pra um N2 de 3 por semana: uma noite ruim não derruba a semana.
+// - O hormônio não muda a voz: é treino (OBJETIVO §3). Decisão dela, 2026-12-21: JÁ NA FUNDAÇÃO, em todas as fases
+//   (antes era só da Construção em diante). Passar pesa na prioridade (OBJETIVO §1).
+// - Onde: no carro parado, vidro fechado, logo depois do lanche de antes do treino e antes de sair pra academia
+//   (decisão dela, 2026-12-21): no carro, onde há privacidade. Nunca dirigindo com o medidor na mão.
+// - Doses de VOZ_MIN_DIA: aquecer (2 min) e cantarolar no tom com o medidor (3 min) de segunda a quinta; ler em voz
+//   alta (5 min) na segunda e na quarta. 4 dias marcados pra um N2 de 3 por semana: um dia ruim não derruba a semana.
 // - O tom é só uma parte. O que a pesquisa liga à voz lida como feminina: tom, ressonância (o tamanho do "tubo" da
 //   boca e da garganta), peso (quanto as pregas vocais batem com força) e entonação. Os guias ensinam ressonância e
 //   peso, e a passagem da leitura pra conversa.
@@ -27,6 +28,10 @@ const SEG_A_QUI = [1, 2, 3, 4];
 const SEG_QUA = [1, 3];
 const [TOM_MIN, TOM_MAX] = VOZ_HZ;
 const FAIXA = `${TOM_MIN} a ${TOM_MAX} Hz`;
+const [MIN_CURTO, MIN_LONGO] = VOZ_MIN_DIA;
+// Onde e quando, igual nos três itens (decisão dela, 2026-12-21).
+const CARRO =
+  "No carro parado, vidro fechado, logo depois do lanche de antes do treino e antes de dar a partida. Com o carro andando, nada de medidor nem de leitura.";
 
 export const ITENS_VOZ: ItemRotina[] = [
   {
@@ -43,8 +48,6 @@ export const ITENS_VOZ: ItemRotina[] = [
   },
 ];
 
-/** Os itens da voz só da Construção em diante ([F2] do objetivo; fases.ts). */
-export const VOZ_DA_CONSTRUCAO: readonly Id[] = ITENS_VOZ.map((i) => i.id);
 
 const nome = (id: string) => ITENS_VOZ.find((i) => i.id === id)?.nome ?? id;
 const AQUECER = nome("voz-aquecimento");
@@ -60,9 +63,9 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
   "voz-aquecimento": {
     praQueServe:
       "Acordar a voz antes de pedir dela um tom novo. Ar que sai pela barriga e lábios vibrando deixam a voz subir sem apertar a garganta. Voz fria e forçada cansa e falha.",
-    quanto: `2 min, de segunda a quinta, logo antes do item ${CANTAROLAR}. Em casa, num canto onde você fique à vontade pra falar alto.`,
+    quanto: `2 min, de segunda a quinta, logo antes do item ${CANTAROLAR}: com ele, ${MIN_CURTO} min no dia, e ${MIN_LONGO} nos dias da leitura. ${CARRO}`,
     passos: [
-      "Sente com as costas retas e uma mão na barriga.",
+      "Sente com as costas retas no banco do carro e uma mão na barriga.",
       "Inspire pelo nariz deixando a barriga crescer, sem subir o ombro.",
       "Solte o ar devagar em \"sss\", até onde for confortável.",
       "Repita essa respiração mais 2 vezes.",
@@ -91,7 +94,7 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
   "voz-tom": {
     praQueServe:
       `Achar e segurar o tom de fala na faixa do medidor, ${FAIXA}, sem apertar. O tom é a pista mais forte sozinha, mas não basta: tom alto com voz pesada soa como voz grave esticada. Por isso o ${CANTAROLAR} vem junto com a ressonância e a leveza do guia.`,
-    quanto: `3 min, de segunda a quinta, logo depois do item ${AQUECER}. Em casa, num canto onde você fique à vontade pra falar alto, com o medidor aberto aqui no item.`,
+    quanto: `3 min, de segunda a quinta, logo depois do item ${AQUECER}, com o medidor aberto aqui no item. ${CARRO}`,
     passos: [
       "Beba um gole de água.",
       "Toque em \"Ligar microfone\".",
@@ -105,7 +108,7 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
       "Toque em \"Parar microfone\".",
     ],
     esperas: [{ passo: 5, segundos: 5 }],
-    praRenderMais: `Fale um pouco acima do começo da faixa, não no topo: tom alto demais cansa e soa forçado. Num programa estudado, a prática em casa era curta e todo dia; o que muda a voz é a repetição, não a força. ${FONO}`,
+    praRenderMais: `Fale um pouco acima do começo da faixa, não no topo: tom alto demais cansa e soa forçado. Num programa estudado, a prática fora da sessão era curta e todo dia; o que muda a voz é a repetição, não a força. ${FONO}`,
     evidenciaFraca: true,
     comoSaberSeEstaCerto:
       "O medidor mostra \"no alvo\" na maior parte do \"mmm\" e das palavras, a garganta fica solta e, depois dos 3 min, a voz não está cansada nem rouca.",
@@ -125,9 +128,9 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
   "voz-leitura": {
     praQueServe:
       `Levar o tom do ${CANTAROLAR} pra fala corrida. Sustentar \"mmm\" é fácil; segurar a voz por frases inteiras é o que faz ela virar a sua.`,
-    quanto: `5 min, na segunda e na quarta, depois do item ${CANTAROLAR}. Em casa, num canto onde você fique à vontade pra falar alto, com o medidor aberto aqui no item.`,
+    quanto: `5 min, na segunda e na quarta, depois do item ${CANTAROLAR}, com o medidor aberto aqui no item. ${CARRO}`,
     passos: [
-      "Escolha um texto curto e fácil de ler: livro de RPG, notícia ou diálogo de jogo.",
+      "Escolha um texto curto e fácil de ler, impresso ou num livro que fica no carro: livro de RPG, notícia ou diálogo de jogo.",
       "Toque em \"Ligar microfone\".",
       `Faça um \"mmm\" no tom do ${CANTAROLAR} pra achar o ponto de partida.`,
       "Leia a primeira frase nesse tom, devagar.",
@@ -159,7 +162,7 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
     titulo: "Ressonância e leveza",
     praQueServe:
       "O hormônio não muda a voz: é treino. Além do tom, duas coisas fazem a voz soar feminina: a ressonância, o som pequeno e claro de uma boca e uma garganta mais curtas, e o peso, uma voz leve em vez de batida. Este guia ensina as duas.",
-    quanto: `Uns 3 min, quando quiser, antes do ${CANTAROLAR}. Uma vez por semana já ajuda a lembrar a sensação.`,
+    quanto: `Uns 3 min, quando quiser, antes do ${CANTAROLAR}, no mesmo carro parado. Uma vez por semana já ajuda a lembrar a sensação.`,
     passos: [
       "Engula uma vez com dois dedos de leve na frente do pescoço e sinta a garganta subir e descer.",
       "Sussurre \"u\" e depois \"i\".",
@@ -200,7 +203,7 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
       "Nas perguntas, deixe a voz subir no fim; nas respostas, desça pouco, sem cair pro grave.",
       "Fale 5 minutos na voz treinada com alguém em quem você confia, ao vivo ou numa chamada.",
       "Quando cansar, volte pra sua voz de sempre e pare por hoje.",
-      "Quando a conversa em casa estiver fácil, use a voz numa conversa curta fora, onde você se sentir segura.",
+      "Quando a conversa com essa pessoa estiver fácil, use a voz numa conversa curta fora, onde você se sentir segura.",
       "Anote numa linha como foi e o que a outra pessoa respondeu.",
     ],
     esperas: [{ passo: 3, segundos: 300 }],
@@ -209,7 +212,7 @@ export const INSTRUCOES_VOZ: Record<Id, Instrucao> = {
     comoSaberSeEstaCerto:
       "Uma conversa inteira na voz treinada sem a garganta cansar, e a outra pessoa responde ao que você disse, não à sua voz.",
     errosComuns: [
-      "Pular pra rua antes de casa → em casa você erra sem custo.",
+      "Pular pra rua antes da conversa com quem você confia → ali você erra sem custo.",
       "Forçar a voz cansada pra não perder o degrau → voz cansada que força é a que machuca.",
       "Falar mais baixo pra disfarçar → volume normal; leve não é baixo.",
       PARAR,

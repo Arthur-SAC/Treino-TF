@@ -211,7 +211,7 @@ Cada entrega é mostrada a ela antes de seguir.
   - Ela aprova o conteúdo a cada entrega.
   - Até a entrega 6, as telas podem usar o conteúdo provisório já existente.
   - Valem **TH aos ~29** e **proteína 150–165 g**, porque são as decisões mais recentes.
-- **Academia:** um treino só, com exercícios que toda Smartfit tem. O "ajuste do aparelho" ganha uma nota por academia quando diferir. A lista da Siqueira não bloqueia.
+- **Academia:** um treino só, com exercícios que toda Smartfit tem. O "ajuste do aparelho" ganha uma nota por academia quando diferir. A lista de aparelhos da segunda unidade não bloqueia.
 - **Prévia:** um build do app novo num subcaminho do Pages (ex. `/Treino-TF/novo/`), com service worker próprio, aberto no navegador do celular. Na troca, o build novo assume `/Treino-TF/` e o APK. O IndexedDB antigo pode ser apagado, porque ela não tem histórico.
 - **Postura** (aprovado por ela, com variações de posição sentada alternadas a cada pausa, ensinando o sentar feminino):
   - "Como sentar" ganha instrução completa no atributo Trabalho sentada: pés apoiados, quadril no fundo do assento, encosto, apoio de braço, monitor e alternar o cruzar de pernas.

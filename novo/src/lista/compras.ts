@@ -2,7 +2,7 @@ import { PERFIL } from "@perfil";
 import type { Catalogo, Id, Lugar, Produto, Receita, Refeicao } from "../catalogo/tipos";
 import { diaSemana, semanasEntre } from "../rotina/data";
 import { indiceRodizio, varianteFimDeSemana, type AncoraFimDeSemana } from "../rotina/fim-de-semana";
-import { diasDaSemanaISO } from "./semana";
+import { diasDaSemanaISO, mesDaSemana } from "./semana";
 
 // A única derivação de compras: o que comprar na semana sai do cardápio da fase (alimento) e dos
 // produtos dos atributos da fase (cuidado). Nada aqui é digitado por ela, e nada lê relógio ou banco:
@@ -35,6 +35,11 @@ export interface ContextoCompras {
    * nível. Sem ele, ninguém é filtrado por nível (o comportamento da E5).
    */
   niveis?: Record<Id, number>;
+  /**
+   * Fila de compra: a primeira semana em que cada produto foi comprado ou pulado. Sem ela, a fila usa `ultimaCompra`
+   * (aí a reposição de um anterior neste mês trava de novo quem vem depois).
+   */
+  primeiraCompra?: Record<Id, string>;
 }
 
 /** Vendido a peso: compra em múltiplo de 50 g, pra cima. */
@@ -163,6 +168,23 @@ export function chegouNoNivel(p: Produto, niveis: Record<Id, number> | undefined
 }
 
 /**
+ * Fila de compra: todo produto de `depoisDe` já foi comprado (ou pulado) num mês anterior ao da semana. `compras` é a
+ * primeira compra de cada produto (ou, na falta, a última).
+ */
+export function filaLiberada(p: Produto, semana: string, compras: Record<Id, string>): boolean {
+  const mes = mesDaSemana(semana);
+  return (p.depoisDe ?? []).every((d) => {
+    const quando = compras[d];
+    return quando !== undefined && mesDaSemana(quando) < mes;
+  });
+}
+
+/** Os produtos que seguram a fila de alguém (aparecem em algum `depoisDe`): são eles que podem ser pulados. */
+export function seguramFila(c: Catalogo): ReadonlySet<Id> {
+  return new Set(c.produtos.flatMap((p) => p.depoisDe ?? []));
+}
+
+/**
  * O que comprar na semana, na ordem do catálogo de produtos: o alimento sai das receitas que ela come na semana
  * (nunca só por ser do atributo de comida); o cuidado sai dos produtos dos atributos ativos na fase.
  */
@@ -171,7 +193,7 @@ export function comprasDaSemana(c: Catalogo, fase: Id, semana: string, ctx: Cont
   const somas = somarIngredientes(refeicoesDaSemana(c, fase, semana, ctx.ancora));
   const itens: ItemCompra[] = [];
   for (const p of c.produtos) {
-    if (!chegouNoNivel(p, ctx.niveis)) continue;
+    if (!chegouNoNivel(p, ctx.niveis) || !filaLiberada(p, semana, ctx.primeiraCompra ?? ctx.ultimaCompra)) continue;
     const ultima = ctx.ultimaCompra[p.id];
     let item: ItemCompra | null = null;
     if (p.atributo === PERFIL.atributoComida) {
@@ -185,37 +207,68 @@ export function comprasDaSemana(c: Catalogo, fase: Id, semana: string, ctx: Cont
   return itens;
 }
 
+/** Uma verba do mês. livre = max(0, limite − gasto); passa = max(0, faltaCuidado − livre). */
+export interface Verba { limite: number; gastoNoMes: number; faltaCuidado: number; livre: number; passa: number }
+type VerbaSeparada = NonNullable<typeof PERFIL.metas.verbaSeparada>;
+
 export interface ResumoCompras {
   faltaPorLugar: Record<Lugar, number>; // R$ do que não está marcado
   faltaTotal: number;
   itensFaltando: number;
-  /** Só cuidado conta na verba; comida nunca. livre = max(0, limite − gasto); passa = max(0, faltaCuidado − livre). */
-  verba: { limite: number; gastoNoMes: number; faltaCuidado: number; livre: number; passa: number };
+  /** Só cuidado conta na verba; comida nunca. Com verba separada, os atributos dela saem desta conta. */
+  verba: Verba;
+  /** A verba separada (`PERFIL.metas.verbaSeparada`), só quando o perfil tem uma. */
+  verbaSeparada?: Verba;
 }
 
+/** O produto desse atributo conta na verba separada (e não na de cuidado). */
+export function daVerbaSeparada(atributo: Id, separada: VerbaSeparada | undefined = PERFIL.metas.verbaSeparada): boolean {
+  return separada?.atributos.includes(atributo) ?? false;
+}
+
+/** A verba de cuidado do mês pelo nível atual (`verbaCuidadoPorNivel`); sem nível ou sem degraus, `verbaCuidadoMes`. */
+export function limiteCuidado(niveis?: Record<Id, number>, metas: typeof PERFIL.metas = PERFIL.metas): number {
+  const porNivel = metas.verbaCuidadoPorNivel;
+  if (!porNivel) return metas.verbaCuidadoMes;
+  const nivel = niveis?.[porNivel.atributo] ?? 1;
+  return porNivel.degraus.filter((d) => nivel >= d.nivelMin).reduce((l, d) => Math.max(l, d.limite), metas.verbaCuidadoMes);
+}
+
+const verbaDoMes = (limite: number, gastoNoMes: number, falta: number): Verba => {
+  const livre = centavos(Math.max(0, limite - gastoNoMes));
+  return { limite, gastoNoMes, faltaCuidado: centavos(falta), livre, passa: centavos(Math.max(0, centavos(falta) - livre)) };
+};
+
 /**
- * Totais da semana: o que falta por lugar e a verba de cuidado do mês (`PERFIL.metas.verbaCuidadoMes`).
- * `comprados` = produtos marcados nesta semana; `gastoCuidadoNoMes` = o que já saiu da verba no mês da semana.
+ * Totais da semana: o que falta por lugar, a verba de cuidado do mês (`verbaCuidadoMes`, ou o degrau de
+ * `verbaCuidadoPorNivel` pelo nível atual em `niveis`) e, se o perfil tiver, a verba separada. `comprados` = produtos
+ * marcados nesta semana; `gastoCuidadoNoMes` e `gastoSeparadaNoMes` = o que já saiu de cada verba no mês da semana.
  */
-export function resumoCompras(itens: ItemCompra[], comprados: ReadonlySet<Id>, gastoCuidadoNoMes: number): ResumoCompras {
+export function resumoCompras(
+  itens: ItemCompra[], comprados: ReadonlySet<Id>, gastoCuidadoNoMes: number,
+  opcoes: { gastoSeparadaNoMes?: number; niveis?: Record<Id, number>; metas?: typeof PERFIL.metas } = {},
+): ResumoCompras {
+  const metas = opcoes.metas ?? PERFIL.metas;
+  const separada = metas.verbaSeparada;
   const faltaPorLugar: Record<Lugar, number> = { mercado: 0, farmacia: 0, online: 0 };
   let faltaCuidado = 0;
+  let faltaSeparada = 0;
   let itensFaltando = 0;
   for (const i of itens) {
     if (comprados.has(i.produto)) continue;
     itensFaltando += 1;
     faltaPorLugar[i.lugar] += i.valor;
-    if (i.tipo === "cuidado") faltaCuidado += i.valor;
+    if (i.tipo !== "cuidado") continue;
+    if (daVerbaSeparada(i.atributo, separada)) faltaSeparada += i.valor;
+    else faltaCuidado += i.valor;
   }
   for (const l of Object.keys(faltaPorLugar) as Lugar[]) faltaPorLugar[l] = centavos(faltaPorLugar[l]);
-  faltaCuidado = centavos(faltaCuidado);
-  const limite = PERFIL.metas.verbaCuidadoMes;
-  const livre = centavos(Math.max(0, limite - gastoCuidadoNoMes));
   return {
     faltaPorLugar,
     faltaTotal: centavos(faltaPorLugar.mercado + faltaPorLugar.farmacia + faltaPorLugar.online),
     itensFaltando,
-    verba: { limite, gastoNoMes: gastoCuidadoNoMes, faltaCuidado, livre, passa: centavos(Math.max(0, faltaCuidado - livre)) },
+    verba: verbaDoMes(limiteCuidado(opcoes.niveis, metas), gastoCuidadoNoMes, faltaCuidado),
+    ...(separada ? { verbaSeparada: verbaDoMes(separada.limite, opcoes.gastoSeparadaNoMes ?? 0, faltaSeparada) } : {}),
   };
 }
 

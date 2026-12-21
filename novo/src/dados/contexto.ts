@@ -1,8 +1,7 @@
-import { useMemo } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { CATALOGO, type Catalogo, type Criterio, type Id, type RegraCalculada } from "../catalogo";
 import { PERFIL } from "@perfil";
-import { nivelAtual, type ContextoAvaliacao } from "../rotina/niveis";
+import type { ContextoAvaliacao } from "../rotina/niveis";
 import { somarDias } from "../rotina/data";
 import { db } from "./banco";
 import { ultimaMedicao } from "./medicoes";
@@ -45,11 +44,4 @@ export function useContextoAvaliacao(hoje: string): ContextoAvaliacao | undefine
   return useLiveQuery(() => contextoAvaliacao(hoje), [hoje]);
 }
 
-/**
- * O nível atual de cada atributo do catálogo (a compra e a camada de produtos leem); indefinido enquanto carrega.
- * Com `ativo` falso, não lê o banco (a tela que só às vezes precisa do nível não paga a leitura).
- */
-export function useNiveisAtuais(hoje: string, ativo = true): Record<Id, number> | undefined {
-  const ctx = useLiveQuery(() => (ativo ? contextoAvaliacao(hoje) : undefined), [hoje, ativo]);
-  return useMemo(() => (ctx ? Object.fromEntries(CATALOGO.atributos.map((a) => [a.id, nivelAtual(a, ctx)])) : undefined), [ctx]);
-}
+// O nível de cada atributo que a compra e a camada de produtos leem é o ACEITO: `useNiveisAceitos` (dados/niveis.ts).

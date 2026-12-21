@@ -5,7 +5,7 @@ export type Fatia = Partial<Catalogo>;
 
 type Listas = Exclude<keyof Catalogo, "instrucoes">;
 const LISTAS: readonly Listas[] = [
-  "fases", "atributos", "itens", "exercicios", "treinos", "medidas", "produtos", "receitas", "cardapios", "areas", "murais",
+  "fases", "atributos", "itens", "exercicios", "treinos", "medidas", "produtos", "receitas", "cardapios", "areas", "murais", "trocas",
 ];
 
 /**

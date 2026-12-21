@@ -165,7 +165,18 @@ export const JOELHO_PAREDE_REF_CM = 10;
 // útil) até o alvo, em 4 semanas boas; leitura de 30 min antes. 4 de 5, e não 5 de 5 (Task 14): com 5, uma noite ruim
 // travava a semana inteira, e o plano precisa caber na energia dela.
 export const SONO_RAMPA = { inicio: METAS_NIVEL.sono[0], alvo: METAS_NIVEL.sono[2], passoMin: 15, diasPraAvancar: 4, leituraMin: 30 } as const;
+// Teto do app à noite (OBJETIVO §9: a noite com a noiva é intocável), em minutos, somando os itens de antes de dormir
+// (conteudo/noite.ts). Leitura no papel não conta (decisão 21 da conferência de 2026-12-21).
+export const NOITE_APP_MAX_MIN = 30;
 export const VOZ_HZ = [165, 220] as const; // faixa de tom do medidor
+// Voz (decisão dela, 2026-12-21: já na Fundação): minutos por dia de treino, no carro parado, logo depois do lanche antes
+// do treino. 5 nos dias só de aquecer e cantarolar; 10 nos dias com a leitura.
+export const VOZ_MIN_DIA = [5, 10] as const;
+// Flexibilidade (decisão dela, 2026-12-21: mínimo agora, metas depois). Na Fundação fica o mínimo (~4 min de quadril por
+// sessão, item mobilidade-quadril). Da Construção em diante, minutos por dia e prazos de referência, em meses contados do
+// início da Construção (estimativa de confiança média-baixa: varia muito de corpo pra corpo e com a constância).
+export const FLEX_CONSTRUCAO_MIN_DIA = [10, 12] as const;
+export const FLEX_PRAZOS_MESES = { maosNosPes: 3, borboletaChao: 6, espacateEPonte: 12 } as const;
 // Cabelo (objetivo-2026-12 §4, N2 e N3): prazo estimado, em meses a partir de 2026-12, do cacho na altura da orelha
 // ao rabinho e ao rabo alto cheio. Estimativa de confiança média-baixa (~1–1,5 por mês de crescimento, cacho encolhe).
 export const CABELO_PRAZO_MESES = { rabinho: [10, 14], raboAlto: [18, 24] } as const;
@@ -173,6 +184,16 @@ export const PERDA_KG_SEMANA = [0.5, 0.7] as const;
 export const PISO_CINTURA_CM = [78, 84] as const;
 export const CADENCIA = { pesoDias: 7, fitaEFotosDias: 28 } as const;
 
-// Verba de cuidado e estilo por mês, em R$, as duas juntas (comida fica fora: nunca se corta comida pra caber).
-// Ela confirmou 200 em 2026-12-18. O objetivo-2026-12.md falava em 100 (§4 estilo, §6 pele); vale o que ela confirmou.
-export const VERBA_CUIDADO_MES = 200;
+// Verbas por mês, em R$ (comida fica fora: nunca se corta comida pra caber).
+// - Cuidado (pele, cabelo, pelos), pelo nível da Pele: 200 no N1 (confirmada por ela em 2026-12-18) e 250 do N2 em diante
+//   (decisão dela, 2026-12-21: no N2 entram o gel da noite e o sérum das dobras, e a reposição vai a ~R$ 244/mês).
+// - Estilo (roupa e perfume): verba própria de 200, separada (decisão dela, 2026-12-21; antes as duas eram juntas e
+//   a reposição de cuidado sozinha já chegava aos 200).
+export const VERBA_CUIDADO_POR_NIVEL_PELE = [200, 250] as const; // N1, N2 em diante
+export const VERBA_CUIDADO_MES = VERBA_CUIDADO_POR_NIVEL_PELE[0];
+export const VERBA_ESTILO_MES = 200;
+// Reserva de emergência (decisão dela, 2026-12-21): meses do custo essencial (comida, transporte, contas). Vem antes de
+// laser e cirurgias. O valor do custo é dela e não entra no repo: o guia ensina a calcular.
+export const RESERVA_EMERGENCIA_MESES = 3;
+// Subir de nível (decisão dela, 2026-12-21): o app avisa e ela aceita; "Agora não" espera uma semana e pergunta de novo.
+export const NIVEL_AGORA_NAO_DIAS = 7;

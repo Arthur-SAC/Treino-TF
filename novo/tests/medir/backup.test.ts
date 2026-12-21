@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PERFIL } from "@perfil";
 import { db } from "../../src/dados/banco";
-import { marcarComprado } from "../../src/dados/compras";
+import { marcarComprado, marcarPulado } from "../../src/dados/compras";
 import { gravarEstado } from "../../src/dados/estado";
+import { CHAVE_RECALCULAR_NIVEIS, chaveAgoraNao, chaveNivelAceito, lerEstadoNiveis, recalcularNiveisAceitos } from "../../src/dados/niveis";
 import { adicionarImagem } from "../../src/dados/mural";
 import { gravarMedicao, semearPartida } from "../../src/dados/medicoes";
 import {
@@ -448,6 +449,79 @@ describe("restaurar", () => {
   });
 });
 
+describe("nível aceito (lote 3)", () => {
+  it("o nível aceito e o \"Agora não\" vão e voltam no backup cifrado, sem marca de recalcular", async () => {
+    await gravarEstado(chaveNivelAceito("ritmo"), 2);
+    await gravarEstado(chaveAgoraNao("jogo"), "2026-12-15");
+    const texto = await (await gerarArquivoDeBackup(DEPOIS, "segredo1")).blob.text();
+    await zerar();
+    await restaurarBackup(await lerArquivoDeBackup(texto, "segredo1"));
+    expect(await lerEstadoNiveis()).toEqual({ pendente: false, aceitos: { ritmo: 2 }, agoraNao: { jogo: "2026-12-15" }, manter: {} });
+  });
+
+  it("backup da versão atual sem nenhum aceito (nunca aceitou nada) não recalcula: tudo no 1, e o app pergunta", async () => {
+    await db.declaracoes.put({ criterioId: "ritmo-n2", em: "2026-12-10" });
+    const c = await montarBackup(DEPOIS);
+    await zerar();
+    await restaurarBackup(c);
+    expect(await lerEstadoNiveis()).toEqual({ pendente: false, aceitos: {}, agoraNao: {}, manter: {} });
+  });
+
+  it("backup da versão atual com os ajustes ilegíveis (naoRestauradas): recalcula, sem usar o aceito nem a marca antiga daqui", async () => {
+    await db.declaracoes.put({ criterioId: "jogo-n2", em: "2026-12-10" });
+    const c = await montarBackup(DEPOIS);
+    const ilegivel: ConteudoBackup = { ...c, tabelas: { ...c.tabelas, estado: [{ chave: 5 }] } };
+    await zerar();
+    await gravarEstado(chaveNivelAceito("jogo"), 1);
+    await gravarEstado("nivel:jogo", 1);
+    await restaurarBackup(ilegivel);
+    expect(await db.estado.get(CHAVE_RECALCULAR_NIVEIS)).toBeTruthy();
+    expect(await db.estado.get("nivel:jogo")).toBeUndefined();
+    await recalcularNiveisAceitos(DEPOIS);
+    expect((await lerEstadoNiveis()).aceitos.jogo).toBe(2);
+  });
+
+  it("backup antigo com a marca d'água antiga: ela vira o aceito", async () => {
+    await db.declaracoes.put({ criterioId: "ritmo-n2", em: "2026-12-10" });
+    await gravarEstado("nivel:ritmo", 3);
+    const c = await montarBackup(DEPOIS);
+    await zerar();
+    await restaurarBackup({ ...c, versaoBanco: 6 });
+    await recalcularNiveisAceitos(DEPOIS);
+    expect((await lerEstadoNiveis()).aceitos.ritmo).toBe(3);
+  });
+
+  it("backup antigo (v6, sem nível aceito): os aceitos daqui saem e o aceito volta a ser o nível que o backup mostrava", async () => {
+    await db.declaracoes.put({ criterioId: "ritmo-n2", em: "2026-12-10" });
+    await gravarEstado("som:ligado", false);
+    const c = await montarBackup(DEPOIS);
+    const antigo: ConteudoBackup = { ...c, versaoBanco: 6 };
+    await zerar();
+    await gravarEstado(chaveNivelAceito("ritmo"), 3); // o celular de agora tinha outro aceito
+    await gravarEstado(chaveNivelAceito("jogo"), 2);
+    await restaurarBackup(antigo);
+    expect((await lerEstadoNiveis()).pendente).toBe(true);
+    expect((await db.estado.get("som:ligado"))?.valor).toBe(false);
+    await recalcularNiveisAceitos(DEPOIS);
+    const e = await lerEstadoNiveis();
+    expect(e.pendente).toBe(false);
+    expect(e.aceitos).toMatchObject({ ritmo: 2, jogo: 1 });
+  });
+
+  it("backup antigo sem a tabela de ajustes: também recalcula pelos dados restaurados", async () => {
+    await db.declaracoes.put({ criterioId: "jogo-n2", em: "2026-12-10" });
+    const c = await montarBackup(DEPOIS);
+    const { estado: _fora, ...tabelas } = c.tabelas;
+    void _fora;
+    await zerar();
+    await gravarEstado(chaveNivelAceito("ritmo"), 3);
+    await restaurarBackup({ ...c, versaoBanco: 6, tabelas });
+    expect(await db.estado.get(CHAVE_RECALCULAR_NIVEIS)).toBeTruthy();
+    await recalcularNiveisAceitos(DEPOIS);
+    expect((await lerEstadoNiveis()).aceitos).toMatchObject({ ritmo: 1, jogo: 2 });
+  });
+});
+
 describe("comprados e imagens do mural (E5)", () => {
   // Ids inventados, nada do conteúdo dela.
   it("comprados e imagensMural vão e voltam no backup, com o Blob, sem deixadas", async () => {
@@ -476,6 +550,16 @@ describe("comprados e imagens do mural (E5)", () => {
     await restaurarBackup(c);
     expect(await db.comprados.toArray()).toEqual(comprados);
     expect(await db.imagensMural.get(idImagem)).toMatchObject({ id: idImagem, mural: "quadro-a", em: imagem.em });
+  });
+  it("produto pulado (fila de compra) vai e volta no backup; 'pulado' que não é true fica fora", async () => {
+    await marcarPulado("creme-x", "2026-W51");
+    await db.comprados.put({ id: "creme-x@2026-W50", produto: "creme-x", semana: "2026-W50", em: "2026-12-14", valor: 0, pulado: "sim" } as never);
+    const comprados = (await db.comprados.toArray()).filter((l) => l.semana === "2026-W51");
+    const { blob, deixadas } = await gerarArquivoDeBackup(DEPOIS, "segredo1");
+    expect(deixadas).toEqual([{ tabela: "comprados", rotulo: "Compras marcadas", n: 1 }]);
+    await zerar();
+    await restaurarBackup(await lerArquivoDeBackup(await blob.text(), "segredo1"));
+    expect(await db.comprados.toArray()).toEqual(comprados);
   });
   it("linha de comprados com forma errada fica fora do arquivo e é contada em deixadas, com o rótulo 'Compras marcadas'", async () => {
     await marcarComprado("creme-x", "2026-W51", 35);

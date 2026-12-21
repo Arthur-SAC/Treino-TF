@@ -151,6 +151,11 @@ export interface Produto {
   pronto?: { fator: number; estado: string };
   /** E6: só entra na compra com o atributo do produto nesse nível (inteiro ≥ 2, até o último nível do atributo). */
   nivelMin?: number;
+  /**
+   * Fila de compra: só entra na compra quando todos estes produtos já foram comprados num mês anterior ao da semana
+   * (o mês da segunda-feira). Reparte uma verba mês a mês sem mostrar tudo de uma vez.
+   */
+  depoisDe?: Id[];
   /** E6: instrução própria (com título), aberta na tela do produto. A marca ou o nome real mora no texto dela. */
   instrucao?: Id;
   /**
@@ -191,7 +196,10 @@ export interface Refeicao {
 /** Um por fase. Jantar nunca na sexta (noite livre). */
 export interface Cardapio { fase: Id; refeicoes: Refeicao[] }
 
-export type Secao = "treino" | "cardapio" | "receitas" | "rotina" | "produtos" | "mural" | "guias" /* E6: os guias dos atributos da área */;
+export type Secao =
+  | "treino" | "cardapio" | "receitas" | "rotina" | "produtos" | "mural"
+  | "guias" /* E6: os guias dos atributos da área */
+  | "trocas" /* lote 5: as listas de troca */;
 
 export interface Area {
   id: Id; // nunca "compras" (é rota)
@@ -201,6 +209,45 @@ export interface Area {
   atributos: Id[];
   secoes: Secao[];
   murais?: Id[];
+}
+
+// ─── Listas de troca (correção do objetivo, lote 5) ──────────────────────────
+// Um grupo junta alimentos que se trocam um pelo outro: cada um, na sua `gramas` (cru), entrega UMA porção do grupo,
+// equivalente nas kcal e no macro principal do grupo (a proteína nas carnes, o carboidrato no arroz). A troca na
+// refeição é só consulta: o ingrediente da receita vira o alimento do mesmo grupo com a grama já feita (as porções do
+// grupo que ela come × a `gramas` do alimento), e nunca muda o cardápio nem a compra.
+
+/** O macro que define o grupo, além das kcal. */
+export type MacroDeTroca = "proteina" | "carboidrato";
+
+export interface AlimentoDeTroca {
+  /**
+   * O produto do catálogo, quando é um: é ele que casa o ingrediente da receita com o grupo, e o nome e o peso pronto
+   * vêm do produto. Um produto fica em um grupo só.
+   */
+  produto?: Id;
+  /** Sem `produto`: o nome visível (exigido) e, se muda no preparo, o peso pronto ÷ cru (como `Produto.pronto`). */
+  nome?: string;
+  pronto?: { fator: number; estado: string };
+  gramas: number; // cru, UMA porção do grupo
+  kcal: number; // da porção
+  proteina: number; // g, da porção
+  carboidrato: number; // g, da porção
+}
+
+export interface GrupoDeTroca {
+  id: Id;
+  nome: string; // rótulo visível, neutro
+  macro: MacroDeTroca;
+  /** UMA porção do grupo: as kcal e os gramas do macro que todo alimento entrega na sua `gramas`. */
+  porcao: { kcal: number; macro: number };
+  /** Quanto cada alimento pode se afastar da porção, em fração dela (0,1 = 10%): nas kcal e no macro. */
+  tolerancia: { kcal: number; macro: number };
+  alimentos: AlimentoDeTroca[];
+  /** Receitas em que o grupo não troca (prato montado, em que o alimento é a massa ou o recheio). */
+  foraDe?: Id[];
+  /** Uma linha visível sobre como pesar (ex.: a parte que se come), na lista e no "Trocar por…". */
+  nota?: string;
 }
 
 export interface Pino { id: Id; titulo: string; nota?: string; cores?: string[] /* #RRGGBB */; link?: string /* https, abre fora */ }
@@ -219,4 +266,6 @@ export interface Catalogo {
   cardapios: Cardapio[];
   areas: Area[];
   murais: Mural[];
+  /** Lote 5: as listas de troca. Opcional: catálogo sem elas não oferece troca. */
+  trocas?: GrupoDeTroca[];
 }

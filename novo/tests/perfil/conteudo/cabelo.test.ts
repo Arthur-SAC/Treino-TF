@@ -48,7 +48,7 @@ describe("cabelo dela (E6, Task 8)", () => {
   });
 
   it("todo consumível com duraDias; a touca é compra única; instrução com título e marca só no texto", () => {
-    expect(ids(F.produtos)).toEqual(["shampoo", "mascara-cabelo", "finalizador", "touca-cetim"]);
+    expect(ids(F.produtos)).toEqual(["shampoo", "mascara-cabelo", "finalizador", "touca-cetim", "shampoo-anticaspa"]);
     for (const p of F.produtos) {
       expect(p.atributo, p.id).toBe("cabelo");
       expect(p.instrucao, p.id).toBeDefined();
@@ -61,7 +61,7 @@ describe("cabelo dela (E6, Task 8)", () => {
     expect(produto("touca-cetim").precoRef).toBeLessThanOrEqual(40);
     expect(produto("finalizador").nome).toBe("Finalizador");
     expect(texto(produto("finalizador").instrucao!)).toMatch(/#todecacho/);
-    for (const p of F.produtos) expect(p.nome, p.id).not.toMatch(/Salon Line|todecacho|Novex|Seda/i);
+    for (const p of F.produtos) expect(p.nome, p.id).not.toMatch(/Salon Line|todecacho|Novex|Seda|cetoconazol|Cimed/i);
   });
 
   it("clima quente: o finalizador segura na umidade; lavar sem lavar nos dias de treino de cima", () => {
@@ -72,7 +72,22 @@ describe("cabelo dela (E6, Task 8)", () => {
     const lavar = ins("cabelo-lavar");
     const costas = lavar.passos.findIndex((p) => /espuma agir 1 min/.test(p));
     expect(lavar.passos[costas - 1]).toMatch(/costas.*sabonete de rosto/);
-    expect(lavar.esperas).toEqual([{ passo: costas, segundos: 60 }]);
+    // a espera do anticaspa no couro (2026-12-21) vem antes, no passo do shampoo
+    const shampoo = lavar.passos.findIndex((p) => /shampoo anticaspa/.test(p));
+    expect(lavar.esperas).toEqual([{ passo: shampoo, segundos: 240 }, { passo: costas, segundos: 60 }]);
+  });
+
+  it("caspa tratada de verdade (OBJETIVO §11): cetoconazol 2% na segunda e na sexta, só no couro, 4 semanas e depois manutenção", () => {
+    const lavar = texto("cabelo-lavar");
+    expect(lavar).toMatch(/segunda e na sexta/);
+    expect(lavar).toMatch(/cetoconazol 2%/);
+    expect(lavar).toMatch(/4 semanas; depois, só na segunda/);
+    expect(lavar).toMatch(/só no couro/);
+    // os dias de lavar não mudam: a segunda e a sexta já são dias de lavar
+    expect(CATALOGO.itens.find((i) => i.id === "cabelo-lavar")!.dias).toEqual(expect.arrayContaining([1, 5]));
+    expect(produto("shampoo-anticaspa")).toMatchObject({ lugar: "farmacia", precoRef: 15, duraDias: 110 });
+    expect(texto("p-shampoo-anticaspa")).toMatch(/20 mg\/ml é o mesmo que 2%/);
+    expect(CATALOGO.atributos.find((a) => a.id === "cabelo")!.niveis[1].criterios[0].descricao).toMatch(/couro/);
   });
 
   it("nada de rosa em texto de cabelo (nem cor de produto)", () => {

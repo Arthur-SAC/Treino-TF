@@ -51,6 +51,7 @@ export const PERFIL: Perfil = {
     verbaCuidadoMes: 150,
     sonoRampa: { inicio: "00:40", alvo: "23:10", passoMin: 10, diasPraAvancar: 4, leituraMin: 20 },
     vozHz: [150, 205],
+    nivelAgoraNaoDias: 5, // não é 7 (o dela): o teste do motor acusa um 7 escrito à mão
   },
   medir: {
     // "direito" só aqui, pra o teste do motor acusar um lado escrito à mão na tela.

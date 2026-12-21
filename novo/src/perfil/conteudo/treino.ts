@@ -15,6 +15,12 @@ import { desenhoJoelhoNaParede } from "./desenhos-treino";
 // treinos-fases.ts (Construção em diante). As fases (conteudo/fases.ts) dão a cada fase só os itens treino-* dela.
 
 // O item do treino abre a sessão (alvo) e usa a instrução do dia de baixo ou de cima, por isso não passa por item().
+
+/**
+ * "Hoje só o essencial" (OBJETIVO §6): no dia sem energia, o mínimo do treino conta como treino. O motor já aceita:
+ * "Terminar treino" com séries faltando pergunta "Terminar assim mesmo?" e marca o item do dia (conta na sequência).
+ */
+const essencial = (oQue: string) => `Hoje só o essencial: ${oQue}. Depois, Terminar treino e Terminar assim mesmo: conta como treino.`;
 const treino = (treinoId: string, nome: string, resumo: string, dia: number, parte: "inferior" | "superior", instrucao = `i-treino-${parte}`): ItemRotina => ({
   id: `treino-${treinoId}`, nome: `Treino · ${nome}`, resumo, periodo: "depois-trabalho", dias: [dia],
   instrucao, atributo: parte, alvo: { tipo: "treino", treino: treinoId },
@@ -149,7 +155,7 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
       CALOR,
     ],
     adaptar: {
-      maisFacil: "Dia ruim: faça só a ponte e o hip thrust. Conta como treino.",
+      maisFacil: essencial("a ponte e o hip thrust"),
       maisDificil: "Dia bom: faça a caminhada inclinada até o fim da faixa.",
     },
   },
@@ -169,7 +175,7 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
       CALOR,
     ],
     adaptar: {
-      maisFacil: "Dia ruim: faça só a remada e a extensão lombar. Conta como treino.",
+      maisFacil: essencial("a remada e a extensão lombar"),
       maisDificil: "Dia bom: faça a caminhada inclinada até o fim da faixa.",
     },
   },
@@ -191,7 +197,7 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
       CALOR,
     ],
     adaptar: {
-      maisFacil: "Dia ruim: faça a ponte, o hip thrust e a abdutora. Conta como treino.",
+      maisFacil: essencial("a ponte, o hip thrust e a abdutora"),
       maisDificil: "Dia bom: faça a caminhada inclinada até o fim da faixa.",
     },
   },
@@ -211,7 +217,7 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
       CALOR,
     ],
     adaptar: {
-      maisFacil: "Dia ruim: faça só a remada, o supino inclinado e a extensão. Conta como treino.",
+      maisFacil: essencial("a remada, o supino inclinado e a extensão"),
       maisDificil: "Dia bom: faça a caminhada inclinada até o fim da faixa.",
     },
   },
@@ -233,7 +239,7 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
       CALOR,
     ],
     adaptar: {
-      maisFacil: "Dia ruim: faça a ponte, o hip thrust e a abdutora. Conta como treino.",
+      maisFacil: essencial("a ponte, o hip thrust e a abdutora"),
       maisDificil: "Dia bom: uma série a mais no hip thrust.",
     },
   },
@@ -252,7 +258,7 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
       CALOR,
     ],
     adaptar: {
-      maisFacil: "Dia ruim: faça só a remada e o supino inclinado. Conta como treino.",
+      maisFacil: essencial("a remada e o supino inclinado"),
       maisDificil: "Dia bom: faça a caminhada inclinada até o fim da faixa.",
     },
   },
@@ -261,12 +267,13 @@ export const INSTRUCOES_TREINO: Record<Id, Instrucao> = {
   "mobilidade-quadril": {
     praQueServe:
       "Abrir o quadril: a parte de dentro da coxa e a rotação do quadril. Ajuda o agachamento a ir mais fundo e deixa o quadril mais solto pro resto do dia.",
-    quanto: "4 min, uma posição por minuto, todo dia. Mais tempo do que isso não traz ganho a mais.",
+    quanto: "4 min, uma posição por minuto, todo dia; na segunda, quarta e sexta (treino de baixo), mais 1 min de tornozelo. Mais tempo do que isso não traz ganho a mais.",
     passos: [
       "Borboleta: sentada no chão, junte as solas dos pés e deixe os joelhos caírem pros lados. Fique 1 min.",
       "90/90 com a perna direita na frente: as duas pernas dobradas em ângulo reto, uma na frente e outra do lado. Tronco reto. Fique 1 min.",
       "Troque: 90/90 com a perna esquerda na frente. Fique 1 min.",
       "Adutor: sentada, abra as pernas esticadas em V até sentir a parte de dentro da coxa e incline o tronco pra frente, costas retas. Fique 1 min.",
+      "Tornozelo, só na segunda, quarta e sexta: de pé, de frente pra parede, leve o joelho até ela e volte, sem tirar o calcanhar do chão. 10 vezes de cada lado (o teste do joelho na parede mede o ganho).",
     ],
     esperas: [{ passo: 0, segundos: 60 }, { passo: 1, segundos: 60 }, { passo: 2, segundos: 60 }, { passo: 3, segundos: 60 }],
     praRenderMais:

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 import type { Atributo, Id } from "../../catalogo/tipos";
-import { nivelAtual, type ContextoAvaliacao } from "../../rotina/niveis";
 import { SOMBRA_CARD } from "../../ui/estilos";
 import { Icone } from "../../ui/icones";
 import { usaMovimentoReduzido } from "../../ui/movimento";
@@ -10,7 +9,7 @@ import { Toque } from "../../ui/Toque";
 
 interface Props {
   atributos: Atributo[];
-  ctx: ContextoAvaliacao | undefined; // enquanto carrega: nome sem nível (nada de "Nv 1" que vira "Nv 2")
+  niveis: Record<Id, number> | undefined; // o nível aceito; enquanto carrega: nome sem nível (nada de "Nv 1" que vira "Nv 2")
   onAbrirAtributo: (id: Id) => void;
   pulsar?: Id; // o chip que acabou de subir de nível: pulsa uma vez (nada com movimento reduzido)
 }
@@ -19,7 +18,7 @@ const PULSO = { scale: [1, 1.08, 1] };
 
 // Carrossel de atributos: rola de lado com encaixe, sem barra de rolagem e sem estourar a página
 // (o -mx-4 só ocupa o respiro da casca).
-export function Chips({ atributos, ctx, onAbrirAtributo, pulsar }: Props) {
+export function Chips({ atributos, niveis, onAbrirAtributo, pulsar }: Props) {
   const lista = useRef<HTMLUListElement>(null);
   const reduzido = usaMovimentoReduzido();
 
@@ -38,7 +37,7 @@ export function Chips({ atributos, ctx, onAbrirAtributo, pulsar }: Props) {
       className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {atributos.map((a) => {
-        const nivel = ctx ? nivelAtual(a, ctx) : null;
+        const nivel = niveis ? (niveis[a.id] ?? 1) : null;
         return (
           <motion.li
             key={a.id}

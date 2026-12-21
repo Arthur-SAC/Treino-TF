@@ -113,7 +113,7 @@ export function criterioCumprido(c: Criterio, ctx: ContextoAvaliacao): boolean {
   return progressoCriterio(c, ctx) >= 1;
 }
 
-/** 1 + níveis seguidos a partir do 2 com todos os critérios cumpridos. Sem memória. */
+/** O nível DISPONÍVEL: 1 + níveis seguidos a partir do 2 com todos os critérios cumpridos. Sem memória (o que vale é o aceito). */
 export function nivelAtual(a: Atributo, ctx: ContextoAvaliacao): number {
   let nivel = 1;
   for (const n of [...a.niveis].filter((x) => x.numero >= 2).sort((x, y) => x.numero - y.numero)) {
@@ -121,6 +121,58 @@ export function nivelAtual(a: Atributo, ctx: ContextoAvaliacao): number {
     nivel = n.numero;
   }
   return nivel;
+}
+
+/**
+ * O nível que vale é o ACEITO (decisão dela, 2026-12-21: o app avisa e ela aceita; nada sobe sozinho). `nivelAtual`
+ * vira o nível disponível. Ausente = 1. `agoraNao`: a data (AAAA-MM-DD) do último "Agora não" do aviso de subir;
+ * `manter`: a do último "Manter" da pergunta de voltar. Nada desce sozinho: critério que deixou de valer vira pergunta.
+ */
+export interface EstadoNiveis {
+  aceitos: Partial<Record<Id, number>>;
+  agoraNao: Partial<Record<Id, string>>;
+  manter: Partial<Record<Id, string>>;
+}
+
+/** `subir`: nível pronto pra aceitar. `voltar`: o disponível caiu abaixo do aceito; `nivel` é o de baixo (aceito − 1). */
+export interface OfertaDeNivel {
+  atributo: Atributo;
+  nivel: number;
+  tipo: "subir" | "voltar";
+}
+
+/** O próximo nível pronto pra aceitar (aceito + 1: um por vez, cada um com a sua comemoração), ou null. */
+export function nivelPronto(a: Atributo, ctx: ContextoAvaliacao, aceito: number): number | null {
+  return nivelAtual(a, ctx) > aceito ? aceito + 1 : null;
+}
+
+/** Um abaixo do aceito, quando o disponível caiu abaixo dele (um de cada vez); o 1 nunca volta. */
+export function nivelPraVoltar(a: Atributo, ctx: ContextoAvaliacao, aceito: number): number | null {
+  return aceito > 1 && nivelAtual(a, ctx) < aceito ? aceito - 1 : null;
+}
+
+/** O "Agora não" de `em` ainda silencia em `hoje`? Vale `dias` dias contando o do toque; data no futuro não silencia. */
+export function silenciadoAte(em: string | undefined, hoje: string, dias: number): boolean {
+  if (em === undefined) return false;
+  const passados = diasEntre(em, hoje);
+  return passados >= 0 && passados < dias;
+}
+
+/**
+ * O primeiro atributo (na ordem dada) com pergunta: subir (nível pronto, sem "Agora não" valendo) ou voltar (critério
+ * deixou de valer, sem "Manter" valendo). Os dois silêncios usam os mesmos dias e são independentes.
+ */
+export function ofertaDeNivel(
+  atributos: Atributo[], ctx: ContextoAvaliacao, estado: EstadoNiveis, dias: number = PERFIL.metas.nivelAgoraNaoDias,
+): OfertaDeNivel | null {
+  for (const a of atributos) {
+    const aceito = estado.aceitos[a.id] ?? 1;
+    const subir = nivelPronto(a, ctx, aceito);
+    if (subir !== null && !silenciadoAte(estado.agoraNao[a.id], ctx.hoje, dias)) return { atributo: a, nivel: subir, tipo: "subir" };
+    const voltar = nivelPraVoltar(a, ctx, aceito);
+    if (voltar !== null && !silenciadoAte(estado.manter[a.id], ctx.hoje, dias)) return { atributo: a, nivel: voltar, tipo: "voltar" };
+  }
+  return null;
 }
 
 export function progressoFase(f: Fase, ctx: ContextoAvaliacao): number {

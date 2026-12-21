@@ -1,4 +1,4 @@
-import type { Area, Catalogo, Cor, Fase, Id, Momento, Mural, Produto, Receita, Secao, Treino } from "../catalogo/tipos";
+import type { Area, Catalogo, Cor, Fase, GrupoDeTroca, Id, Momento, Mural, Produto, Receita, Secao, Treino } from "../catalogo/tipos";
 import { NOME_DIA_SEMANA } from "../rotina/data";
 import { varianteFimDeSemana, type AncoraFimDeSemana } from "../rotina/fim-de-semana";
 import { guiasDosAtributos } from "../catalogo/consultas";
@@ -26,6 +26,7 @@ export type Camada = Base & (
   | { tipo: "receita"; receita: Receita }
   | { tipo: "produto"; produto: Produto; usadoEm: Receita[] }
   | { tipo: "mural"; mural: Mural }
+  | { tipo: "trocas"; grupo: GrupoDeTroca }
 );
 /** A camada sem o voltar (que depende do nível de cima). */
 type SemVoltar<K> = K extends unknown ? Omit<K, "voltar" | "voltarRotulo"> : never;
@@ -39,6 +40,7 @@ export const ROTULO_SECAO: Record<Secao, string> = {
   produtos: "Produtos",
   mural: "Mural",
   guias: "Guias",
+  trocas: "Trocas",
 };
 
 /** A ordem do dia; o cardápio do dia sai nela. */
@@ -54,6 +56,7 @@ export const aPartirDoNivel = (n: number) => `A partir do nível ${n}`;
 export const naCompraDesdeONivel = (n: number) => `Na compra desde o nível ${n}`;
 const refeicoes = (n: number) => (n === 1 ? "1 refeição" : `${n} refeições`);
 const pinos = (n: number) => (n === 1 ? "1 pino" : `${n} pinos`);
+const alimentos = (n: number) => (n === 1 ? "1 alimento" : `${n} alimentos`);
 const alfabetica = (x: { nome: string }, y: { nome: string }) => x.nome.localeCompare(y.nome, "pt-BR");
 
 function treinosDaFase(c: Catalogo, fase: string): Treino[] {
@@ -208,6 +211,16 @@ function resolver(c: Catalogo, caminho: string[], semana: string, ancora: Ancora
       }
       const mural = murais.find((m) => m.id === alvo);
       return mural ? { tipo: "mural", titulo: mural.nome, mural } : null;
+    }
+    case "trocas": {
+      // As listas de troca não dependem da fase: são a referência de uma porção de cada grupo.
+      const grupos = c.trocas ?? [];
+      if (alvo === undefined) {
+        const entradas = grupos.map((g) => ({ rotulo: g.nome, resumo: alimentos(g.alimentos.length), rota: `${rotaSecao}/${g.id}`, cor: area.cor }));
+        return { tipo: "lista", titulo, entradas };
+      }
+      const grupo = grupos.find((g) => g.id === alvo);
+      return grupo ? { tipo: "trocas", titulo: grupo.nome, grupo } : null;
     }
   }
 }

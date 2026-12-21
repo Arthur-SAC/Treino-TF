@@ -16,6 +16,8 @@ import { INSTRUCOES_TRABALHO } from "./trabalho";
 //   médio, nada de passarela); pesquisa de 2026-12-18 (dança melhora mobilidade e resistência nas meta-análises,
 //   sem estudo bom de dança e controle de pelve: evidência fraca marcada). Os links ficam no relatório da tarefa.
 // - O guia de uma música aparece desde a Fundação (guia não tem fase), por isso não fala em rebolado.
+// - Lugar (OBJETIVO §5, rodada final de 2026-12-21): a casa não é segura e a academia tem câmera, então no quarto, com
+//   fone, com cara de alongamento. Horizonte: pole dance (uma linha no rebolado, que é da Construção em diante).
 
 const UTIL = [1, 2, 3, 4, 5];
 const DIAS_LIVRES = [0, 6];
@@ -129,7 +131,7 @@ export const INSTRUCOES_GINGADO: Record<Id, Instrucao> = {
       "Dançar uma música porque deu vontade, não porque é tarefa. Solta o quadril, gasta energia e vai criando a base da dança. Sem cobrança: fazer é bônus, pular não conta contra nada.",
     quanto: "Uma música, num dia livre, se quiser, sem cobrança.",
     passos: [
-      "Feche a porta e ponha uma música de que você goste.",
+      "No quarto, de porta fechada e com fone, ponha uma música de que você goste. Se alguém entrar, você está alongando: o movimento de quadril passa por mobilidade.",
       "Comece passando o peso de um pé pro outro na batida.",
       "Deixe o quadril ir junto com o pé que recebe o peso.",
       "Solte os braços e os ombros.",
@@ -147,7 +149,7 @@ export const INSTRUCOES_GINGADO: Record<Id, Instrucao> = {
     titulo: "Uma música inteira",
     praQueServe:
       "Dançar uma música do começo ao fim sem parar. Dança treina ritmo, equilíbrio e mobilidade de quadril sem parecer treino, e é o caminho pro andar solto e pra dançar numa festa.",
-    quanto: "Uma música de ritmo médio, do começo ao fim.",
+    quanto: "Uma música de ritmo médio, do começo ao fim. No quarto, com fone: se alguém entrar, é alongamento de quadril.",
     passos: [
       "Escolha uma música de ritmo médio de que você goste.",
       "Afaste os pés na largura do quadril, com os joelhos soltos.",
@@ -173,7 +175,7 @@ export const INSTRUCOES_GINGADO: Record<Id, Instrucao> = {
     titulo: "Dança", // o h1 bate com o nome do item (Task 26)
     praQueServe:
       "Rebolado com resistência: mover só o quadril (frente e trás, lado a lado, círculo e oito) com os joelhos dobrados, até aguentar uma música inteira. Dá força e controle de quadril e solta o movimento que a pelve trava.",
-    quanto: "Terça e quinta: 8 de cada movimento e depois uma música inteira.",
+    quanto: "Terça e quinta: 8 de cada movimento e depois uma música inteira. No quarto, com fone: se alguém entrar, você está alongando o quadril.",
     passos: [
       "Afaste os pés na largura do quadril, joelhos dobrados e mãos na cintura.",
       "Leve o bumbum pra trás e depois encaixe pra frente, devagar: 8 vezes.",
@@ -184,7 +186,7 @@ export const INSTRUCOES_GINGADO: Record<Id, Instrucao> = {
       "No fim, respire fundo 2 vezes, soltando a barriga e o assoalho pélvico.",
     ],
     praRenderMais:
-      "Comece cada movimento pelo lado que trava mais e dê a ele 2 repetições a mais, como o lado fraco no treino. Quanto mais dobrados os joelhos, mais resistência.",
+      "Comece cada movimento pelo lado que trava mais e dê a ele 2 repetições a mais, como o lado fraco no treino. Quanto mais dobrados os joelhos, mais resistência. Horizonte, quando duas músicas saírem fáceis: uma aula de pole dance.",
     evidenciaFraca: true,
     comoSaberSeEstaCerto: "Os ombros ficam parados enquanto o quadril mexe, e a música acaba antes das pernas.",
     errosComuns: [

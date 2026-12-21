@@ -7,8 +7,10 @@ import type { Id, Instrucao, ItemRotina } from "@/catalogo/tipos";
 //   opcionais (rodada 1): são sonho dela fora do trabalho e a cobrança atrapalharia o prazer; a lição de desenho do
 //   sábado (cobrada) já leva a identidade visual adiante. Nenhum critério conta esses itens (os níveis são declarados).
 // - Guia: o gameplay (N4 no app; N3 no objetivo, que não tem o N1 "Partida").
-// - Discrição: avatar desenhado por ela (liga com o desenho, Task 16) pra postar sem mostrar o rosto nem a casa; nada
-//   de localização. Números do post uma vez por semana: atualizar a toda hora puxa a comparação.
+// - Discrição do canal (objetivo-2026-12 §4 Conteúdo; OBJETIVO §9): nome neutro e o canal não fala da transição até
+//   ela decidir. O texto visível diz "vida pessoal" (a palavra cai na lista de discrição).
+// - Rosto e voz: ela mostra os dois (decisão dela, 2026-12-21; antes o app sugeria avatar). O que fica de fora é a casa
+//   e o lugar: fundo neutro e nada de localização. Ícone e capas desenhados por ela (liga com o desenho, Task 16). Números do post uma vez por semana: atualizar a toda hora puxa a comparação.
 // - Fontes: objetivo-2026-12 §4 (N1 identidade visual ~1 h/semana; N2 notícias e memes gravados no domingo e postados
 //   na sexta; N3 gameplay); a vida dela (sair do dev pra ilustração, animação, game design ou conteúdo de gameplay e
 //   opinião; ambiente de casa não receptivo). Links no relatório.
@@ -34,22 +36,23 @@ export const ITENS_CONTEUDO: ItemRotina[] = [
 export const INSTRUCOES_CONTEUDO: Record<Id, Instrucao> = {
   "identidade-visual": {
     praQueServe:
-      "Montar a cara do seu canal antes de postar: nome, avatar, cores, letra e capa dos vídeos. Pronta, ela faz cada post sair mais rápido e ser reconhecido. E é a primeira peça de portfólio pra quem quer trabalhar com ilustração e jogos.",
+      "Montar a cara do seu canal antes de postar: nome, ícone, cores, letra e capa dos vídeos. Pronta, ela faz cada post sair mais rápido e ser reconhecido. E é a primeira peça de portfólio pra quem quer trabalhar com ilustração e jogos.",
     quanto: "Até 1 h no domingo, no meio do dia, quando der vontade. Fica fora da conta do dia: a lição de desenho do sábado já leva a identidade visual adiante.",
     passos: [
       "Abra a pasta da identidade visual e veja o que já está pronto.",
-      "Escolha uma peça da lista: nome, avatar, cores, letra, capa de vídeo ou abertura.",
+      "Escolha uma peça da lista: nome, ícone, cores, letra, capa de vídeo ou abertura.",
       "Faça uma versão da peça, sem buscar a perfeita.",
       "Veja a peça pequena, no tamanho em que aparece na tela do celular.",
       "Salve com a data e risque a peça da lista.",
     ],
     praRenderMais:
-      "Um avatar desenhado por você resolve três coisas de uma vez: treina o desenho, dá cara ao canal e deixa você postar sem mostrar o rosto nem a casa. Use a lição de desenho do sábado como matéria-prima, e as cores que você já escolheu no Estilo.",
-    comoSaberSeEstaCerto: "Nome, avatar, cores, letra e capa prontos e usados juntos num post de teste: dá pra reconhecer o canal só pela miniatura.",
+      "Ícone e capas desenhados por você fazem duas coisas de uma vez: treinam o desenho e dão cara ao canal, que já tem o seu rosto e a sua voz. Use a lição de desenho do sábado como matéria-prima, e as cores que você já escolheu no Estilo.",
+    comoSaberSeEstaCerto: "Nome, ícone, cores, letra e capa prontos e usados juntos num post de teste: dá pra reconhecer o canal só pela miniatura.",
     errosComuns: [
       "Trocar tudo toda semana → feche uma peça antes de abrir outra.",
       "Esperar ficar perfeito pra começar a postar → a identidade melhora com o canal no ar.",
       "Fundo que mostra a rua, a fachada ou algo que diga onde você mora → fundo neutro.",
+      "Nome de canal que fala de você ou da sua vida → nome neutro, do jogo ou do tema. O canal fala de jogos e notícias; da sua vida pessoal, nada, até você decidir.",
     ],
     adaptar: {
       maisFacil: "Domingo sem energia: só escolha a próxima peça e anote.",
@@ -69,7 +72,7 @@ export const INSTRUCOES_CONTEUDO: Record<Id, Instrucao> = {
       "Salve cada arquivo com o assunto e a data no nome.",
     ],
     praRenderMais:
-      "Guarde os assuntos durante a semana num lugar só, nas notas do celular, em vez de caçar no domingo. Opinião sua é o que diferencia quem comenta de quem só repassa notícia. Com o avatar ou só a tela do jogo, dá pra gravar sem mostrar o rosto.",
+      "Guarde os assuntos durante a semana num lugar só, nas notas do celular, em vez de caçar no domingo. Opinião sua é o que diferencia quem comenta de quem só repassa notícia. Grave de rosto e voz, com a luz de frente (janela ou luminária) e fundo neutro: parede lisa, nada que mostre a casa ou a rua.",
     comoSaberSeEstaCerto: "No fim do domingo há material pronto pra postar na sexta.",
     errosComuns: [
       "Regravar a mesma fala várias vezes → grave uma vez e siga.",
@@ -117,7 +120,7 @@ export const INSTRUCOES_CONTEUDO: Record<Id, Instrucao> = {
       "Faça a capa no modelo da identidade visual e publique.",
     ],
     praRenderMais:
-      "Vídeo curto e com recorte claro termina; série longa trava no meio. Voz com o avatar na tela funciona sem câmera. Se o jogo travar enquanto grava, baixe a qualidade da gravação no OBS, não a do jogo.",
+      "Vídeo curto e com recorte claro termina; série longa trava no meio. Sua voz por cima do jogo e o rosto num canto da tela, com fundo neutro. Se o jogo travar enquanto grava, baixe a qualidade da gravação no OBS, não a do jogo.",
     comoSaberSeEstaCerto: "O vídeo está no ar e você assistiria até o fim.",
     errosComuns: [
       "Comprar equipamento antes do primeiro vídeo → o fone com microfone que você já tem serve pra começar.",

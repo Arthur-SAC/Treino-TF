@@ -7,6 +7,9 @@ import { HA_PROIBIDOS, quantosProibidos, rotulosDaFatia } from "../proibidos";
 
 // E6, Task 9: a área de pelos (aparador no sábado, pernas a cada 15 dias, os guias da foliculite e do laser, o aparador
 // e a lâmina de reposição). Os produtos aparecem na área Pele da Lista, que mostra os dois atributos.
+// Correção de 2026-12-21 (misto, decisão dela): aparador só na virilha e na parte íntima, frente e trás; axila e braço
+// lisos com creme (item `liso`, produto creme-depilatorio); o N2 deixa de ser "aparador no lugar da lâmina". Antes, o
+// teste exigia axila no aparador e "Aparador" como único produto.
 
 const F = FATIAS.pelos;
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
@@ -24,11 +27,43 @@ describe("pelos dela (E6, Task 9)", () => {
     expect(validarPerfil(PERFIL).filter((e) => idsDaArea.some((id) => e.includes(`"${id}"`)))).toEqual([]);
   });
 
-  it("aparador no sábado antes de dormir; pernas no sábado de 15 em 15 dias (fim de semana A); os dois em toda fase", () => {
+  // Lote 4 (2026-12-21): as pernas saíram do sábado à noite (aparador + pernas passavam do teto de 30 min de app à noite)
+  // pro domingo do fim de semana A, à tarde, depois do banho do cabelo.
+  it("aparador no sábado antes de dormir; pernas no domingo à tarde de 15 em 15 dias (fim de semana A); os dois em toda fase", () => {
     expect(item("aparador")).toMatchObject({ periodo: "antes-dormir", dias: [6], atributo: "pelos" });
     expect(item("aparador").variante).toBeUndefined();
-    expect(item("depilar-pernas")).toMatchObject({ periodo: "antes-dormir", dias: [6], atributo: "pelos", variante: "A" });
-    for (const f of CATALOGO.fases) expect(f.itens, f.id).toEqual(expect.arrayContaining(["aparador", "depilar-pernas"]));
+    expect(item("depilar-pernas")).toMatchObject({ periodo: "depois-trabalho", dias: [0], atributo: "pelos", variante: "A" });
+    expect(ins("depilar-pernas").quanto).toMatch(/domingo do fim de semana A, à tarde/);
+    expect(ins("depilar-pernas").passos.join(" ")).toMatch(/nas pernas, só amanhã/);
+    // o creme fica fora do sábado, que já tem aparador e pernas (revisão do lote 1): quarta e domingo
+    expect(item("liso")).toMatchObject({ periodo: "antes-dormir", dias: [3, 0], atributo: "pelos", instrucao: "liso" });
+    expect(item("liso").dias).not.toContain(6);
+    expect(item("aparador").resumo).not.toMatch(/virilha|íntim/);
+    for (const f of CATALOGO.fases) expect(f.itens, f.id).toEqual(expect.arrayContaining(["aparador", "liso", "depilar-pernas"]));
+  });
+
+  it("misto até o laser: aparador na virilha e na parte íntima (frente e trás), creme na axila e no braço, lâmina nunca", () => {
+    const a = texto("aparador");
+    expect(item("aparador").resumo).not.toMatch(/axila/);
+    expect(ins("aparador").passos.join(" ")).not.toMatch(/axila/);
+    expect(a).toMatch(/[Aa]trás/);
+    expect(a).toMatch(/laser/);
+    const l = texto("liso");
+    for (const t of [/axila/, /braço/, /teste/, /24 h/, /sol forte/, /[Hh]idratante/, /desodorante sem álcool/]) expect(l, String(t)).toMatch(t);
+    expect(ins("liso").errosComuns.join(" ")).toMatch(/virilha ou na parte íntima: ali é o aparador/);
+    // o cronômetro é de 3 min (ou o tempo da caixa, se for menor) e ardência forte é enxágue na hora
+    const p = ins("liso").passos;
+    const tempo = p.findIndex((x) => /Espere 3 min, ou o tempo mínimo da caixa se for menor/.test(x));
+    expect(ins("liso").esperas).toContainEqual({ passo: tempo, segundos: 180 });
+    expect(p.findIndex((x) => /Ardeu forte.*enxágue na hora|Ardeu forte.*na hora.*enxágue/.test(x))).toBeLessThan(tempo);
+    // lâmina fora vale pro corpo; no rosto e no pescoço continua até o laser, e o aparador não vai no pescoço
+    expect(texto("foliculite")).toMatch(/No corpo, lâmina nunca/);
+    expect(texto("foliculite")).toMatch(/No rosto e no pescoço a lâmina continua até o laser/);
+    expect(texto("foliculite")).not.toMatch(/aparador sem pente no pescoço/);
+    expect(texto("depilar-pernas")).toMatch(/creme/);
+    const n2 = CATALOGO.atributos.find((a) => a.id === "pelos")!.niveis[1].criterios[0];
+    expect(n2.descricao).toMatch(/[Mm]isto/);
+    expect(n2.descricao).not.toBe("Aparador no lugar da lâmina");
   });
 
   it("nenhum rótulo da área expõe (item, resumo, produto, título de guia e de instrução)", () => {
@@ -44,7 +79,6 @@ describe("pelos dela (E6, Task 9)", () => {
   it("lâmina nunca na virilha, na axila e na parte íntima: está nos erros comuns do aparador", () => {
     expect(ins("aparador").errosComuns.some((e) => /lâmina/i.test(e))).toBe(true);
     expect(texto("aparador")).toMatch(/virilha/);
-    expect(texto("aparador")).toMatch(/axila/);
     expect(texto("aparador")).toMatch(/parte íntima/);
     // as pernas levam o cuidado com a foliculite na instrução
     expect(texto("depilar-pernas")).toMatch(/esfoli|encrava/i);
@@ -65,8 +99,11 @@ describe("pelos dela (E6, Task 9)", () => {
     expect(texto("laser-corpo")).toMatch(/R\$ 1\.200 a R\$ 2\.200/);
   });
 
-  it("produtos: o nome é exatamente 'Aparador' (online, compra única); a lâmina de reposição só no texto dele", () => {
-    expect(ids(F.produtos)).toEqual(["aparador"]);
+  it("produtos: o nome é exatamente 'Aparador' (online, compra única); a lâmina de reposição só no texto dele; o creme repõe", () => {
+    expect(ids(F.produtos)).toEqual(["aparador", "creme-depilatorio"]);
+    expect(produto("creme-depilatorio")).toMatchObject({ nome: "Creme depilatório", lugar: "farmacia", atributo: "pelos", duraDias: 35 });
+    expect(produto("creme-depilatorio").nivelMin).toBeUndefined();
+    expect(texto("p-creme-depilatorio")).toMatch(/Depi Roll/);
     expect(produto("aparador")).toMatchObject({ nome: "Aparador", lugar: "online", atributo: "pelos" });
     expect(produto("aparador").duraDias).toBeUndefined();
     expect(produto("aparador").nivelMin).toBeUndefined();
@@ -77,14 +114,15 @@ describe("pelos dela (E6, Task 9)", () => {
   });
 
   it("marca e modelo só no texto da instrução do produto; o texto avisa que o aparador passa da verba do mês", () => {
-    for (const p of F.produtos) expect(p.nome, p.id).not.toMatch(/Philips|OneBlade|QP\d/i);
+    for (const p of F.produtos) expect(p.nome, p.id).not.toMatch(/Philips|OneBlade|QP\d|Depi Roll|Veet/i);
     for (const i of F.itens) expect(`${i.nome} ${i.resumo}`, i.id).not.toMatch(/Philips|OneBlade|QP\d/i);
     const t = texto(produto("aparador").instrucao!);
     expect(t).toMatch(/OneBlade Intimate/);
     expect(t).toMatch(/QP2824/);
     expect(t).toContain(`R$ ${VERBA_CUIDADO_MES}`);
-    expect(t).toMatch(/Reserva/);
-    expect(ins(produto("aparador").instrucao!).quanto).toMatch(/desde a primeira semana.*Deixe sem marcar.*2º mês/);
+    // a ordem das compras (2026-12-21): o aparador entra já na 1ª semana, fora da fila (decisão dela); nunca da Reserva
+    expect(t).toMatch(/Não use a Reserva/);
+    expect(ins(produto("aparador").instrucao!).quanto).toMatch(/primeira semana/);
     expect(produto("aparador").precoRef).toBeGreaterThan(VERBA_CUIDADO_MES);
   });
 

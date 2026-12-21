@@ -8,7 +8,7 @@ describe("juntar", () => {
   it("sem fatias dá um catálogo vazio, com todas as coleções", () => {
     expect(juntar()).toEqual({
       fases: [], atributos: [], itens: [], exercicios: [], treinos: [], medidas: [], instrucoes: {},
-      produtos: [], receitas: [], cardapios: [], areas: [], murais: [],
+      produtos: [], receitas: [], cardapios: [], areas: [], murais: [], trocas: [],
     });
   });
 
@@ -22,7 +22,7 @@ describe("juntar", () => {
     expect(junto.exercicios.map((e) => e.id)).toEqual(["hip", "hip2"]);
     expect(junto.treinos.map((t) => t.id)).toEqual(["inf-a"]);
     expect(Object.keys(junto.instrucoes)).toEqual(["i-manha", "i-hip", "i-hip2"]);
-    expect(junto).toEqual(c);
+    expect(junto).toEqual({ ...c, trocas: [] }); // lote 5: a coleção opcional sai vazia
     expect(validarCatalogo(junto)).toEqual([]);
   });
 

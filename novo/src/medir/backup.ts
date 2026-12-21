@@ -2,6 +2,7 @@ import type { Table } from "dexie";
 import { db } from "../dados/banco";
 import { PERFIL } from "@perfil";
 import { traduzirEstado, traduzirSessao } from "../dados/academias-renomeadas";
+import { CHAVE_COMEMORAR_NIVEL, CHAVE_RECALCULAR_NIVEIS, PREFIXO_MARCA_ANTIGA, PREFIXO_NIVEL_ACEITO, VERSAO_BANCO_NIVEL_ACEITO } from "../dados/chaves-nivel";
 import { VISTAS } from "../dados/fotos";
 import { linhaDeLembreteValida } from "../dados/lembretes";
 import { semearPartida } from "../dados/medicoes";
@@ -257,7 +258,9 @@ const LINHA_VALIDA: Record<string, (l: Linha) => boolean> = {
     numeroOuNulo(l.reps) && opcional(l.feitoEm, ehNumero),
   medicoes: (l) => ehTexto(l.medida) && ehNumero(l.valor) && ehData(l.data),
   fotos: (l) => ehData(l.data) && (VISTAS as unknown[]).includes(l.vista) && l.blob instanceof Blob,
-  comprados: (l) => ehTexto(l.produto) && ehSemana(l.semana) && l.id === `${l.produto}@${l.semana}` && ehData(l.em) && ehNumero(l.valor),
+  comprados: (l) =>
+    ehTexto(l.produto) && ehSemana(l.semana) && l.id === `${l.produto}@${l.semana}` && ehData(l.em) && ehNumero(l.valor) &&
+    (l.pulado === undefined || l.pulado === true),
   imagensMural: (l) => ehTexto(l.mural) && ehData(l.em) && l.blob instanceof Blob,
   // E6: a mesma forma que salvarConfigLembrete grava (id "geral" ou de TIPOS_LEMBRETE, importada; G6).
   lembretes: linhaDeLembreteValida,
@@ -381,6 +384,17 @@ export async function restaurarBackup(c: ConteudoBackup): Promise<void> {
       await t.bulkPut(linhas);
     }
     await db.estado.put({ chave: "ultimoBackupEm", valor: c.criadoEm });
+    // O aceito que estava neste celular não vale pros dados de lá. Recalcula (a mesma marca do upgrade v7, com a mesma
+    // regra) quando o backup é de antes do nível aceito (v6 ou menos) ou quando os ajustes dele não entraram (tabela
+    // ausente ou só com linhas ilegíveis, em `naoRestauradas`): aí a marca d'água antiga daqui também sai, porque é a
+    // história deste celular. Backup da v7 em diante com os ajustes traz o aceito (ausente = 1, como no app).
+    const semAjustes = !tabelas.has("estado");
+    if (c.versaoBanco < VERSAO_BANCO_NIVEL_ACEITO || semAjustes) {
+      await db.estado.where("chave").startsWith(PREFIXO_NIVEL_ACEITO).delete();
+      await db.estado.delete(CHAVE_COMEMORAR_NIVEL);
+      if (semAjustes) await db.estado.where("chave").startsWith(PREFIXO_MARCA_ANTIGA).delete();
+      await db.estado.put({ chave: CHAVE_RECALCULAR_NIVEIS, valor: true });
+    }
   });
   // Fora da transação. Os dados já voltaram: se a semente falhar, a abertura do app a refaz
   // (e `contextoAvaliacao` cobre a partida ausente), então não vira erro do restaurar.

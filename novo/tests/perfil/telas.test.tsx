@@ -112,7 +112,7 @@ describe("comemoração grande dela", () => {
       cargas: {},
       treinosPorSemana: {},
       diasFeitos: {},
-      declaracoes: { "saida-f3-exames": "2026-12-10", "saida-f3-data": "2026-12-10" },
+      declaracoes: { "saida-f3-familia": "2026-12-10", "saida-f3-exames": "2026-12-10", "saida-f3-data": "2026-12-10" },
     };
     const { result } = renderHook(() => useConquistas(PERFIL.catalogo, "preparacao", ctx));
     await waitFor(() => expect(result.current.mostrar?.tipo).toBe("grande"));
@@ -130,11 +130,11 @@ const abrirFase = async (nome: string) => {
 };
 
 describe("Início dela: conteúdo", () => {
-  it("19 chips na Fundação, o primeiro é 'Cintura, nível 1', todos com ícone", async () => {
+  it("20 chips na Fundação, o primeiro é 'Cintura, nível 1', todos com ícone", async () => {
     montar();
     expect(await screen.findByRole("button", { name: "Cintura, nível 1" })).toBeInTheDocument();
     const chips = screen.getAllByTestId("chip-atributo");
-    expect(chips).toHaveLength(19); // sem peito, voz e dança: da dança, na Fundação, só o item opcional (OBJETIVO §5)
+    expect(chips).toHaveLength(20); // sem peito e dança (a voz entra já na Fundação, 2026-12-21); da dança, só o item opcional (OBJETIVO §5)
     expect(within(chips[0]).getByRole("button")).toHaveAccessibleName("Cintura, nível 1");
     for (const c of chips) expect(c.querySelector("svg")).not.toBeNull();
   });
@@ -210,17 +210,20 @@ describe("folhas dela: atributos e fases", () => {
     expect(within(linha).queryByRole("button")).toBeNull();
   });
 
-  it("Gingado: declarar 'Postura em pé e sentar com presença no dia a dia' sobe pro Nv 2 e comemora ao fechar a folha", async () => {
+  it("Gingado: declarar 'Postura em pé e sentar com presença no dia a dia' deixa o Nv 2 pronto; aceitar sobe e comemora ao fechar a folha", async () => {
     montar();
     await userEvent.click(await screen.findByRole("button", { name: "Gingado, nível 1" }));
     const f = await screen.findByRole("dialog", { name: "Gingado" });
     await userEvent.click(within(f).getByRole("button", { name: "Já cumpri: Postura em pé e sentar com presença no dia a dia" }));
     await userEvent.click(within(f).getByRole("button", { name: "Confirmar" }));
     await waitFor(async () => expect(await db.declaracoes.get("gingado-n2")).toEqual({ criterioId: "gingado-n2", em: "2026-12-21" }));
+    expect(await within(f).findByText("pronto pra aceitar")).toBeInTheDocument();
+    expect(within(f).getByText("Nível 1 de 3")).toBeInTheDocument();
+    await userEvent.click(within(f).getByRole("button", { name: "Aceitar o Nv 2" }));
     expect(await within(f).findByText("Nível 2 de 3")).toBeInTheDocument();
     await userEvent.click(within(f).getByRole("button", { name: "Fechar" }));
     expect(await screen.findByText("Gingado subiu pro Nv 2")).toBeInTheDocument();
-    expect(await lerEstado("nivel:gingado", null)).toBe(1);
+    expect(await lerEstado("nivelAceito:gingado", null)).toBe(2);
   });
 
   it("folha da Fundação: os 3 critérios de saída, todos calculados, sem 'Avançar' nem 'Voltar'", async () => {
@@ -234,6 +237,7 @@ describe("folhas dela: atributos e fases", () => {
   it("Preparação: declarar o último critério mostra a grande 'Você chegou lá'; depois 'Avançar pra Adaptação' leva à Fase 4", async () => {
     await gravarEstado("faseAtual", "preparacao");
     await gravarEstado("faseDesde", "2026-12-14");
+    await declarar("saida-f3-familia", "2026-12-10"); // lote 4: planejamento familiar na saída da Preparação
     await declarar("saida-f3-exames", "2026-12-10");
     montar();
     const f = await abrirFase("Preparação");
@@ -392,7 +396,7 @@ describe("discrição com o filtro dela (P8)", () => {
       cargas: {},
       treinosPorSemana: {},
       diasFeitos: {},
-      declaracoes: { "saida-f3-exames": "2026-12-10", "saida-f3-data": "2026-12-10" },
+      declaracoes: { "saida-f3-familia": "2026-12-10", "saida-f3-exames": "2026-12-10", "saida-f3-data": "2026-12-10" },
     };
     const fases = PERFIL.catalogo.fases;
     const { result } = renderHook(() => useConquistas(PERFIL.catalogo, "preparacao", ctx));

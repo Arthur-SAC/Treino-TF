@@ -169,6 +169,7 @@ describe("polimento do Início (E2)", () => {
     const f = await screen.findByRole("dialog", { name: DECLARAVEL.nome });
     await userEvent.click(within(f).getByRole("button", { name: `Já cumpri: ${DECLARAVEL.criterio}` }));
     await userEvent.click(within(f).getByRole("button", { name: "Confirmar" }));
+    await userEvent.click(await within(f).findByRole("button", { name: "Aceitar o Nv 2" }));
     await userEvent.click(await within(f).findByRole("button", { name: "Fechar" }));
     await screen.findByText(`${DECLARAVEL.nome} subiu pro Nv 2`);
     await new Promise((r) => setTimeout(r, 120)); // meio dos 300 ms do pulso

@@ -4,8 +4,8 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { Link, useSearchParams } from "react-router-dom";
 import { PERFIL } from "@perfil";
 import { CATALOGO } from "../catalogo";
-import { ultimasCompras, useCompradosDaSemana } from "../dados/compras";
-import { useNiveisAtuais } from "../dados/contexto";
+import { primeirasCompras, ultimasCompras, useCompradosDaSemana } from "../dados/compras";
+import { useNiveisAceitos } from "../dados/niveis";
 import { useAncoraFimDeSemana } from "../dados/fim-de-semana";
 import { buscar, type TipoResultado } from "../lista/busca";
 import { comprasDaSemana, resumoCompras } from "../lista/compras";
@@ -26,6 +26,7 @@ const ROTULO_TIPO: Record<TipoResultado, string> = {
   receita: "Receita",
   medida: "Medida",
   guia: "Guia",
+  troca: "Trocas",
 };
 
 const itens = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
@@ -36,11 +37,13 @@ function useFaltaComprar(hoje: string, fase: string | undefined): number | undef
   const ancora = useAncoraFimDeSemana();
   const comprados = useCompradosDaSemana(semana);
   const ultima = useLiveQuery(() => ultimasCompras(), []);
-  const niveis = useNiveisAtuais(hoje); // a mesma conta da Compras: produto acima do nível não falta
+  // A fila de compra conta a primeira compra de cada produto, como na Compras: a reposição não trava a fila de novo.
+  const primeira = useLiveQuery(() => primeirasCompras(), []);
+  const niveis = useNiveisAceitos(hoje); // a mesma conta da Compras: produto acima do nível não falta
   return useMemo(() => {
-    if (fase === undefined || ancora === undefined || comprados === undefined || ultima === undefined || niveis === undefined) return undefined;
-    return resumoCompras(comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima, niveis }), comprados, 0).itensFaltando;
-  }, [fase, semana, ancora, comprados, ultima, niveis]);
+    if (fase === undefined || ancora === undefined || comprados === undefined || ultima === undefined || primeira === undefined || niveis === undefined) return undefined;
+    return resumoCompras(comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima, primeiraCompra: primeira, niveis }), comprados, 0).itensFaltando;
+  }, [fase, semana, ancora, comprados, ultima, primeira, niveis]);
 }
 
 // A grade entra em escalonamento curto só na primeira vez que aparece no uso do app: voltar pra Lista (ou limpar a

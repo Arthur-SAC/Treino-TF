@@ -1,5 +1,6 @@
 import type { ConfigLembretes, TipoLembrete } from "../nativo/tipos";
 import type { Academia, Catalogo, Grupo, Id, IdMedida, Periodo } from "./tipos";
+import type { LimitesDeTroca } from "./trocas";
 
 export interface CoresTema {
   creme: string; // fundo
@@ -29,9 +30,29 @@ export interface Marca {
 export interface MetasDoMotor {
   cadencia: { pesoDias: number /* sempre 7 */; fitaEFotosDias: number /* múltiplo de 7 */ };
   perdaKgSemana: readonly [number, number];
-  verbaCuidadoMes: number; // R$ por mês de cuidado e estilo (comida fica fora)
+  verbaCuidadoMes: number; // R$ por mês de cuidado (comida fica fora; sem verbaSeparada, todo produto que não é comida)
+  /**
+   * Uma segunda verba, separada da de cuidado: os produtos desses atributos contam só nela (ex.: estilo com verba
+   * própria). Sem ela, tudo que não é comida conta na de cuidado. Exige `textos.verbaSeparada`.
+   */
+  verbaSeparada?: { limite: number; atributos: readonly Id[] };
+  /**
+   * A verba de cuidado sobe com o nível de um atributo: vale o maior degrau já alcançado (nível atual ≥ nivelMin);
+   * abaixo do primeiro, `verbaCuidadoMes`.
+   */
+  verbaCuidadoPorNivel?: { atributo: Id; degraus: readonly { nivelMin: number; limite: number }[] };
+  /**
+   * Subir de nível pede aceite: o nível que vale é o aceito (dados/niveis.ts). "Agora não" silencia o aviso daquele
+   * atributo por estes dias, contando o dia do toque (inteiro ≥ 1).
+   */
+  nivelAgoraNaoDias: number;
   sonoRampa?: { inicio: string; alvo: string; passoMin: number; diasPraAvancar: number; leituraMin: number }; // E6: horários "HH:MM"
   vozHz?: readonly [number, number]; // E6: faixa de tom do medidor
+  /**
+   * Lote 5: o dia que nenhuma troca da lista de troca pode quebrar (piso de proteína, teto de kcal por fase). Sem ele,
+   * a refeição não oferece troca.
+   */
+  trocas?: LimitesDeTroca;
 }
 
 // O tipo é do motor, os dados são do perfil (novo/src/perfil/, lido só por @perfil).
@@ -64,6 +85,7 @@ export interface Perfil {
   textos: {
     chegouLa: string; // título da comemoração grande
     verba: string; // rótulo da linha da verba na Compras (E5)
+    verbaSeparada?: string; // rótulo da linha da verba separada; exigido com `metas.verbaSeparada`
     revisarAoChegar?: string; // E6: aviso das fases com revisarAoChegar; exigido se alguma fase tem a marca
     praVoces?: string; // E6: título da seção de praVoces da instrução; exigido se alguma instrução tem praVoces
   };

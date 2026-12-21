@@ -6,8 +6,8 @@ import { ITENS_CABELO } from "./cabelo";
 import { ITENS_COMIDA } from "./comida";
 import { ITENS_CONSULTAS } from "./consultas";
 import { ITENS_ESTILO } from "./estilo";
-import { ITENS_MOBILIDADE } from "./mobilidade";
-import { ITENS_VOZ, VOZ_DA_CONSTRUCAO } from "./voz";
+import { FLEX_DA_CONSTRUCAO, ITENS_MOBILIDADE } from "./mobilidade";
+import { ITENS_VOZ } from "./voz";
 import { ITENS_SONO } from "./sono";
 import { ITENS_LEITURA } from "./leitura";
 import { ITENS_DESENHO } from "./desenho";
@@ -29,10 +29,10 @@ const todos = ATRIBUTOS.map((a) => a.id);
 // Fase.itens). Item fora desta lista vai pro fim, na ordem da junção.
 const ORDEM_DO_DIA = [
   "cafe", "creatina", "marmita", "protetor",
-  "como-sentar", "pausas", "olhos", "consultas-passo", "agua-do-dia", "almoco", "vitamina-d", "rpg-preparo", "lanche-pre", "protetor-tarde", "desenho", "identidade-visual", "gravar",
-  "gingado-caminhada", "lanche", "cabelo-lavar", "mascara", "jantar", "mesa-rpg", "lanche-mesa", "amendoim", "jantar-fds", "cozinhar", "sobremesa",
-  "danca-livre", "rebolado", "voz-aquecimento", "voz-tom", "voz-leitura", "estilo-semana", "postar",
-  "pc-desligado", "aparador", "depilar-pernas", "pele-noite", "cabelo-noite", "leitura", "gastos", "core-profundo", "luz-apagada",
+  "como-sentar", "pausas", "olhos", "consultas-passo", "agua-do-dia", "almoco", "vitamina-d", "rpg-preparo", "protetor-tarde", "desenho", "identidade-visual", "gravar",
+  "gingado-caminhada", "lanche", "cabelo-lavar", "depilar-pernas", "hidratante-corpo", "mascara", "jantar", "mesa-rpg", "lanche-mesa", "amendoim", "jantar-fds", "cozinhar", "sobremesa",
+  "danca-livre", "rebolado", "estilo-semana", "postar",
+  "pc-desligado", "aparador", "liso", "pele-noite", "cabelo-noite", "leitura", "gastos", "core-profundo", "luz-apagada",
 ];
 const posicao = (id: string) => {
   const n = ORDEM_DO_DIA.indexOf(id);
@@ -43,16 +43,38 @@ const DO_DIA = [...ITENS_COMIDA, ...ITENS_PELE, ...ITENS_CABELO, ...ITENS_PELOS,
 // Consultas (Task 20): o telefonema de segunda da Fundação até o primeiro ano (Adaptação), quando o acompanhamento e
 // os exames de controle são mais frequentes; em Forma e Manutenção as consultas viram rotina e o item sai do dia.
 const ATE_A_ADAPTACAO = new Set(ITENS_CONSULTAS.map((i) => i.id));
-// Voz (Task 21): os 3 itens da Construção em diante ([F2]), como o rebolado.
-const SO_DEPOIS_DA_FUNDACAO = [...DA_CONSTRUCAO_EM_DIANTE, ...VOZ_DA_CONSTRUCAO];
+// Voz: em todas as fases, já na Fundação (decisão dela, 2026-12-21; antes era da Construção em diante).
+// Flexibilidade: o item de 10–12 min por dia só da Construção em diante (decisão dela, 2026-12-21: mínimo agora, metas
+// depois); na Fundação fica a mobilidade de quadril de 4 min.
+const SO_DEPOIS_DA_FUNDACAO = [...DA_CONSTRUCAO_EM_DIANTE, ...FLEX_DA_CONSTRUCAO];
 const daFase = (fase: string) =>
   DO_DIA.filter((id) => fase !== "fundacao" || !SO_DEPOIS_DA_FUNDACAO.includes(id))
     .filter((id) => !ATE_A_ADAPTACAO.has(id) || !["forma", "manutencao"].includes(fase));
-const itensDa = (fase: string) => [...(ITENS_TREINO_POR_FASE[fase] ?? []).map((i) => i.id), ...ITENS_MOVIMENTO.map((i) => i.id), ...daFase(fase)];
-// Fundação sem peito, voz e dança ([F2] do objetivo). Da dança, na Fundação, fica só o item opcional: uma música, dia
-// livre, sem cobrança (item `danca-livre` da Task 12, com `opcional`: fora da conta do período). O atributo de Dança,
-// com os níveis, entra a partir da Construção (OBJETIVO §5, decisão dela de 2026-12-18).
-const f1 = todos.filter((id) => !["peito", "voz", "danca"].includes(id));
+// Em volta do treino (revisão do lote 1, 2026-12-21): a voz é no carro parado, antes de ir pro treino, então vem antes
+// dele; a flexibilidade pede o corpo quente, então vem logo depois do treino e da caminhada inclinada. As duas ficam no
+// "depois do trabalho": a noite não ganha os 10–12 min da flexibilidade (teto de 30 min de app à noite).
+// O lanche no carro (decisão dela, 2026-12-21) vem antes da voz: comer, depois a voz no mesmo carro parado, depois o treino.
+const ANTES_DO_TREINO: readonly string[] = ["lanche-pre", ...ITENS_VOZ.map((i) => i.id)];
+const DEPOIS_DO_TREINO: readonly string[] = [...FLEX_DA_CONSTRUCAO];
+const itensDa = (fase: string) => {
+  const doDia = daFase(fase);
+  const naFase = (ids: readonly string[]) => ids.filter((id) => doDia.includes(id));
+  const movimento = ITENS_MOVIMENTO.map((i) => i.id);
+  const caminhada = movimento.indexOf("caminhada-inclinada") + 1;
+  return [
+    ...naFase(ANTES_DO_TREINO),
+    ...(ITENS_TREINO_POR_FASE[fase] ?? []).map((i) => i.id),
+    ...movimento.slice(0, caminhada),
+    ...naFase(DEPOIS_DO_TREINO),
+    ...movimento.slice(caminhada),
+    ...doDia.filter((id) => !ANTES_DO_TREINO.includes(id) && !DEPOIS_DO_TREINO.includes(id)),
+  ];
+};
+// Fundação sem o atributo de peito e de dança ([F2] do objetivo); a voz entra já na Fundação (decisão dela, 2026-12-21).
+// Da dança, na Fundação, fica só o item opcional: uma música, dia livre, sem cobrança (item `danca-livre` da Task 12, com
+// `opcional`: fora da conta do período). O atributo de Dança, com os níveis, entra a partir da Construção (OBJETIVO §5,
+// decisão dela de 2026-12-18).
+const f1 = todos.filter((id) => !["peito", "danca"].includes(id));
 
 export const FASES: Fase[] = [
   {
@@ -77,9 +99,16 @@ export const FASES: Fase[] = [
   },
   {
     id: "preparacao", nome: "Preparação",
-    descricao: "Os meses finais da Construção: exames, reserva e data marcada. O treino continua o da Construção, pra manter o ganho.",
+    descricao: "Os meses finais da Construção: planejamento familiar, exames, reserva e data marcada. O treino continua o da Construção, pra manter o ganho.",
     atributos: todos, itens: itensDa("preparacao"),
-    criteriosSaida: [decl("saida-f3-exames", "Exames e reserva feitos"), decl("saida-f3-data", "Data de início marcada")],
+    // Planejamento familiar antes da data de começar (decisões 6 e 20 da conferência, 2026-12-21): critério próprio,
+    // declarado. Vale com a conversa feita e anotada, mesmo com parte em aberto (o congelamento ela decide depois,
+    // decisão 17): "ainda decidindo" conta, então a fase não trava numa decisão que ela escolheu adiar.
+    criteriosSaida: [
+      decl("saida-f3-familia", "Planejamento familiar conversado e anotado"),
+      decl("saida-f3-exames", "Exames e reserva feitos"),
+      decl("saida-f3-data", "Data de início marcada"),
+    ],
   },
   {
     id: "adaptacao", nome: "Adaptação",

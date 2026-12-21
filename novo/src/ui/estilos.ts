@@ -18,3 +18,6 @@ export const LINK =
  */
 export const PRESSIONA =
   "min-h-toque touch-manipulation select-none [-webkit-tap-highlight-color:transparent] transition-transform duration-100 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
+/** Botão em pílula de 44 px (Aceitar / Agora não do nível, Confirmar da folha). A cor vem de quem usa. */
+export const BOTAO_PILULA =
+  "min-h-toque min-w-toque touch-manipulation select-none rounded-full px-4 text-sm font-semibold disabled:opacity-60 [-webkit-tap-highlight-color:transparent]";

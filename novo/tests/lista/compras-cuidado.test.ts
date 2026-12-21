@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PERFIL } from "@perfil";
-import { agruparPorAtributo, comprasDaSemana, resumoCompras, type ItemCompra } from "@/lista/compras";
+import { agruparPorAtributo, comprasDaSemana, daVerbaSeparada, limiteCuidado, resumoCompras, type ItemCompra } from "@/lista/compras";
 import { ANCORA, COMIDA, catalogoCompras } from "./catalogo-compras";
 
 const c = catalogoCompras();
@@ -81,6 +81,34 @@ describe("resumoCompras", () => {
   it("aceita um conjunto só de leitura", () => {
     const marcados: ReadonlySet<string> = new Set(["gel-limpeza"]);
     expect(resumoCompras(itens, marcados, 0).verba.faltaCuidado).toBe(164 - 18);
+  });
+});
+
+// Verba separada e verba de cuidado por nível (revisão do lote 1, 2026-12-21): o perfil de exemplo não tem nenhuma das
+// duas, então os casos passam `metas` à mão.
+describe("resumoCompras: verba separada e verba por nível", () => {
+  const SEPARADA = { ...PERFIL.metas, verbaSeparada: { limite: 60, atributos: ["brilho"] as const } };
+  const POR_NIVEL = { ...PERFIL.metas, verbaCuidadoPorNivel: { atributo: "brilho", degraus: [{ nivelMin: 2, limite: 180 }, { nivelMin: 3, limite: 210 }] } };
+
+  it("sem verba separada no perfil, não há verbaSeparada e tudo conta no cuidado", () => {
+    expect(resumoCompras(itens, new Set(), 0).verbaSeparada).toBeUndefined();
+    expect(daVerbaSeparada("brilho")).toBe(false);
+  });
+  it("os atributos da verba separada saem do cuidado e contam só nela, com o gasto dela", () => {
+    const brilho = itens.filter((i) => i.tipo === "cuidado" && i.atributo === "brilho").reduce((s, i) => s + i.valor, 0);
+    expect(brilho).toBeGreaterThan(0);
+    const r = resumoCompras(itens, new Set(), 120, { gastoSeparadaNoMes: 20, metas: SEPARADA });
+    expect(r.verba.faltaCuidado).toBe(164 - brilho);
+    expect(r.verbaSeparada).toEqual({ limite: 60, gastoNoMes: 20, faltaCuidado: brilho, livre: 40, passa: brilho - 40 });
+    expect(daVerbaSeparada("brilho", SEPARADA.verbaSeparada)).toBe(true);
+  });
+  it("a verba de cuidado sobe com o nível do atributo: vale o maior degrau alcançado", () => {
+    expect(limiteCuidado(undefined, POR_NIVEL)).toBe(VERBA);
+    expect(limiteCuidado({ brilho: 1 }, POR_NIVEL)).toBe(VERBA);
+    expect(limiteCuidado({ brilho: 2 }, POR_NIVEL)).toBe(180);
+    expect(limiteCuidado({ brilho: 4 }, POR_NIVEL)).toBe(210);
+    expect(resumoCompras(itens, new Set(), 0, { niveis: { brilho: 2 }, metas: POR_NIVEL }).verba).toMatchObject({ limite: 180, livre: 180 });
+    expect(resumoCompras(itens, new Set(), 0, { niveis: { brilho: 1 }, metas: POR_NIVEL }).verba).toMatchObject({ limite: VERBA });
   });
 });
 

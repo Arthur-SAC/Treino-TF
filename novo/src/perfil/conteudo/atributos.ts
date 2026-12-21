@@ -1,5 +1,5 @@
 import type { Atributo } from "@/catalogo/tipos";
-import { HABITO, HABITO_UTIL, METAS_NIVEL as N, SONO_RAMPA } from "../objetivo/metas";
+import { HABITO, HABITO_UTIL, METAS_NIVEL as N, RESERVA_EMERGENCIA_MESES, SONO_RAMPA } from "../objetivo/metas";
 import { calc, decl, diasFeitos, medidaMax, niveis, num, treinosSemanaDe } from "./ajuda";
 import { ORDEM_POSICOES } from "./trabalho";
 import { POSICOES_DE_PRESENCA } from "./gingado";
@@ -51,7 +51,9 @@ export const ATRIBUTOS: Atributo[] = [
       [decl("pele-n3", "Gel da noite toda noite, sem irritar")],
       [decl("pele-n4", "Consulta com a dermatologista pras cicatrizes")],
     ]),
-    guias: ["pele-gel-noite", "pele-calor", "pele-cicatrizes"], // Task 7: o gel da noite (N2); costas e axila no calor; cicatrizes (N4)
+    // Task 7: o gel da noite (N2); costas e axila no calor; corpo uniforme; cicatrizes (N4). A foliculite (guia dos pelos)
+    // também aqui: é ela que faz a mancha (OBJETIVO §11).
+    guias: ["pele-gel-noite", "pele-calor", "pele-uniforme", "foliculite", "pele-cicatrizes"],
   },
   simples("superior", "Superior", "marinho", [
     [medidaMax("superior-n2", "ombro", N.superiorOmbroMax[0])],
@@ -66,9 +68,12 @@ export const ATRIBUTOS: Atributo[] = [
         decl("mobilidade-n3-ponte", `Ponte de uma perna ${N.mobilidadePonteS} s dos dois lados`),
       ],
       [decl("mobilidade-n4", "Resistência nas sessões longas")],
+      // N5 (decisão dela, 2026-12-21): as metas da Construção, com o item Flexibilidade e o guia flex-metas.
+      [decl("mobilidade-n5", "Espacate frontal e ponte completa")],
     ]),
-    // Task 13: o fio entre as peças, os dois testes do N3, pelve e coluna, e a resistência do N4
-    guias: ["mobilidade-fio", "borboleta-teste", "ponte-60", "pelve-coluna", "resistencia-posicoes"],
+    // Task 13: o fio entre as peças, os dois testes do N3, pelve e coluna, e a resistência do N4; as metas do N5
+    // O teste do tornozelo também é da Mobilidade (rodada final, 2026-12-21: tornozelo como alvo próprio, OBJETIVO §7).
+    guias: ["mobilidade-fio", "borboleta-teste", "ponte-60", "pelve-coluna", "resistencia-posicoes", "flexibilidade", "flex-metas", "i-joelho-na-parede"],
   },
   {
     ...simples("gingado", "Gingado", "marinho", [
@@ -102,7 +107,8 @@ export const ATRIBUTOS: Atributo[] = [
   },
   {
     ...simples("pelos", "Pelos", "oliva", [
-      [decl("pelos-n2", "Aparador no lugar da lâmina")],
+      // N2 (decisão dela, 2026-12-21): o misto até o laser. O aparador é ponte, não meta: a meta é zero pelo.
+      [decl("pelos-n2", "Misto em dia por 4 semanas: aparador e pele lisa")],
       [decl("pelos-n3", "Laser no rosto começou")],
       [decl("pelos-n4", "Laser no corpo começou")],
     ]),
@@ -110,7 +116,7 @@ export const ATRIBUTOS: Atributo[] = [
   },
   {
     ...simples("cabelo", "Cabelo", "cobre", [
-      [decl("cabelo-n2", "Rotina de cacho toda semana")],
+      [decl("cabelo-n2", "Rotina de cacho e do couro toda semana")],
       [decl("cabelo-n3", "Comprimento de rabinho")],
       [decl("cabelo-n4", "Rabo alto cheio")],
     ]),
@@ -118,27 +124,45 @@ export const ATRIBUTOS: Atributo[] = [
   },
   {
     ...simples("estilo", "Estilo", "tijolo", [
-      [decl("estilo-n2", "Paleta confirmada nos 3 testes")],
+      // N2 (decisão dela, 2026-12-21: dourado + teste): o teste da janela só confirma a paleta quente; nenhuma peça
+      // espera por ele (as peças não têm nivelMin). O id fica.
+      [decl("estilo-n2", "Teste da janela confirmou a paleta")],
       [decl("estilo-n3", "Um visual completo por estilo")],
     ]),
-    // Task 10: os 3 testes primeiro (são o degrau 1), depois a paleta, os degraus e o tamanho
-    guias: ["teste-branco-creme", "teste-tijolo-vinho", "teste-aluminio-cobre", "paleta", "estilo-degraus", "estilo-medidas"],
+    // O teste da janela (confirmação rápida), a paleta quente, o termômetro do que passa em casa, os degraus e o tamanho
+    guias: ["teste-janela", "paleta", "estilo-termometro", "estilo-degraus", "estilo-medidas"],
   },
   {
     ...simples("consultas", "Consultas", "oliva", [
       [decl("consultas-n2", "Na fila do atendimento")],
       [decl("consultas-n3", "Acompanhamento em dia")],
-      [decl("consultas-n4", "Exames e reserva feitos")],
+      [decl("consultas-n4", "Planejamento familiar conversado, exames e reserva feitos")], // lote 4: o planejamento familiar entra
       [decl("consultas-n5", "Tratamento começou")],
     ]),
-    guias: ["por-que-agora", "seis-meses-antes", "laser-antes", "o-que-confirmar"], // Task 20
+    guias: ["por-que-agora", "seis-meses-antes", "laser-antes", "o-que-confirmar", "planejamento-familiar"], // Task 20 + lote 4
   },
   simples("caes", "Cães", "cobre", [[diasFeitos("caes-n2", "caes", HABITO)]]),
   simples("leitura", "Leitura", "berinjela", [
     [diasFeitos("leitura-n2", "leitura", HABITO_UTIL)],
     [decl("leitura-n3", `${SONO_RAMPA.leituraMin} min antes de dormir virou rotina`)],
   ]),
-  simples("desenho", "Desenho", "cobre", [[diasFeitos("desenho-n2", "desenho", N.desenho)]]),
+  // Trilha de arte e jogos (decisão 10 da conferência, 2026-12-21): ilustração, animação, modelagem e game design,
+  // começando pelo Brush Rush. O id "desenho" fica (chave das marcações e do nível aceito); só o rótulo muda. N2 é o
+  // hábito da lição de sábado; cada etapa seguinte é declarada quando ela fecha o que o guia da trilha pede.
+  {
+    id: "desenho", nome: "Arte e jogos", cor: "cobre",
+    niveis: niveis(
+      [
+        [diasFeitos("desenho-n2", "desenho", N.desenho)],
+        [decl("desenho-n3-ilustracao", "Ilustração: um personagem finalizado, do esboço à cor")],
+        [decl("desenho-n4-animacao", "Animação: um ciclo curto animado")],
+        [decl("desenho-n5-modelagem", "Modelagem: um objeto simples em 3D")],
+        [decl("desenho-n6-jogo", "Game design: o primeiro jogo pequeno terminado")],
+      ],
+      ["Brush Rush", "Ilustração", "Animação", "Modelagem", "Primeiro jogo"],
+    ),
+    guias: ["trilha-arte-jogos"],
+  },
   { ...simples("rpg", "RPG", "floresta", [[decl("rpg-n2", "Sistema próprio em jogo")]]), guias: ["rpg-mesas", "rpg-sistemas"] }, // Task 17
   {
     ...simples("conteudo", "Conteúdo", "tijolo", [
@@ -152,9 +176,15 @@ export const ATRIBUTOS: Atributo[] = [
     ...simples("financas", "Finanças", "oliva", [
       [diasFeitos("financas-n2", "gastos", HABITO)],
       [decl("financas-n3", "Plano das contas")],
-      [decl("financas-n4", "Reserva pros itens grandes")],
+      // N4..N6 (decisão dela, 2026-12-21): a reserva de emergência vem antes de laser e cirurgias; depois o plano de
+      // morar junto; depois os itens grandes. Ids novos: o "financas-n4" antigo (itens grandes) saiu, pra uma
+      // declaração antiga não valer pra emergência (o contexto ignora declaração de critério que não existe).
+      [decl("financas-n4-emergencia", `Reserva de emergência: ${RESERVA_EMERGENCIA_MESES} meses do custo essencial`)],
+      [decl("financas-n5-morar-junto", "Plano de morar junto pronto")],
+      [decl("financas-n6-itens-grandes", "Reserva pros itens grandes")],
     ]),
-    guias: ["plano-contas", "reserva-grande"], // Task 19: o N3 e o N4 (método, nunca os números dela)
+    // Task 19 + correção do objetivo: o método de cada nível, nunca os números dela
+    guias: ["plano-contas", "reserva-emergencia", "morar-junto", "reserva-grande"],
   },
   simples("peito", "Peito", "berinjela", [
     [decl("peito-n2", `Peito de cima no treino por ${N.peito.semanas} semanas`)],

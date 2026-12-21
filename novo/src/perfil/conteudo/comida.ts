@@ -2,6 +2,7 @@ import type { Fatia } from "@/catalogo/juntar";
 import type { Cardapio, Id, Instrucao, ItemRotina, Periodo, Produto, Receita, Refeicao } from "@/catalogo/tipos";
 import { AGUA_ML_DIA, AGUA_ML_TREINO_A_MAIS, CREATINA_G, VITAMINA_D_LIMITE_UI_DIA, VITAMINA_D_UI_SEMANA } from "../objetivo/metas";
 import { num } from "./ajuda";
+import { TROCAS_COMIDA } from "./trocas";
 
 // Fatia da comida (E6, Task 6): os itens de refeição e de água, as instruções deles, os produtos de mercado, as
 // receitas e o cardápio de todas as fases. Substitui o cardápio provisório da E5.
@@ -40,14 +41,16 @@ const litros = (ml: number) => `${num(ml / 1000)} ${ml === 1000 ? "litro" : "lit
 const aMais = `${num(AGUA_ML_TREINO_A_MAIS)} ml`;
 
 export const ITENS_COMIDA: ItemRotina[] = [
-  item("cafe", "Café da manhã", "cuscuz com ovos, antes de sair", "antes-trabalho", TODO, "cafe"),
+  item("cafe", "Café da manhã", "cuscuz e ovos; no fim de semana, caprichado", "antes-trabalho", TODO, "cafe"),
   item("creatina", "Creatina", `${num(CREATINA_G)} g com o café`, "antes-trabalho", TODO),
   item("marmita", "Marmita pesada", "cada parte na balança, bolsa gelada", "antes-trabalho", UTIL, "almoco"),
   item("agua-do-dia", "Água", `${litros(AGUA_ML_DIA)} no dia, aos goles`, "no-trabalho", TODO),
   item("almoco", "Almoço", "por volta de 12h", "no-trabalho", TODO, "almoco"),
   // OBJETIVO §9: núcleo (todas as fases, nunca tranca). Domingo, com o almoço: a refeição com gordura ajuda a absorver.
   item("vitamina-d", "Vitamina D", "1 cápsula com o almoço", "no-trabalho", [0]),
-  item("lanche-pre", "Lanche antes do treino", "carboidrato, sem cozinha", "no-trabalho", UTIL, "lanche"),
+  // Decisão dela, 2026-12-21: no carro, cuscuz + banana (vergonha de comer no fim do expediente). Abre o "depois do
+  // trabalho", logo antes da voz no carro parado (fases.ts).
+  item("lanche-pre", "Lanche antes do treino", "no carro, cuscuz e banana", "depois-trabalho", UTIL, "lanche"),
   item("lanche", "Lanche planejado", "a proteína da tarde", "depois-trabalho", [0, ...UTIL], "lanche"),
   item("jantar", "Jantar", "o prato pesado da noite", "depois-trabalho", SEG_A_QUI, "jantar"),
   item("lanche-mesa", "Lanche da mesa", "wrap frio, fruta e amendoim", "depois-trabalho", [6], "lanche", "A"),
@@ -83,10 +86,9 @@ export const PRODUTOS_COMIDA: Produto[] = [
   comida("laranja", "Laranja-pera", 5, "kg"),
   // 460 g na garrafa; uns 25 g por semana: dura mais de 4 meses, repõe a cada 3.
   comida("azeite", "Azeite", 32, "garrafa 500 ml", { embalagemG: 460, duraDias: 90 }),
-  comida("pao-forma", "Pão de forma integral", 10, "pacote 400 g", { embalagemG: 400 }),
   // Whey concentrado (rótulo, ~70% de proteína). Pote de 900 g, 35 g por dose, 6 doses por semana: dura 4 semanas.
   comida("whey", "Whey concentrado", 110, "pote 900 g", { lugar: "online", embalagemG: 900, duraDias: 28 }),
-  // Pacote de 500 g; uns 120 g por semana, mais a sobremesa da vez: um pacote a cada 3 semanas.
+  // Pacote de 500 g; uns 140 g por semana (vitamina e panqueca de domingo), mais a sobremesa da vez: um pacote a cada 3 semanas.
   comida("aveia-flocos", "Aveia em flocos", 10, "pacote 500 g", { embalagemG: 500, duraDias: 21 }),
   comida("tortilha-trigo", "Tortilha de trigo", 9, "pacote 240 g", { embalagemG: 240 }),
   comida("mussarela", "Mussarela", 42, "kg"),
@@ -154,6 +156,7 @@ export const INSTRUCOES_COMIDA: Record<Id, Instrucao> = {
       "Mexa os ovos numa frigideira antiaderente, sem óleo.",
       "Pese o cuscuz pronto e os ovos no peso do prato de hoje.",
       "Coma a fruta junto ou leve na bolsa pro meio da manhã.",
+      "No sábado e no domingo, o café é o caprichado do dia: a receita está no prato de hoje, aqui embaixo, com calma e sentada.",
       PESAR_CRU_E_PRONTO,
       calibrar([["flocao", "cuscuz"]]),
     ],
@@ -286,14 +289,16 @@ export const INSTRUCOES_COMIDA: Record<Id, Instrucao> = {
   "lanche-pre": {
     praQueServe:
       "Chegar ao treino com energia. Carboidrato de 30 a 60 minutos antes ajuda a aguentar as séries pesadas, principalmente depois de um dia sentada.",
-    quanto: "Um lanche, antes de ir pro treino. De segunda a quinta, no fim do expediente; na sexta, uns 45 minutos antes do treino.",
+    quanto:
+      "Um lanche no carro, antes de dar a partida pro treino. De segunda a quinta, logo que sai do trabalho; na sexta, a saída é mais cedo: uns 45 minutos antes do treino, também no carro.",
     passos: [
-      "Monte na véspera: o pão no saco fechado e a banana inteira, na bolsa.",
-      "Coma antes de sair do trabalho ou no caminho, sentada no carro ou num banco.",
+      "De manhã, ponha o cuscuz pesado num pote fechado dentro da bolsa térmica, junto da marmita e do gelo; a banana vai inteira, com casca.",
+      "Saindo do trabalho, entre no carro e coma ali, sentada, antes de dar a partida. Dá pra amassar a banana por cima do cuscuz.",
       "Beba alguns goles de água junto.",
+      "Nos dias de voz, o treino de voz vem logo depois, no mesmo carro parado.",
     ],
     praRenderMais:
-      "Pão e banana aguentam o calor o dia inteiro fora da geladeira: nada de requeijão nem frango aqui. Se comer na mesa do trabalho incomoda, coma no caminho; o efeito é o mesmo.",
+      "No calor, cuscuz pronto não passa a tarde fora da geladeira: por isso a bolsa térmica com o gelo, a mesma da marmita. A banana aguenta o dia fora. O cuscuz sai do mesmo lote do café (domingo pra segunda a quarta; quarta à noite pra quinta e sexta). Comer no carro tira o lanche da frente de quem está no trabalho; o efeito no treino é o mesmo.",
     comoSaberSeEstaCerto: "As primeiras séries saem com força e você não sente tontura nem fraqueza no meio do treino.",
     errosComuns: [
       "Pular o lanche e treinar no vazio depois de 4 horas sem comer.",
@@ -301,8 +306,8 @@ export const INSTRUCOES_COMIDA: Record<Id, Instrucao> = {
       "Trocar por doce de cantina.",
     ],
     adaptar: {
-      maisFacil: "Só a banana, se o pão acabar.",
-      maisDificil: "Coma 45 a 60 minutos antes do treino, não no estacionamento.",
+      maisFacil: "Esqueceu o cuscuz: só a banana, ou duas, no carro.",
+      maisDificil: "Se o treino atrasar, coma mais perto dele, ainda no carro: de 30 a 60 minutos antes rende mais.",
     },
   },
   lanche: {
@@ -424,7 +429,7 @@ export const INSTRUCOES_COMIDA: Record<Id, Instrucao> = {
 // ─── Receitas ───────────────────────────────────────────────────────────────
 // kcal e proteína por porção, das gramas cruas pela tabela (por 100 g): frango 119/21,5; acém moído 137/19,4;
 // sardinha em óleo 285/15,9; ovos 143/13; arroz 358/7,2; feijão 329/20; flocão 351/7,2; cenoura 34/1,3; tomate 15/1,1;
-// banana-prata 98/1,3; laranja-pera 37/1,0; azeite 884/0; pão de forma integral 253/9,4; whey 400/70 (rótulo);
+// banana-prata 98/1,3; laranja-pera 37/1,0; azeite 884/0; whey 400/70 (rótulo);
 // aveia 394/13,9; tortilha 300/8 (rótulo); mussarela 330/22,6; amendoim 544/27,2; pão francês 300/8; mandioca 151/1,1;
 // macarrão 371/10; creme de leite 221/1,5; farinha de rosca 371/11,4; leite condensado 313/7,7; leite 60/3,2 (IBGE);
 // açúcar 387/0,3; chocolate meio amargo 475/4,9; maçã 56/0,3; mel 309/0.
@@ -457,14 +462,37 @@ const DO_DIA: Receita[] = [
     "Sirva com a laranja.",
     CREATINA,
   ], 428, 24),
-  receita("cafe-frango", "Cuscuz com ovos, frango e laranja", 1,
-    [i("flocao", 50), i("ovos", 150), i("frango", 80), i("laranja", 150), i("creatina", CREATINA_G)], [
+  // Café de fim de semana caprichado (OBJETIVO §9, 2026-12-10: "no final de semana um café mais elaborado"), dentro do
+  // teto. Sábado e domingo nunca repetem o cuscuz dos dias úteis nem um ao outro: domingo a panqueca; sábado A o cuscuz
+  // recheado com ovo e queijo; sábado B o recheado com frango (o id "cafe-frango" fica: é o café do sábado B desde a E6).
+  receita("cafe-frango", "Cuscuz recheado com frango e queijo, e laranja", 1,
+    [i("flocao", 50), i("ovos", 100), i("frango", 80), i("mussarela", 20), i("tomate", 60), i("laranja", 150), i("creatina", CREATINA_G)], [
       "Molhe o flocão com água e sal e deixe hidratar.",
-      "Cozinhe na cuscuzeira até soltar.",
-      `Mexa os ovos com ${FRANGO_CONGELADO}, desfiado.`,
+      `Misture no flocão ${FRANGO_CONGELADO}, desfiado, e o tomate picado.`,
+      "Cozinhe na cuscuzeira até firmar.",
+      "Mexa os ovos na frigideira antiaderente, sem óleo.",
+      "Abra o cuscuz no prato, ponha os ovos e a mussarela por cima e tampe 1 minuto pra derreter.",
       "Sirva com a laranja.",
       CREATINA,
-    ], 541, 42),
+    ], 544, 40),
+  receita("cafe-cuscuz-queijo", "Cuscuz recheado com ovo e queijo", 1,
+    [i("flocao", 50), i("ovos", 100), i("mussarela", 30), i("tomate", 60), i("creatina", CREATINA_G)], [
+      "Molhe o flocão com água e sal, misture o tomate picado e deixe hidratar.",
+      "Cozinhe na cuscuzeira até soltar.",
+      "Mexa os ovos na frigideira antiaderente, sem óleo.",
+      "Ponha metade do cuscuz no prato, os ovos e a mussarela no meio e o resto do cuscuz por cima.",
+      "Tampe 1 minuto pra a mussarela derreter.",
+      CREATINA,
+    ], 427, 24),
+  receita("cafe-panqueca", "Panqueca de banana com aveia e mel", 1,
+    [i("ovos", 150), i("aveia-flocos", 20), i("banana", 100), i("mel", 10), i("creatina", CREATINA_G)], [
+      "Amasse a banana com um garfo.",
+      "Misture os ovos e a aveia até virar uma massa mole (ou bata no liquidificador).",
+      "Aqueça a frigideira antiaderente, sem óleo, em fogo baixo.",
+      "Faça 3 ou 4 panquecas pequenas e vire cada uma quando a borda firmar.",
+      "Sirva com o mel por cima e uma pitada de canela, se tiver.",
+      CREATINA,
+    ], 422, 24),
   receita("marmita-acem", "Marmita de acém", 1, [i("acem", 200), i("arroz", 50), i("feijao", 50), i("cenoura", 100)], [
     ACEM,
     "Refogue o acém na panela sem óleo, com sal, alho e cebola, até soltar e dourar.",
@@ -472,34 +500,37 @@ const DO_DIA: Receita[] = [
     FEIJAO,
     "Pese cada parte pronta no peso do prato de hoje e monte a marmita.",
   ], 652, 54),
-  receita("marmita-frango", "Marmita de frango", 1, [i("frango", 200), i("arroz", 50), i("feijao", 50), i("cenoura", 100)], [
+  receita("marmita-frango", "Marmita de frango", 1, [i("frango", 215), i("arroz", 50), i("feijao", 50), i("cenoura", 100)], [
     TEMPERE,
     GRELHE,
     "Cozinhe o arroz, o feijão e a cenoura em rodelas.",
     FEIJAO,
     "Pese cada parte pronta no peso do prato de hoje e monte a marmita.",
-  ], 616, 58),
+  ], 633, 61),
   receita("almoco-casa", "Almoço de frango", 1, [...ALMOCO_FRANGO.ingredientes], [...ALMOCO_FRANGO.passos], ALMOCO_FRANGO.kcal, ALMOCO_FRANGO.proteina),
   // Domingo: o almoço de frango, só com a cápsula de vitamina D da semana a mais (OBJETIVO §9). Mesma conta.
   receita("almoco-domingo", "Almoço de domingo", 1,
     [...ALMOCO_FRANGO.ingredientes, i("vitamina-d", 1)],
     [...ALMOCO_FRANGO.passos, "Tome a cápsula de vitamina D no meio do almoço, com água."],
     ALMOCO_FRANGO.kcal, ALMOCO_FRANGO.proteina),
-  receita("pao-banana", "Pão com banana", 1, [i("pao-forma", 50), i("banana", 110)], [
-    "Separe as fatias de pão num saco fechado.",
+  // O lanche no carro (decisão dela, 2026-12-21): troca o pão de forma (50 g, 126 kcal) por flocão (35 g, 123 kcal),
+  // carboidrato equivalente; a proteína do dia cai 2 g e fica dentro do piso.
+  receita("cuscuz-banana", "Cuscuz com banana", 1, [i("flocao", 35), i("banana", 110)], [
+    "Separe o cuscuz do lote no peso do prato de hoje, num pote fechado.",
+    "Ponha o pote na bolsa térmica, junto da marmita e do gelo.",
     "Leve a banana inteira, com casca.",
-  ], 234, 6),
+  ], 231, 4),
   receita("vitamina-whey", "Vitamina de whey", 1, [i("whey", 35), i("aveia-flocos", 20), i("banana", 80)], [
     "Ponha um copo de água gelada no liquidificador.",
     "Junte o whey, a aveia e a banana.",
     "Bata até ficar liso.",
   ], 297, 28),
   receita("lanche-sexta", "Vitamina de whey e wrap de frango", 1,
-    [i("whey", 35), i("aveia-flocos", 20), i("banana", 80), i("tortilha-trigo", 80), i("frango", 150), i("tomate", 80)], [
+    [i("whey", 35), i("aveia-flocos", 20), i("banana", 80), i("tortilha-trigo", 80), i("frango", 170), i("tomate", 80)], [
       "Bata o whey, a aveia e a banana com água gelada.",
       `Recheie as tortilhas com ${FRANGO_CONGELADO}, desfiado, e o tomate em rodelas.`,
       "Enrole bem apertado.",
-    ], 728, 68),
+    ], 751, 72),
   receita("jantar-frango", "Jantar de frango", 1, [i("frango", 160), i("arroz", 40), i("feijao", 40), i("cenoura", 100), i("azeite", 5)], [
     TEMPERE,
     GRELHE_AZEITE,
@@ -650,9 +681,11 @@ const SOBREMESAS: Receita[] = [
 export const RECEITAS_COMIDA: Receita[] = [...DO_DIA, ...PRATOS, ...SOBREMESAS];
 
 // ─── Cardápio ───────────────────────────────────────────────────────────────
-// Semana da Fundação (kcal; proteína): seg e qua 2.154 (159 g); ter e qui 2.162 (152 g); sex 2.042 (152 g) + a noite livre;
-// sábado A 2.149 (157 g); domingo A 2.068 (160 g); sábado B 2.099 a 2.169 (153 a 158 g); domingo B 2.018 a 2.061
-// (151 a 154 g). O teste (tests/perfil/conteudo/comida.test.ts) refaz a conta pelo `totaisDoDia` em 16 semanas.
+// Semana da Fundação (kcal; proteína): seg e qua 2.151 (157 g); ter e qui 2.176 (153 g); sex 2.062 (154 g) + a noite livre;
+// (folga de 3 g no piso desde a revisão do lote 4: o frango da marmita de ter/qui e o do wrap de sexta subiram; o teste
+// tests/perfil/lista.test.ts recalcula os dias pelos ingredientes, não pelos números digitados)
+// sábado A 2.148 (157 g); domingo A 2.062 (160 g); sábado B 2.102 a 2.172 (151 a 156 g); domingo B 2.012 a 2.055
+// (151 a 154 g). Café de fim de semana caprichado (panqueca no domingo, cuscuz recheado no sábado). O teste (tests/perfil/conteudo/comida.test.ts) refaz a conta pelo `totaisDoDia` em 16 semanas.
 // Rodízio: o prato do sábado e a sobremesa andam juntos (mesmo índice), então a ordem casa o prato de mais proteína
 // com a sobremesa de menos.
 
@@ -666,14 +699,15 @@ const B = { fimDeSemana: "B" as const };
 const CASAL = { porcoesCasal: 1 };
 
 const BASE: Refeicao[] = [
-  r("cafe", "cafe", [0, 1, 2, 3, 4, 5], "cafe-cuscuz"),
-  r("cafe-sabado-a", "cafe", [6], "cafe-cuscuz", A),
+  r("cafe", "cafe", UTIL, "cafe-cuscuz"),
+  r("cafe-domingo", "cafe", [0], "cafe-panqueca"),
+  r("cafe-sabado-a", "cafe", [6], "cafe-cuscuz-queijo", A),
   r("cafe-sabado-b", "cafe", [6], "cafe-frango", B),
   r("almoco-acem", "almoco", [1, 3, 5], "marmita-acem"),
   r("almoco-frango", "almoco", [2, 4], "marmita-frango"),
   r("almoco-casa", "almoco", [6], "almoco-casa"),
   r("almoco-domingo", "almoco", [0], "almoco-domingo"),
-  r("lanche-pre", "lanche", UTIL, "pao-banana"),
+  r("lanche-pre", "lanche", UTIL, "cuscuz-banana"),
   r("lanche", "lanche", [0, 1, 2, 3, 4], "vitamina-whey"),
   r("lanche-sexta", "lanche", [5], "lanche-sexta"),
   r("lanche-mesa", "lanche", [6], "lanche-mesa", A),
@@ -706,4 +740,5 @@ export const COMIDA = {
   produtos: PRODUTOS_COMIDA,
   receitas: RECEITAS_COMIDA,
   cardapios: CARDAPIOS_COMIDA,
+  trocas: TROCAS_COMIDA, // as listas de troca (lote 5): conteudo/trocas.ts
 } satisfies Fatia;

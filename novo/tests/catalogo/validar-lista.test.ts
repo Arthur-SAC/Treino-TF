@@ -280,6 +280,34 @@ describe("validarLista: campos da Task 6b", () => {
     expect(e).toEqual(['Produto "lentilha": nivelMin em produto usado em receita']);
   });
 
+  it("depoisDe: id que não existe ou o próprio produto dão erro; um produto que existe é válido", () => {
+    expect(erros((c) => (locao(c).depoisDe = ["sumiu"]))).toContain('Produto "locao": depoisDe "sumiu" não existe');
+    expect(erros((c) => (locao(c).depoisDe = ["locao"]))).toContain('Produto "locao": depoisDe "locao" é ele mesmo');
+    expect(erros((c) => (c.produtos[0].depoisDe = ["locao"]))).toEqual([]);
+  });
+
+  const creme = { id: "creme", nome: "Creme", lugar: "farmacia" as const, precoRef: 10, unidade: "pote", atributo: "ritmo" };
+  it("depoisDe em ciclo dá erro (a fila nunca andaria)", () => {
+    const e = erros((c) => {
+      c.produtos.push({ ...creme, depoisDe: ["locao"] });
+      locao(c).depoisDe = ["creme"];
+    });
+    expect(e).toContain('Produto "locao": depoisDe forma ciclo');
+    expect(e).toContain('Produto "creme": depoisDe forma ciclo');
+    // em cadeia, sem fechar, é válido
+    expect(erros((c) => (c.produtos.push({ ...creme, depoisDe: ["locao"] }), (c.produtos[0].depoisDe = ["creme"])))).toEqual([]);
+  });
+
+  it("depoisDe apontando pra produto que nunca entra na compra (atributo fora de todas as fases) dá erro", () => {
+    const e = erros((c) => {
+      c.atributos.push({ id: "jogo", nome: "Jogo", cor: "ardosia", niveis: [{ numero: 1, nome: "Partida", criterios: [] }] });
+      c.areas[0].atributos.push("jogo");
+      c.produtos.push({ ...creme, id: "dado", nome: "Dado", atributo: "jogo" });
+      locao(c).depoisDe = ["dado"];
+    });
+    expect(e).toContain('Produto "locao": depoisDe "dado" nunca entra na compra');
+  });
+
   it("atributo de um nível só não aceita nivelMin nenhum", () => {
     expect(erros((c) => (locao(c).nivelMin = 2))).toContain('Produto "locao": nivelMin inválido (2)');
   });

@@ -6,11 +6,14 @@ import { PERFIL } from "@perfil";
 import { CATALOGO } from "../../catalogo";
 import { quantidadeEmDoses } from "../../catalogo/quantidade";
 import type { Id, Lugar } from "../../catalogo/tipos";
-import { desmarcarComprado, gastoCuidadoNoMes, marcarComprado, ultimasCompras, useCompradosDaSemana, valorComprado } from "../../dados/compras";
-import { useNiveisAtuais } from "../../dados/contexto";
+import {
+  desmarcarComprado, gastoCuidadoNoMes, marcarComprado, marcarPulado, primeirasCompras, ultimasCompras, useCompradosDaSemana, usePuladosDaSemana,
+  valorComprado,
+} from "../../dados/compras";
+import { useNiveisAceitos } from "../../dados/niveis";
 import { useAncoraFimDeSemana } from "../../dados/fim-de-semana";
 import { useOtimista } from "../../dados/otimista";
-import { agruparPorAtributo, comprasDaSemana, porcoesDaOrigem, resumoCompras, type ItemCompra } from "../../lista/compras";
+import { agruparPorAtributo, comprasDaSemana, daVerbaSeparada, porcoesDaOrigem, resumoCompras, seguramFila, type ItemCompra, type Verba } from "../../lista/compras";
 import { mesDaSemana, rotuloDaSemana, semanaDasCompras } from "../../lista/semana";
 import { varianteFimDeSemana } from "../../rotina/fim-de-semana";
 import { useDia } from "../../rotina/useDia";
@@ -37,18 +40,28 @@ const ehLugar = (v: string | null): v is Lugar => LUGARES.some((l) => l.id === v
 
 // Rodapé fixo logo acima da barra de abas (4rem), no degrau 45 da escada (o da barra de descanso, que nunca
 // aparece na Lista): abaixo da curta (55), da folha (60) e do toast (65), que o cobre pelos 5 s dele.
-// O fim da lista reserva a altura do rodapé (até 6rem, com o texto da verba quebrando em duas linhas) mais
-// a folga do toast (`RESERVA_TOAST`, pb-14 = 3,5rem): o último check nunca fica sob nenhum dos dois.
+// O fim da lista reserva a altura do rodapé (até 6rem, com o texto da verba quebrando em duas linhas; 8rem com a
+// linha da verba separada) mais a folga do toast (`RESERVA_TOAST`, pb-14 = 3,5rem): o último check nunca fica sob
+// nenhum dos dois.
 export const RESERVA_RODAPE_COMPRAS = "pb-[calc(3.5rem+6rem)]";
+export const RESERVA_RODAPE_COMPRAS_DUAS_VERBAS = "pb-[calc(3.5rem+8rem)]";
+const RESERVA_RODAPE = PERFIL.metas.verbaSeparada ? RESERVA_RODAPE_COMPRAS_DUAS_VERBAS : RESERVA_RODAPE_COMPRAS;
 const POSICAO_RODAPE = "bottom-[calc(env(safe-area-inset-bottom)+4rem)]";
 
 const PRODUTO = new Map(CATALOGO.produtos.map((p) => [p.id, p]));
 const RECEITA = new Map(CATALOGO.receitas.map((r) => [r.id, r]));
 const ATRIBUTO = new Map(CATALOGO.atributos.map((a) => [a.id, a]));
-/** Cuidado = produto do catálogo fora do atributo de comida. Produto que saiu do catálogo não conta na verba. */
+/**
+ * Cuidado = produto do catálogo fora do atributo de comida e fora da verba separada (se houver). Produto que saiu do
+ * catálogo não conta em verba nenhuma.
+ */
 const ehCuidado = (produto: Id) => {
   const p = PRODUTO.get(produto);
-  return p !== undefined && p.atributo !== PERFIL.atributoComida;
+  return p !== undefined && p.atributo !== PERFIL.atributoComida && !daVerbaSeparada(p.atributo);
+};
+const ehDaSeparada = (produto: Id) => {
+  const p = PRODUTO.get(produto);
+  return p !== undefined && daVerbaSeparada(p.atributo);
 };
 
 // Espaço inquebrável entre número e unidade: "R$ 201" e "680 g" nunca se partem no fim da linha.
@@ -71,9 +84,18 @@ function itemForaDaLista(produto: Id): ItemCompra | null {
   };
 }
 
-interface PropsLinha { item: ItemCompra; fora: boolean; comprado: boolean; onMarcar: (feito: boolean) => void }
+/** Quem segura a fila de compra de alguém (`Produto.depoisDe`): só esses têm o "Não quero". */
+const SEGURAM_FILA = seguramFila(CATALOGO);
 
-function Linha({ item, fora, comprado, onMarcar }: PropsLinha) {
+interface PropsLinha {
+  item: ItemCompra; fora: boolean; comprado: boolean; onMarcar: (feito: boolean) => void;
+  /** Pulado nesta semana ("Não quero"): a linha diz "pulado" no lugar da quantidade. */
+  pulado: boolean;
+  /** Mostra o "Não quero" (produto que segura a fila e ainda não foi marcado). */
+  onPular?: () => void;
+}
+
+function Linha({ item, fora, comprado, onMarcar, pulado, onPular }: PropsLinha) {
   const [aberta, setAberta] = useState(false);
   const nome = PRODUTO.get(item.produto)?.nome ?? item.produto;
   const texto = (
@@ -89,7 +111,9 @@ function Linha({ item, fora, comprado, onMarcar }: PropsLinha) {
       <span
         className={`block break-words text-sm text-texto-secundario transition-opacity duration-150 motion-reduce:transition-none ${comprado ? "opacity-60" : ""}`}
       >
-        {fora ? (
+        {pulado ? (
+          "pulado: não entra na verba"
+        ) : fora ? (
           "fora da lista desta semana"
         ) : (
           <>
@@ -126,6 +150,16 @@ function Linha({ item, fora, comprado, onMarcar }: PropsLinha) {
           </button>
         ) : (
           <div className="flex min-h-toque min-w-0 flex-1 items-center">{texto}</div>
+        )}
+        {onPular && (
+          <button
+            type="button"
+            aria-label={`Não quero: ${nome}`}
+            onClick={onPular}
+            className={`${PRESSIONA} min-h-toque shrink-0 px-2 text-sm font-semibold text-texto-secundario underline`}
+          >
+            Não quero
+          </button>
         )}
       </div>
       {aberta && (
@@ -212,10 +246,15 @@ export function Compras() {
   const ancora = useAncoraFimDeSemana();
   const banco = useCompradosDaSemana(semana);
   const ultima = useLiveQuery(() => ultimasCompras(), []);
+  // A fila de compra conta a primeira compra (ou pulo) de cada produto: a reposição não trava a fila de novo.
+  const primeira = useLiveQuery(() => primeirasCompras(), []);
+  const pulados = usePuladosDaSemana(semana);
   // O nível atual de cada atributo: produto acima do nível não entra (e entra sozinho quando ela sobe).
-  const niveis = useNiveisAtuais(hoje);
+  const niveis = useNiveisAceitos(hoje);
   const mes = mesDaSemana(semana);
   const gasto = useLiveQuery(() => gastoCuidadoNoMes(mes, ehCuidado), [mes]);
+  // A verba separada usa a mesma soma, com o filtro dela (0 quando o perfil não tem).
+  const gastoSeparada = useLiveQuery(() => (PERFIL.metas.verbaSeparada ? gastoCuidadoNoMes(mes, ehDaSeparada) : Promise.resolve(0)), [mes]);
   const { avisar } = useDesfazer();
 
   // O valor de quem saiu da lista e foi desmarcado, lido antes de apagar: o "Desfazer" regrava igual.
@@ -223,10 +262,10 @@ export function Compras() {
 
   const derivados = useMemo(
     () =>
-      fase === undefined || ancora === undefined || ultima === undefined || niveis === undefined
+      fase === undefined || ancora === undefined || ultima === undefined || primeira === undefined || niveis === undefined
         ? undefined
-        : comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima, niveis }),
-    [fase, ancora, ultima, semana, niveis],
+        : comprasDaSemana(CATALOGO, fase, semana, { ancora, ultimaCompra: ultima, primeiraCompra: primeira, niveis }),
+    [fase, ancora, ultima, primeira, semana, niveis],
   );
   // O valor gravado é o da linha no momento do check.
   const valorDe = useMemo(() => new Map((derivados ?? []).map((i) => [i.produto, i.valor])), [derivados]);
@@ -281,13 +320,23 @@ export function Compras() {
     if (feito) avisar(`${nome}: comprado`, () => alternar(item.produto, false, falhou));
   }
 
+  /** "Não quero": grava o pulo (conta pra fila, sai da verba); o "Desfazer" e o check apagam o registro. */
+  function aoPular(item: ItemCompra) {
+    const nome = PRODUTO.get(item.produto)?.nome ?? item.produto;
+    const falhou = () => avisar(AVISO_FALHA_AO_SALVAR);
+    marcarPulado(item.produto, semana).then(
+      () => avisar(`${nome}: pulado`, () => void desmarcarComprado(item.produto, semana).catch(falhou)),
+      falhou,
+    );
+  }
+
   const idPainel = useId();
-  const resumo = itens && marcadas && gasto !== undefined ? resumoCompras(itens, marcadas, gasto) : undefined;
+  const resumo = itens && marcadas && gasto !== undefined && gastoSeparada !== undefined ? resumoCompras(itens, marcadas, gasto, { gastoSeparadaNoMes: gastoSeparada, niveis }) : undefined;
   const grupos = itens && fase !== undefined && lugar ? agruparPorAtributo(CATALOGO, fase, itens, lugar) : undefined;
   const variante = ancora ? varianteFimDeSemana(semana, ancora) : undefined;
 
   return (
-    <section className={`space-y-3 pt-2 ${resumo ? RESERVA_RODAPE_COMPRAS : RESERVA_TOAST}`}>
+    <section className={`space-y-3 pt-2 ${resumo ? RESERVA_RODAPE : RESERVA_TOAST}`}>
       <Voltar para="/lista" rotulo="Lista" />
       <header>
         <h1 className="font-titulo text-3xl leading-tight">Compras</h1>
@@ -320,6 +369,8 @@ export function Compras() {
                         fora={lista?.fora.has(i.produto) ?? false}
                         comprado={marcadas?.has(i.produto) ?? false}
                         onMarcar={(f) => aoMarcar(i, f)}
+                        pulado={pulados?.has(i.produto) ?? false}
+                        onPular={SEGURAM_FILA.has(i.produto) && !(marcadas?.has(i.produto) ?? true) ? () => aoPular(i) : undefined}
                       />
                     ))}
                   </ul>
@@ -344,13 +395,20 @@ export function Compras() {
               Na semana <strong className="whitespace-nowrap tabular-nums">{reais(resumo.faltaTotal)}</strong>
             </p>
           </div>
-          {/* Só cuidado conta na verba; comida nunca entra nesta linha. */}
-          <p data-verba className="text-xs leading-snug text-texto-secundario">
-            {`${PERFIL.textos.verba}: ${reais(resumo.verba.faltaCuidado)} faltam · ${reais(resumo.verba.livre)} livres de ${reais(resumo.verba.limite)} no mês. `}
-            {resumo.verba.passa > 0 ? `Passa ${reais(resumo.verba.passa)} da verba.` : "Cabe na verba do mês."}
-          </p>
+          {/* Só cuidado conta na verba; comida nunca entra nesta linha. A verba separada tem a linha dela. */}
+          <LinhaVerba rotulo={PERFIL.textos.verba} verba={resumo.verba} />
+          {resumo.verbaSeparada && <LinhaVerba rotulo={PERFIL.textos.verbaSeparada ?? ""} verba={resumo.verbaSeparada} />}
         </div>
       )}
     </section>
+  );
+}
+
+function LinhaVerba({ rotulo, verba }: { rotulo: string; verba: Verba }) {
+  return (
+    <p data-verba className="text-xs leading-snug text-texto-secundario">
+      {`${rotulo}: ${reais(verba.faltaCuidado)} faltam · ${reais(verba.livre)} livres de ${reais(verba.limite)} no mês. `}
+      {verba.passa > 0 ? `Passa ${reais(verba.passa)} da verba.` : "Cabe na verba do mês."}
+    </p>
   );
 }

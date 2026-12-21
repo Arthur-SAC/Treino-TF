@@ -7,7 +7,7 @@ import { expoe } from "./discricao";
 import { DESENHOS_ATRIBUTO } from "./icones";
 import { MARCA } from "./marca";
 import { contrariaObjetivo } from "./objetivo/evitar";
-import { CADENCIA, PARTIDA, PAUSA_TRABALHO, PERDA_KG_SEMANA, SONO_RAMPA, VERBA_CUIDADO_MES, VOZ_HZ } from "./objetivo/metas";
+import { CADENCIA, KCAL_DIA_POR_FASE, NIVEL_AGORA_NAO_DIAS, PROTEINA_G, PARTIDA, PAUSA_TRABALHO, PERDA_KG_SEMANA, SONO_RAMPA, VERBA_CUIDADO_MES, VERBA_CUIDADO_POR_NIVEL_PELE, VERBA_ESTILO_MES, VOZ_HZ } from "./objetivo/metas";
 import { ORDEM_POSICOES } from "./conteudo/trabalho";
 import {
   ACADEMIA_PADRAO, ACADEMIAS, ACADEMIAS_RENOMEADAS, ATRIBUTO_COMIDA, FASE_DA_GRANDE, FASE_INICIAL, GRUPOS, MEDIDA_PESO_CORPORAL, MEDIDAS, NOMES_ACADEMIA,
@@ -35,17 +35,21 @@ const LEMBRETES: NonNullable<Perfil["lembretes"]> = {
     porTipo: {
       manha: { ligado: true, hora: "06:00" }, // mobilidade antes do trabalho; só seg–sex (diasPorTipo)
       pausa: { ligado: true, intervaloMin: PAUSA_TRABALHO.intervaloMin }, // levantar a cada pausa no expediente
-      treino: { ligado: true, hora: "16:15" }, // seg–qui; sexta em horaPorDia
+      // seg–qui: depois do lanche no carro (16:00) e da voz no carro parado (até 10 min, VOZ_MIN_DIA); sexta em horaPorDia
+      // (sem voz: lanche 13:45, treino 14:15). Revisão do lote 4, 2026-12-21: antes 16:15, no meio da voz.
+      treino: { ligado: true, hora: "16:25" },
       pc: { ligado: true },
       ler: { ligado: true },
       medir: { ligado: true, hora: "06:05" }, // em jejum, antes do café
       beber: { ligado: true, intervaloMin: 60 }, // de hora em hora na janela da água
-      lanchar: { ligado: true, hora: "15:40" }, // antes de sair do trabalho (16:00) pro treino; sexta em horaPorDia
+      // no carro, na saída do trabalho (16:00), antes da voz e do treino (decisão dela, 2026-12-21: nunca no expediente,
+      // ela tem vergonha de comer lá); sexta em horaPorDia
+      lanchar: { ligado: true, hora: "16:00" },
     },
   },
   itens: { manha: "mobilidade-quadril", pausa: "como-sentar", pc: "pc-desligado", ler: "leitura", beber: "agua-do-dia", lanchar: "lanche-pre" },
   pausa: { inicio: PAUSA_TRABALHO.inicio, fim: "16:00", fimPorDia: { 0: "18:00", 5: "13:00", 6: "18:00" } }, // sexta termina mais cedo; sáb/dom só a água
-  horaPorDia: { treino: { 5: "14:15" }, lanchar: { 5: "13:45" } }, // sexta: saída às 13:00, treino às 14:30
+  horaPorDia: { treino: { 5: "14:15" }, lanchar: { 5: "13:45" } }, // sexta: saída às 13:00, lanche no carro uns 45 min antes do treino das 14:30
   diasPorTipo: { manha: [1, 2, 3, 4, 5] },
   beberNaPausa: true,
 };
@@ -65,7 +69,8 @@ export const PERFIL: Perfil = {
   icones: DESENHOS_ATRIBUTO,
   textos: {
     chegouLa: "Você chegou lá", // título da comemoração grande
-    verba: "Cuidado e estilo", // rótulo da verba da Compras
+    verba: "Cuidado", // rótulo da verba de cuidado da Compras (pele, cabelo, pelos)
+    verbaSeparada: "Estilo", // rótulo da verba própria do estilo (decisão dela, 2026-12-21)
     revisarAoChegar: "Revisar com o seu corpo de agora", // aviso das fases depois da TH (decisão dela, 2026-12-17)
     praVoces: "Pra vocês duas", // título da seção de praVoces das instruções
   },
@@ -76,7 +81,14 @@ export const PERFIL: Perfil = {
   // As 7 posições da vez (Task 11): trocam no começo da pausa e a cada pausa, a mesma conta do lembrete.
   posicoes: { ordem: ORDEM_POSICOES, inicioMin: minutosDoDia(PAUSA_TRABALHO.inicio), intervaloMin: PAUSA_TRABALHO.intervaloMin },
   instrucoesDeTela: { naoPerturbe: "i-nao-perturbe" }, // o guia do Não perturbe em /ajustes (conteudo/ajustes.ts)
-  metas: { cadencia: CADENCIA, perdaKgSemana: PERDA_KG_SEMANA, verbaCuidadoMes: VERBA_CUIDADO_MES, sonoRampa: SONO_RAMPA, vozHz: VOZ_HZ },
+  metas: { cadencia: CADENCIA, perdaKgSemana: PERDA_KG_SEMANA, verbaCuidadoMes: VERBA_CUIDADO_MES,
+    // A verba de cuidado sobe com o nível da Pele (N2: 250) e o estilo tem a dele (decisão dela, 2026-12-21).
+    verbaCuidadoPorNivel: { atributo: "pele", degraus: [{ nivelMin: 2, limite: VERBA_CUIDADO_POR_NIVEL_PELE[1] }] },
+    verbaSeparada: { limite: VERBA_ESTILO_MES, atributos: ["estilo"] },
+    sonoRampa: SONO_RAMPA, vozHz: VOZ_HZ,
+    // Lote 5: nenhuma troca da lista de troca tira o dia do piso de proteína nem passa do teto de kcal da fase.
+    trocas: { proteinaMin: PROTEINA_G[0], kcalMax: Object.fromEntries(Object.entries(KCAL_DIA_POR_FASE).map(([f, [, teto]]) => [f, teto])) },
+    nivelAgoraNaoDias: NIVEL_AGORA_NAO_DIAS }, // subir de nível: avisa, ela aceita; "Agora não" espera 7 dias
   medir: {
     fotos: { instrucao: "i-medir-fotos", figura: desenhoFotos(), lado: "esquerdo" },
     fita: { instrucao: "i-medir-fita", figura: desenhoFita() },

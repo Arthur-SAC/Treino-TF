@@ -12,11 +12,22 @@ export interface Comprado {
   semana: string; // "AAAA-Www"
   em: string; // AAAA-MM-DD do toque
   valor: number; // R$ pago (o da lista no momento do check)
+  /**
+   * "Não quero" (fila de compra): o produto foi pulado nesta semana, com valor 0. Conta como comprado pra fila
+   * (`Produto.depoisDe`, pela `primeirasCompras`), mas não pra reposição (`ultimasCompras` ignora): na semana seguinte
+   * ele volta à lista como ainda não comprado. Desmarcar apaga o registro e volta a travar a fila.
+   */
+  pulado?: true;
 }
 
 /** Marcar de novo na mesma semana substitui (um registro por produto e semana). */
 export async function marcarComprado(produto: Id, semana: string, valor: number): Promise<void> {
   await db.comprados.put({ id: `${produto}@${semana}`, produto, semana, em: hojeISO(), valor });
+}
+
+/** Pular o produto na semana ("Não quero"): grava valor 0 e `pulado`. Desfaz com `desmarcarComprado`. */
+export async function marcarPulado(produto: Id, semana: string): Promise<void> {
+  await db.comprados.put({ id: `${produto}@${semana}`, produto, semana, em: hojeISO(), valor: 0, pulado: true });
 }
 
 /** O valor gravado no check (pra o "Desfazer" regravar igual); `undefined` se não está marcado. */
@@ -28,10 +39,24 @@ export async function desmarcarComprado(produto: Id, semana: string): Promise<vo
   await db.comprados.delete(`${produto}@${semana}`);
 }
 
-/** A semana mais recente em que cada produto foi comprado ("AAAA-Www" ordena como texto). */
+/**
+ * A semana mais recente em que cada produto foi comprado ("AAAA-Www" ordena como texto). O pulado ("Não quero") não
+ * conta: ele não comprou nada, e contar faria a reposição (`duraDias`) esconder o produto como se tivesse (o perfume
+ * de dia sumia por 4 meses). Pra fila, o pulado vale pela `primeirasCompras`.
+ */
 export async function ultimasCompras(): Promise<Record<Id, string>> {
   const r: Record<Id, string> = {};
-  for (const c of await db.comprados.toArray()) if (!r[c.produto] || c.semana > r[c.produto]) r[c.produto] = c.semana;
+  for (const c of await db.comprados.toArray()) if (!c.pulado && (!r[c.produto] || c.semana > r[c.produto])) r[c.produto] = c.semana;
+  return r;
+}
+
+/**
+ * A semana mais antiga em que cada produto foi comprado (ou pulado). A fila de compra usa esta: a reposição de um
+ * produto que segura a fila não trava de novo quem vem depois.
+ */
+export async function primeirasCompras(): Promise<Record<Id, string>> {
+  const r: Record<Id, string> = {};
+  for (const c of await db.comprados.toArray()) if (!r[c.produto] || c.semana < r[c.produto]) r[c.produto] = c.semana;
   return r;
 }
 
@@ -64,4 +89,13 @@ export function useCompradosDaSemana(semana: string): ReadonlySet<Id> | undefine
     return conjunto;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chave]);
+}
+
+/** Produtos pulados ("Não quero") na semana, ou `undefined` enquanto carrega. */
+export function usePuladosDaSemana(semana: string): ReadonlySet<Id> | undefined {
+  const r = useLiveQuery(
+    async () => ({ semana, ids: (await db.comprados.where("semana").equals(semana).toArray()).filter((c) => c.pulado).map((c) => c.produto).sort() }),
+    [semana],
+  );
+  return useMemo(() => (r && r.semana === semana ? new Set<Id>(r.ids) : undefined), [r, semana]);
 }

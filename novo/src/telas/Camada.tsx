@@ -1,7 +1,7 @@
 import { motion } from "motion/react";
 import { Link, useLocation, useNavigationType, useParams } from "react-router-dom";
 import { CATALOGO } from "../catalogo";
-import { useNiveisAtuais } from "../dados/contexto";
+import { useNiveisAceitos } from "../dados/niveis";
 import { useAncoraFimDeSemana } from "../dados/fim-de-semana";
 import { areaDaSecao } from "../lista/areas";
 import { acimaQueExiste, camada, type Entrada } from "../lista/camadas";
@@ -16,6 +16,7 @@ import { Mural } from "./lista/Mural";
 import { Produto } from "./lista/Produto";
 import { Receita } from "./lista/Receita";
 import { TreinoDoDia } from "./lista/TreinoDoDia";
+import { ListaDeTroca } from "./lista/Trocas";
 import { estadoDeOrigem, Voltar } from "./lista/Voltar";
 
 // As camadas da Lista (/lista/*): o caminho escolhe a camada, e o "‹" sobe um nível (telas/lista/Voltar.tsx).
@@ -92,7 +93,7 @@ export function TelaCamada() {
   // da casca restaura a rolagem nesse quadro); no cardápio, voltar e título saem já, e o conteúdo espera a âncora
   // (o sábado nunca mostra a variante errada). A lista de produtos não espera o nível dos atributos: sai no 1º quadro,
   // com a linha do "A partir do nível N" reservada no produto de nível mínimo até o nível chegar.
-  const niveis = useNiveisAtuais(hoje, listaComNivel(caminho));
+  const niveis = useNiveisAceitos(hoje, listaComNivel(caminho));
   const esperando = ancora === undefined && caminho[2] === "cardapio";
   const k = camada(CATALOGO, caminho, semana, ancora ?? ANCORA_PADRAO, niveis);
   if (!k) {
@@ -130,6 +131,7 @@ export function TelaCamada() {
       {!esperando && k.tipo === "receita" && <Receita receita={k.receita} />}
       {!esperando && k.tipo === "produto" && <Produto produto={k.produto} usadoEm={k.usadoEm} rotaReceita={rotaReceita} />}
       {!esperando && k.tipo === "mural" && <Mural mural={k.mural} />}
+      {!esperando && k.tipo === "trocas" && <ListaDeTroca grupo={k.grupo} />}
     </motion.section>
   );
 }

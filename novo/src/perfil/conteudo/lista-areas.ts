@@ -5,7 +5,7 @@ import type { Area, Mural } from "@/catalogo/tipos";
 
 export const AREAS: Area[] = [
   { id: "treino", nome: "Treino", resumo: "fases · rotina · exercícios", cor: "floresta", atributos: ["inferior", "cintura"], secoes: ["treino", "guias"] }, // guias: o joelho na parede (Task 4)
-  { id: "comida", nome: "Comida", resumo: "cardápio · receitas", cor: "tijolo", atributos: ["comida"], secoes: ["cardapio", "receitas", "produtos"] },
+  { id: "comida", nome: "Comida", resumo: "cardápio · receitas · trocas", cor: "tijolo", atributos: ["comida"], secoes: ["cardapio", "receitas", "trocas", "produtos"] },
   // Pelos mora na Pele (Task 9): o aparador aparece nos produtos (a lâmina de reposição fica só no texto dele), e os
   // guias de foliculite e laser nos guias.
   { id: "pele", nome: "Pele", resumo: "rotina · pelos · produtos", cor: "petroleo", atributos: ["pele", "pelos"], secoes: ["rotina", "produtos", "guias"] },
@@ -13,7 +13,8 @@ export const AREAS: Area[] = [
     id: "cabelo", nome: "Cabelo", resumo: "rotina · mural", cor: "berinjela", atributos: ["cabelo"],
     secoes: ["rotina", "produtos", "guias", "mural"], murais: ["mural-cabelo"],
   },
-  // Task 10: a peça da semana, os guias (3 testes, paleta, degraus, tamanho), as peças da verba e o mural de cores.
+  // Task 10 (+ correção de 2026-12-21): a peça da semana, os guias (teste da janela, paleta, termômetro, degraus, tamanho),
+  // as peças da verba do estilo e o mural de cores.
   {
     id: "estilo", nome: "Estilo", resumo: "cores · peças · mural", cor: "cobre", atributos: ["estilo"],
     secoes: ["rotina", "guias", "produtos", "mural"], murais: ["mural-cores"],
@@ -28,11 +29,12 @@ export const AREAS: Area[] = [
   // Hábitos: o sono (Task 14: PC desligado, luz apagada e os guias da rampa e do quarto), a leitura (Task 15) e o RPG
   // (Task 17: o preparo, a mesa do sábado A e os guias das mesas e do sistema próprio).
   { id: "habitos", nome: "Hábitos", resumo: "sono · leitura · RPG", cor: "marinho", atributos: ["sono", "leitura", "rpg"], secoes: ["rotina", "guias"] },
-  // Planos (rodada 1 das Tasks 15–19): caminho curto pro desenho, o conteúdo e as finanças (Plano das contas e Reserva).
-  { id: "planos", nome: "Planos", resumo: "desenho · conteúdo · contas", cor: "cobre", atributos: ["desenho", "conteudo", "financas"], secoes: ["rotina", "guias"] },
+  // Planos (rodada 1 das Tasks 15–19): caminho curto pro desenho, o conteúdo e as finanças (Plano das contas, as reservas
+  // e o plano de morar junto).
+  { id: "planos", nome: "Planos", resumo: "arte e jogos · conteúdo · contas", cor: "cobre", atributos: ["desenho", "conteudo", "financas"], secoes: ["rotina", "guias"] },
 ];
 
-// As cores que funcionam em qualquer resultado dos 3 testes (objetivo §6). Rosa nunca.
+// A base da paleta: as cores que funcionam em qualquer resultado do teste da janela (objetivo §6). Rosa nunca.
 const cor = (id: string, titulo: string, hex: string, nota: string) => ({ id: `cor-${id}`, titulo, cores: [hex], nota });
 
 export const MURAIS: Mural[] = [

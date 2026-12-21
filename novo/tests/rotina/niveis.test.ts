@@ -3,8 +3,8 @@ import type { Atributo, Catalogo, Criterio, Fase, RegraCalculada } from "@/catal
 import { PERFIL } from "@perfil";
 import { semanaISO, somarDias } from "@/rotina/data";
 import {
-  criterioCumprido, faseSeguinte, linhaMeta, melhorKg, nivelAtual, progressoCriterio, progressoFase,
-  type ContextoAvaliacao,
+  criterioCumprido, faseSeguinte, linhaMeta, melhorKg, nivelAtual, nivelPraVoltar, nivelPronto, ofertaDeNivel, progressoCriterio, progressoFase,
+  silenciadoAte, type ContextoAvaliacao,
 } from "@/rotina/niveis";
 
 const HOJE = "2026-12-16"; // quarta
@@ -203,6 +203,78 @@ describe("nivelAtual", () => {
     const a = atributo();
     expect(nivelAtual(a, ctx({ medidas: { "volta-cintura": 89 } }))).toBe(3);
     expect(nivelAtual(a, ctx({ medidas: { "volta-cintura": 94 } }))).toBe(1);
+  });
+});
+
+describe("nível aceito: aviso, aceite e \"Agora não\" (decisão dela, 2026-12-21)", () => {
+  const DIAS = PERFIL.metas.nivelAgoraNaoDias;
+  const em89 = ctx({ medidas: { "volta-cintura": 89 } }); // critérios do 2 e do 3 cumpridos
+
+  it("o número da espera vem do perfil (o exemplo usa outro, pra não esconder um 7 escrito no motor)", () => {
+    expect(DIAS).not.toBe(7);
+  });
+
+  it("nivelPronto: só o próximo depois do aceito (um por vez), e nada se o disponível não passa do aceito", () => {
+    const a = atributo();
+    expect(nivelPronto(a, ctx(), 1)).toBeNull();
+    expect(nivelPronto(a, em89, 1)).toBe(2);
+    expect(nivelPronto(a, em89, 2)).toBe(3);
+    expect(nivelPronto(a, em89, 3)).toBeNull();
+    // o critério regrediu: o aceito não desce e nada é oferecido
+    expect(nivelPronto(a, ctx({ medidas: { "volta-cintura": 94 } }), 3)).toBeNull();
+  });
+
+  it("silenciadoAte: o \"Agora não\" vale por N dias contando o dia do toque; data futura não silencia", () => {
+    expect(silenciadoAte(undefined, HOJE, DIAS)).toBe(false);
+    expect(silenciadoAte(HOJE, HOJE, DIAS)).toBe(true);
+    expect(silenciadoAte(somarDias(HOJE, -(DIAS - 1)), HOJE, DIAS)).toBe(true);
+    expect(silenciadoAte(somarDias(HOJE, -DIAS), HOJE, DIAS)).toBe(false);
+    expect(silenciadoAte(somarDias(HOJE, 3), HOJE, DIAS)).toBe(false);
+  });
+
+  it("ofertaDeNivel: disponível > aceito mostra o aviso; aceito em dia não mostra", () => {
+    const a = atributo();
+    expect(ofertaDeNivel([a], em89, { aceitos: {}, agoraNao: {}, manter: {} })).toEqual({ atributo: a, nivel: 2, tipo: "subir" });
+    expect(ofertaDeNivel([a], em89, { aceitos: { medida: 2 }, agoraNao: {}, manter: {} })).toEqual({ atributo: a, nivel: 3, tipo: "subir" });
+    expect(ofertaDeNivel([a], em89, { aceitos: { medida: 3 }, agoraNao: {}, manter: {} })).toBeNull();
+    expect(ofertaDeNivel([a], ctx(), { aceitos: {}, agoraNao: {}, manter: {} })).toBeNull();
+  });
+
+  it("ofertaDeNivel: \"Agora não\" silencia o atributo pelos dias do perfil e volta a perguntar depois; o outro segue", () => {
+    const a = atributo();
+    const b = { ...atributo(), id: "outra", nome: "Outra" };
+    const ontem = somarDias(HOJE, -1);
+    expect(ofertaDeNivel([a, b], em89, { aceitos: {}, agoraNao: { medida: ontem }, manter: {} })).toEqual({ atributo: b, nivel: 2, tipo: "subir" });
+    expect(ofertaDeNivel([a], em89, { aceitos: {}, agoraNao: { medida: ontem }, manter: {} })).toBeNull();
+    const depois = ctx({ hoje: somarDias(ontem, DIAS), medidas: { "volta-cintura": 89 } });
+    expect(ofertaDeNivel([a], depois, { aceitos: {}, agoraNao: { medida: ontem }, manter: {} })).toEqual({ atributo: a, nivel: 2, tipo: "subir" });
+  });
+});
+
+describe("critério que deixou de valer depois do aceite: pergunta se quer voltar (decisão dela, 2026-12-21)", () => {
+  const DIAS = PERFIL.metas.nivelAgoraNaoDias;
+  const sem = (aceitos: Record<string, number>, manter: Record<string, string> = {}) => ({ aceitos, agoraNao: {}, manter });
+
+  it("nivelPraVoltar: só um abaixo do aceito, e só com o disponível abaixo dele; o 1 nunca volta", () => {
+    const a = atributo();
+    expect(nivelPraVoltar(a, ctx({ medidas: { "volta-cintura": 91 } }), 3)).toBe(2); // disponível 2 < 3
+    expect(nivelPraVoltar(a, ctx(), 3)).toBe(2); // disponível 1: um de cada vez
+    expect(nivelPraVoltar(a, ctx({ medidas: { "volta-cintura": 89 } }), 3)).toBeNull();
+    expect(nivelPraVoltar(a, ctx(), 1)).toBeNull();
+  });
+
+  it("ofertaDeNivel oferece voltar; \"Manter\" silencia pelos dias do perfil e volta a perguntar depois", () => {
+    const a = atributo();
+    expect(ofertaDeNivel([a], ctx(), sem({ medida: 3 }))).toEqual({ atributo: a, nivel: 2, tipo: "voltar" });
+    expect(ofertaDeNivel([a], ctx(), sem({ medida: 3 }, { medida: HOJE }))).toBeNull();
+    const depois = ctx({ hoje: somarDias(HOJE, DIAS) });
+    expect(ofertaDeNivel([a], depois, sem({ medida: 3 }, { medida: HOJE }))).toEqual({ atributo: a, nivel: 2, tipo: "voltar" });
+  });
+
+  it("o \"Agora não\" de subir não silencia a pergunta de voltar, nem o contrário", () => {
+    const a = atributo();
+    expect(ofertaDeNivel([a], ctx(), { aceitos: { medida: 3 }, agoraNao: { medida: HOJE }, manter: {} })?.tipo).toBe("voltar");
+    expect(ofertaDeNivel([a], ctx({ medidas: { "volta-cintura": 89 } }), { aceitos: {}, agoraNao: {}, manter: { medida: HOJE } })?.tipo).toBe("subir");
   });
 });
 

@@ -3,7 +3,7 @@ import { CATALOGO } from "@/catalogo";
 import { validarPerfil } from "@/catalogo/validar";
 import { expoe, PERFIL } from "@perfil";
 import { FATIAS } from "@/perfil/conteudo/index";
-import { HABITO, METAS_NIVEL } from "@/perfil/objetivo/metas";
+import { FLEX_CONSTRUCAO_MIN_DIA, FLEX_PRAZOS_MESES, HABITO, METAS_NIVEL } from "@/perfil/objetivo/metas";
 import { HA_PROIBIDOS, quantosProibidos, rotulosDaFatia } from "../proibidos";
 
 // E6, Task 13: mobilidade avançada (core profundo, os testes do nível 3, pelve e coluna, resistência) e o fio entre os
@@ -21,7 +21,7 @@ const texto = (id: string) => {
   const i = ins(id);
   return [i.titulo ?? "", i.praQueServe, i.quanto, ...i.passos, i.praRenderMais, i.comoSaberSeEstaCerto, ...i.errosComuns, i.adaptar.maisFacil, i.adaptar.maisDificil, i.praVoces ?? ""].join(" ");
 };
-const GUIAS = ["mobilidade-fio", "borboleta-teste", "ponte-60", "pelve-coluna", "resistencia-posicoes"];
+const GUIAS = ["mobilidade-fio", "borboleta-teste", "ponte-60", "pelve-coluna", "resistencia-posicoes", "flexibilidade", "flex-metas"];
 
 // O fio "pra vocês duas": instrução → atributo a que ela serve (o item, o treino ou o guia que a mostra).
 const FIO: Record<string, string> = {
@@ -64,13 +64,42 @@ describe("mobilidade avançada e o fio (E6, Task 13)", () => {
   });
 
   it("guias da mobilidade com título; borboleta e ponte com a meta de METAS_NIVEL", () => {
-    expect(atributo("mobilidade").guias).toEqual(GUIAS);
+    // rodada final (2026-12-21): o teste do tornozelo (guia do Inferior) também é da Mobilidade
+    expect(atributo("mobilidade").guias).toEqual([...GUIAS, "i-joelho-na-parede"]);
     for (const id of GUIAS) expect(ins(id)?.titulo?.trim(), id).toBeTruthy();
     expect(texto("borboleta-teste")).toMatch(/cm/);
     expect(texto("borboleta-teste")).toContain(`${METAS_NIVEL.mobilidadeBorboletaMaxCm} cm`);
     expect(texto("ponte-60")).toContain(`${METAS_NIVEL.mobilidadePonteS} s`);
     // o descrito no nível bate com o guia
     expect(criterio("mobilidade-n3-borboleta").descricao).toContain(`${METAS_NIVEL.mobilidadeBorboletaMaxCm} cm`);
+  });
+
+  it("flexibilidade (decisão dela, 2026-12-21): mínimo na Fundação, 10–12 min por dia e metas da Construção em diante", () => {
+    const [min, max] = FLEX_CONSTRUCAO_MIN_DIA;
+    expect(FLEX_CONSTRUCAO_MIN_DIA).toEqual([10, 12]);
+    expect(item("flexibilidade")).toMatchObject({ periodo: "depois-trabalho", dias: [0, 1, 2, 3, 4, 5, 6], atributo: "mobilidade" });
+    expect(item("flexibilidade").resumo).toContain(`${min}–${max} min`);
+    // Fundação: só o mínimo (os 4 min de quadril da manhã); o item de flexibilidade fica de fora
+    const fundacao = CATALOGO.fases.find((f) => f.id === "fundacao")!;
+    expect(fundacao.itens).toContain("mobilidade-quadril");
+    expect(item("mobilidade-quadril").resumo).toMatch(/^4 min/);
+    expect(fundacao.itens).not.toContain("flexibilidade");
+    for (const f of CATALOGO.fases.filter((x) => x.id !== "fundacao")) expect(f.itens, f.id).toContain("flexibilidade");
+    // os passos somam a faixa (esperas em segundos)
+    const total = ins("flexibilidade").esperas!.reduce((s, e) => s + e.segundos, 0) / 60;
+    expect(total).toBeGreaterThanOrEqual(min);
+    expect(total).toBeLessThanOrEqual(max);
+    // as metas com prazo vindo de FLEX_PRAZOS_MESES; o N5 da Mobilidade são elas
+    const m = texto("flex-metas");
+    for (const t of ["Mãos nos pés", "Borboleta perto do chão", "Espacate frontal", "Ponte completa"]) expect(m, t).toContain(t);
+    expect(m).toContain(`uns ${FLEX_PRAZOS_MESES.maosNosPes} meses`);
+    expect(m).toContain(`uns ${FLEX_PRAZOS_MESES.borboletaChao} meses`);
+    expect(m).toContain(`uns ${FLEX_PRAZOS_MESES.espacateEPonte} meses`);
+    expect(m).toMatch(/início da Construção/);
+    expect(criterio("mobilidade-n5").descricao).toBe("Espacate frontal e ponte completa");
+    // o texto de pelve e coluna não diz mais que mais tempo não traz ganho (contradizia a Construção)
+    expect(texto("pelve-coluna")).not.toMatch(/não traz ganho/);
+    expect(texto("pelve-coluna")).toContain(`${min} a ${max} min por dia`);
   });
 
   it("pelve e coluna: alonga o lado puxado, glúteo médio, coluna e ombro sem carga acima da cabeça", () => {
@@ -109,5 +138,14 @@ describe("mobilidade avançada e o fio (E6, Task 13)", () => {
   it.skipIf(!HA_PROIBIDOS)("nenhum termo de REVISAO_PROIBIDOS nos rótulos nem no texto da área (G19)", () => {
     for (const r of rotulosDaFatia(F)) expect(quantosProibidos(r.texto), `${r.id}: termo proibido presente`).toBe(0);
     for (const id of Object.keys(F.instrucoes)) expect(quantosProibidos(texto(id)), `${id}: termo proibido presente`).toBe(0);
+  });
+
+  // Tornozelo como alvo próprio (OBJETIVO §7; auditoria 2.4): um passo na mobilidade da manhã nos dias de baixo.
+  it("tornozelo na mobilidade da manhã: seg, qua e sex, joelho à parede com o calcanhar no chão", () => {
+    const m = ins("mobilidade-quadril")!;
+    const passo = m.passos.find((p) => /^Tornozelo/.test(p));
+    expect(passo).toMatch(/segunda, quarta e sexta/);
+    expect(passo).toMatch(/calcanhar/);
+    expect(m.quanto).toMatch(/1 min de tornozelo/);
   });
 });

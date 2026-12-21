@@ -10,6 +10,8 @@ import { PERFIL } from "@perfil";
 import { db } from "@/dados/banco";
 import { declarar } from "@/dados/declaracoes";
 import { gravarEstado, lerEstado } from "@/dados/estado";
+import { CHAVE_COMEMORAR_NIVEL, CHAVE_RECALCULAR_NIVEIS, chaveAgoraNao, chaveManter, chaveNivelAceito } from "@/dados/niveis";
+import { AVISO_FALHA_AO_SALVAR } from "@/ui/texto";
 import { movimentoReduzido } from "../ui/ajuda";
 
 const QUARTA = new Date(2026, 11, 16, 10, 0, 0);
@@ -91,44 +93,207 @@ describe("Folha do atributo", () => {
     expect(await db.declaracoes.count()).toBe(0);
   });
 
-  it("Confirmar declara, sobe o chip pro nível 2 e mostra a comemoração de nível", async () => {
+  it("Confirmar declara: o chip fica no 1, a folha mostra o Nv 2 pronto e, fechada, o aviso do Início pede o aceite", async () => {
     montar();
     const f = await abrirAtributo(`${DECLARAVEL.nome}`);
     await declararPelaFolha(f, `${DECLARAVEL.criterio}`);
     await waitFor(async () => expect(await db.declaracoes.get(`${DECLARAVEL.nivel2}`)).toEqual({ criterioId: `${DECLARAVEL.nivel2}`, em: "2026-12-16" }));
-    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
     // A linha vira "declarado" com o próprio Desfazer; o toast também oferece desfazer.
     expect(await within(f).findByText("declarado em 16/12")).toBeInTheDocument();
     expect(within(f).getByRole("button", { name: `Desfazer declaração: ${DECLARAVEL.criterio}` })).toBeInTheDocument();
     expect(screen.getByText("Declarado")).toBeInTheDocument();
-    expect(within(f).getByText(`Nível 2 de ${DECLARAVEL.niveis}`)).toBeInTheDocument();
+    // Nada sobe sozinho: a folha continua no 1 e oferece o 2.
+    expect(await within(f).findByText("pronto pra aceitar")).toBeInTheDocument();
+    expect(within(f).getByText(`Nível 1 de ${DECLARAVEL.niveis}`)).toBeInTheDocument();
+    expect(within(f).getByRole("button", { name: "Aceitar o Nv 2" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
 
-    // Com a folha aberta a comemoração espera (ficaria escondida atrás dela); ao fechar, aparece.
+    await userEvent.click(within(f).getByRole("button", { name: "Fechar" }));
+    const aviso = await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` });
+    expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+    expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBeNull();
+
+    // Aceitar sobe o chip, comemora, avisa no toast e grava o aceito.
+    await userEvent.click(within(aviso).getByRole("button", { name: "Aceitar" }));
+    expect(await screen.findByText(`${DECLARAVEL.nome} subiu pro Nv 2`)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    expect(screen.getByText(`${DECLARAVEL.nome}: Nv 2 aceito`)).toBeInTheDocument();
+    expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(2);
+    await waitFor(() => expect(screen.queryByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).toBeNull());
+  });
+
+  it("os botões do aviso têm 44 px e nenhum usa rosa", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    montar();
+    const aviso = await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` });
+    for (const b of within(aviso).getAllByRole("button")) {
+      expect(b.className).toMatch(/\bmin-h-toque\b/);
+      expect(b.className).not.toMatch(/rosa|pink/);
+    }
+  });
+
+  it("aceitar pela folha: o chip sobe já, e a comemoração espera a folha fechar", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    montar();
+    const f = await abrirAtributo(`${DECLARAVEL.nome}`);
+    await userEvent.click(await within(f).findByRole("button", { name: "Aceitar o Nv 2" }));
+    expect(await within(f).findByText(`Nível 2 de ${DECLARAVEL.niveis}`)).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    expect(within(f).queryByRole("button", { name: /Aceitar o Nv/ })).toBeNull(); // o 3 não está pronto
     expect(screen.queryByText(`${DECLARAVEL.nome} subiu pro Nv 2`)).toBeNull();
     await userEvent.click(within(f).getByRole("button", { name: "Fechar" }));
     expect(await screen.findByText(`${DECLARAVEL.nome} subiu pro Nv 2`)).toBeInTheDocument();
-    // O registro só muda quando ela viu: tocar na comemoração fecha e grava.
-    expect(await lerEstado(`nivel:${DECLARAVEL.id}`, null)).toBe(1);
-    await userEvent.click(screen.getByRole("button", { name: new RegExp(`${DECLARAVEL.nome} subiu pro Nv 2`) }));
-    await waitFor(async () => expect(await lerEstado(`nivel:${DECLARAVEL.id}`, null)).toBe(2));
   });
 
-  it("subiu com a folha aberta e o app fechou: ao reabrir comemora uma vez", async () => {
+  it("dois níveis prontos: um por vez, cada um com o seu aviso", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    await declarar("ritmo-n3", "2026-12-11");
     montar();
-    await waitFor(async () => expect(await lerEstado(`nivel:${DECLARAVEL.id}`, null)).toBe(1));
+    await userEvent.click(within(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).getByRole("button", { name: "Aceitar" }));
+    const doTres = await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 3 pronto` });
+    expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(2);
+    await espera(350); // a trava do toque duplo: o aviso do 3 nasceu no lugar do que ela tocou
+    await userEvent.click(within(doTres).getByRole("button", { name: "Aceitar" }));
+    await waitFor(async () => expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(3));
+  });
+
+  it("toque duplo no Aceitar não aceita o nível seguinte sem ela ter lido", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    await declarar("ritmo-n3", "2026-12-11");
+    montar();
+    await userEvent.click(within(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).getByRole("button", { name: "Aceitar" }));
+    await userEvent.click(within(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 3 pronto` })).getByRole("button", { name: "Aceitar" }));
+    await espera(50);
+    expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(2);
+  });
+
+  it("\"Agora não\": o aviso some, o chip fica no 1 e o aviso volta depois dos dias do perfil", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    montar();
+    await userEvent.click(within(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).getByRole("button", { name: "Agora não" }));
+    await waitFor(() => expect(screen.queryByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).toBeNull());
+    expect(screen.getByText(`${DECLARAVEL.nome}: o aviso volta em ${PERFIL.metas.nivelAgoraNaoDias} dias`)).toBeInTheDocument();
+    expect(await lerEstado(chaveAgoraNao(DECLARAVEL.id), null)).toBe("2026-12-16");
+    expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
+    cleanup();
+
+    // Um dia antes de vencer: ainda quieto. A folha, que ela abre por conta própria, continua deixando aceitar.
+    vi.setSystemTime(new Date(2026, 11, 16 + PERFIL.metas.nivelAgoraNaoDias - 1, 10, 0, 0));
+    montar();
+    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
+    await espera(100);
+    expect(screen.queryByRole("region", { name: /pronto$/ })).toBeNull();
     const f = await abrirAtributo(`${DECLARAVEL.nome}`);
-    await declararPelaFolha(f, `${DECLARAVEL.criterio}`);
+    expect(await within(f).findByRole("button", { name: "Aceitar o Nv 2" })).toBeInTheDocument();
+    cleanup();
+
+    vi.setSystemTime(new Date(2026, 11, 16 + PERFIL.metas.nivelAgoraNaoDias, 10, 0, 0));
+    montar();
+    expect(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).toBeInTheDocument();
+  });
+
+  it("aceitou com a folha aberta e o app fechou: ao reabrir comemora uma vez", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    montar();
+    const f = await abrirAtributo(`${DECLARAVEL.nome}`);
+    await userEvent.click(await within(f).findByRole("button", { name: "Aceitar o Nv 2" }));
     expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
     cleanup(); // matou o app com a folha aberta
 
     montar();
     expect(await screen.findByText(`${DECLARAVEL.nome} subiu pro Nv 2`)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: new RegExp(`${DECLARAVEL.nome} subiu pro Nv 2`) }));
-    await waitFor(async () => expect(await lerEstado(`nivel:${DECLARAVEL.id}`, null)).toBe(2));
+    await waitFor(async () => expect(await lerEstado(CHAVE_COMEMORAR_NIVEL, null)).toBeNull());
     cleanup();
 
     montar();
     expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    await espera(100);
+    expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+  });
+
+  it("falha ao salvar o aceite: avisa e o botão solta pra tentar de novo", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    montar();
+    const aviso = await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` });
+    const put = vi.spyOn(db.estado, "put").mockRejectedValueOnce(new Error("cheio"));
+    const aceitar = within(aviso).getByRole("button", { name: "Aceitar" });
+    await userEvent.click(aceitar);
+    expect(await screen.findByText(AVISO_FALHA_AO_SALVAR)).toBeInTheDocument();
+    await waitFor(() => expect(aceitar).not.toBeDisabled());
+    put.mockRestore();
+    await espera(350); // a trava do toque duplo
+    await userEvent.click(aceitar);
+    await waitFor(async () => expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(2));
+  });
+
+  describe("critério que deixou de valer depois do aceite (decisão dela: pergunta se quer voltar)", () => {
+    const PERGUNTA = `${DECLARAVEL.nome}: quer deixar mais leve?`;
+    beforeEach(async () => {
+      await gravarEstado(chaveNivelAceito(DECLARAVEL.id), 2); // aceito no 2, sem a declaração: o disponível é 1
+    });
+
+    it("pergunta sem descer sozinho; \"Voltar pro Nv 1\" desce um, sem comemorar, e o Desfazer devolve", async () => {
+      montar();
+      const aviso = await screen.findByRole("region", { name: PERGUNTA });
+      expect(aviso).toHaveTextContent("quando der de novo, o app avisa");
+      expect(aviso.textContent).not.toMatch(/falhou|culpa|perdeu|fracass/i);
+      expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+      for (const b of within(aviso).getAllByRole("button")) expect(b.className).toMatch(/\bmin-h-toque\b/);
+
+      await userEvent.click(within(aviso).getByRole("button", { name: "Voltar pro Nv 1" }));
+      expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
+      expect(screen.getByText(`${DECLARAVEL.nome}: de volta ao Nv 1`)).toBeInTheDocument();
+      await waitFor(() => expect(screen.queryByRole("region", { name: PERGUNTA })).toBeNull());
+      expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+
+      await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+      expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+      expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(2);
+    });
+
+    it("\"Manter\" fica no 2 e silencia pelos dias do perfil; depois pergunta de novo", async () => {
+      montar();
+      await userEvent.click(within(await screen.findByRole("region", { name: PERGUNTA })).getByRole("button", { name: "Manter" }));
+      await waitFor(() => expect(screen.queryByRole("region", { name: PERGUNTA })).toBeNull());
+      expect(screen.getByText(`${DECLARAVEL.nome}: fica no nível de agora; a pergunta volta em ${PERFIL.metas.nivelAgoraNaoDias} dias`)).toBeInTheDocument();
+      expect(await lerEstado(chaveManter(DECLARAVEL.id), null)).toBe("2026-12-16");
+      expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+      cleanup();
+
+      vi.setSystemTime(new Date(2026, 11, 16 + PERFIL.metas.nivelAgoraNaoDias - 1, 10, 0, 0));
+      montar();
+      expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+      await espera(100);
+      expect(screen.queryByRole("region", { name: PERGUNTA })).toBeNull();
+      cleanup();
+
+      vi.setSystemTime(new Date(2026, 11, 16 + PERFIL.metas.nivelAgoraNaoDias, 10, 0, 0));
+      montar();
+      expect(await screen.findByRole("region", { name: PERGUNTA })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    });
+
+    it("o Desfazer do \"Manter\" traz a pergunta de volta", async () => {
+      montar();
+      await userEvent.click(within(await screen.findByRole("region", { name: PERGUNTA })).getByRole("button", { name: "Manter" }));
+      await waitFor(() => expect(screen.queryByRole("region", { name: PERGUNTA })).toBeNull());
+      await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+      expect(await screen.findByRole("region", { name: PERGUNTA })).toBeInTheDocument();
+    });
+  });
+
+  it("Desfazer do toast do aceite: o chip volta pro 1, a comemoração some e o aviso volta", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    montar();
+    const f = await abrirAtributo(`${DECLARAVEL.nome}`);
+    await userEvent.click(await within(f).findByRole("button", { name: "Aceitar o Nv 2" }));
+    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
+    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
+    expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBe(1);
+    await userEvent.click(within(f).getByRole("button", { name: "Fechar" }));
+    expect(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).toBeInTheDocument();
     await espera(100);
     expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
   });
@@ -148,79 +313,94 @@ describe("Folha do atributo", () => {
     await waitFor(async () => expect(await db.declaracoes.count()).toBe(0));
   });
 
-  it("Desfazer do toast tira a declaração e o chip volta pro nível 1", async () => {
+  it("Desfazer do toast tira a declaração: o Nv 2 deixa de estar pronto e nada comemora", async () => {
     montar();
     const f = await abrirAtributo(`${DECLARAVEL.nome}`);
     await declararPelaFolha(f, `${DECLARAVEL.criterio}`);
-    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    expect(await within(f).findByRole("button", { name: "Aceitar o Nv 2" })).toBeInTheDocument();
     // O toast fica por cima da folha aberta (e abaixo da grande): o "Desfazer" dele é alcançável.
     const desfazer = screen.getByRole("button", { name: "Desfazer" });
     expect(camada(desfazer)).toBeGreaterThan(camada(f));
     expect(camada(desfazer)).toBeLessThan(70);
     await userEvent.click(desfazer);
     await waitFor(async () => expect(await db.declaracoes.count()).toBe(0));
-    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
     expect(await within(f).findByRole("button", { name: `Já cumpri: ${DECLARAVEL.criterio}` })).toBeInTheDocument();
+    expect(within(f).queryByRole("button", { name: /Aceitar o Nv/ })).toBeNull();
 
-    // A comemoração pendente morreu junto: fechar a folha não comemora um nível que ela não tem.
     await userEvent.click(within(f).getByRole("button", { name: "Fechar" }));
     await espera(100);
     expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+    expect(screen.queryByRole("region", { name: /pronto$/ })).toBeNull();
   });
 
-  it("o Desfazer da linha desdeclara direto", async () => {
+  it("o Desfazer da linha desdeclara direto, e o nível aceito não desce", async () => {
     await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    await gravarEstado(chaveNivelAceito(DECLARAVEL.id), 2);
     montar();
     const f = await abrirAtributo(`${DECLARAVEL.nome}`, 2);
     expect(within(f).getByText("declarado em 10/12")).toBeInTheDocument();
     await userEvent.click(within(f).getByRole("button", { name: `Desfazer declaração: ${DECLARAVEL.criterio}` }));
     await waitFor(async () => expect(await db.declaracoes.count()).toBe(0));
     expect(await within(f).findByRole("button", { name: `Já cumpri: ${DECLARAVEL.criterio}` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    expect(within(f).getByText(`Nível 2 de ${DECLARAVEL.niveis}`)).toBeInTheDocument();
   });
 
-  it("o Desfazer da linha tem volta: o toast devolve a declaração com a data original e o nível", async () => {
+  it("o Desfazer da linha tem volta: o toast devolve a declaração com a data original", async () => {
     await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
-    await gravarEstado(`nivel:${DECLARAVEL.id}`, 2);
+    await gravarEstado(chaveNivelAceito(DECLARAVEL.id), 2);
     montar();
     const f = await abrirAtributo(`${DECLARAVEL.nome}`, 2);
     await userEvent.click(within(f).getByRole("button", { name: `Desfazer declaração: ${DECLARAVEL.criterio}` }));
     await waitFor(async () => expect(await db.declaracoes.count()).toBe(0));
     expect(await screen.findByText("Declaração desfeita")).toBeInTheDocument();
-    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
     await waitFor(async () => expect(await db.declaracoes.get(`${DECLARAVEL.nivel2}`)).toEqual({ criterioId: `${DECLARAVEL.nivel2}`, em: "2026-12-10" }));
-    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
     expect(await within(f).findByText("declarado em 10/12")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
   });
 
   it("com movimento reduzido o chip que subiu não pulsa (sem transform)", async () => {
     movimentoReduzido(true);
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
     montar();
-    const f = await abrirAtributo(`${DECLARAVEL.nome}`);
-    await declararPelaFolha(f, `${DECLARAVEL.criterio}`);
-    await userEvent.click(await within(f).findByRole("button", { name: "Fechar" }));
+    await userEvent.click(within(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).getByRole("button", { name: "Aceitar" }));
     expect(await screen.findByText(`${DECLARAVEL.nome} subiu pro Nv 2`)).toBeInTheDocument();
-    const chip = screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 2` }).closest("li") as HTMLElement;
+    const chip = (await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).closest("li") as HTMLElement;
     await espera(100); // no meio dos 300 ms do pulso
     expect(["", "none"]).toContain(chip.style.transform);
   });
 
-  it("primeira abertura não comemora nível, mesmo com nível 2 já alcançado no banco", async () => {
-    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10"); // sem estado do nível
+  it("abrir com o nível 2 já alcançado e nada aceito: não sobe nem comemora sozinho; avisa", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
     montar();
-    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
-    await waitFor(async () => expect(await lerEstado(`nivel:${DECLARAVEL.id}`, null)).toBe(2));
+    expect(await screen.findByRole("region", { name: `${DECLARAVEL.nome}: Nv 2 pronto` })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeInTheDocument();
     await espera(100);
     expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+    expect(await lerEstado(chaveNivelAceito(DECLARAVEL.id), null)).toBeNull();
   });
 
-  it("reabrir o app com o nível já registrado não comemora de novo", async () => {
+  it("reabrir o app com o nível aceito não avisa nem comemora de novo", async () => {
     await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
-    await gravarEstado(`nivel:${DECLARAVEL.id}`, 2);
+    await gravarEstado(chaveNivelAceito(DECLARAVEL.id), 2);
     montar();
     expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
     await espera(100);
     expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+    expect(screen.queryByRole("region", { name: /pronto$/ })).toBeNull();
+  });
+
+  it("depois da atualização (marca de recalcular): o chip abre no nível que ela via, sem aviso nem comemoração", async () => {
+    await declarar(`${DECLARAVEL.nivel2}`, "2026-12-10");
+    await gravarEstado(CHAVE_RECALCULAR_NIVEIS, true);
+    montar();
+    expect(await screen.findByRole("button", { name: `${DECLARAVEL.nome}, nível 2` })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: `${DECLARAVEL.nome}, nível 1` })).toBeNull();
+    await espera(100);
+    expect(screen.queryByText(/subiu pro Nv/)).toBeNull();
+    expect(screen.queryByRole("region", { name: /pronto$/ })).toBeNull();
+    expect(await lerEstado(CHAVE_RECALCULAR_NIVEIS, null)).toBeNull();
   });
 });
 
