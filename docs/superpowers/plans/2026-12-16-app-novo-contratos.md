@@ -203,6 +203,9 @@ interface Produto { id: Id; nome: string /* neutro */; lugar: Lugar; precoRef: n
 // `Comprado.pulado?: true` (o "Não quero": valor 0, conta como comprado pra fila pela `primeirasCompras` mas não pra reposição: `ultimasCompras()` ignora o pulado, desde 2026-12-21; desfaz apagando o registro; sem esquema novo, o
 // backup aceita `pulado` ausente ou `true`), `marcarPulado(produto, semana)`, `primeirasCompras()` e `usePuladosDaSemana(semana)`
 // em `dados/compras.ts`. A Compras mostra "Não quero: <nome>" só em quem segura a fila. O estilo dela usa (ORDEM_COMPRA_ESTILO).
+// Qual comprar (2026-12-22): interface Produto { /* … */ compra?: string /* marca e tamanho de referência, visível na linha da
+// Compras e na tela do produto ("Qual comprar"); neutro: validarLista `compra vazia` e `compra visível expõe` */ }. A linha da
+// Compras abre sempre que o produto tem área: as origens e o link pra tela do produto (`/lista/<área>/<fase>/produtos/<id>`).
 interface Receita { id: Id; nome: string; porcoes: number /* a panela rende */; ingredientes: { produto: Id; gramas: number /* panela inteira, cru; o "no prato" sai do Produto.pronto (E6 Task 5: noPrato saiu) */ }[]; passos: string[]; kcalPorcao: number; proteinaPorcao: number }
 type Momento = "cafe" | "almoco" | "lanche" | "jantar" | "sobremesa";
 interface Refeicao { id: Id; momento: Momento; dias: number[]; porcoes: number /* porções DELA comidas no dia */; receita?: Id; rodizio?: Id[] /* exatamente um dos dois */; fimDeSemana?: "A" | "B" /* só com dias ⊆ {0,6} */; porcoesCasal?: number /* E6 (Task 6b): inteiro ≥ 1; porções a mais compradas pra outra pessoa; entram na compra, nunca em kcal/proteína do dia */ }

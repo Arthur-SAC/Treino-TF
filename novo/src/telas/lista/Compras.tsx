@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { motion } from "motion/react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { PERFIL } from "@perfil";
 import { CATALOGO } from "../../catalogo";
 import { quantidadeEmDoses } from "../../catalogo/quantidade";
@@ -13,6 +13,7 @@ import {
 import { useNiveisAceitos } from "../../dados/niveis";
 import { useAncoraFimDeSemana } from "../../dados/fim-de-semana";
 import { useOtimista } from "../../dados/otimista";
+import { areaDoProduto } from "../../lista/areas";
 import { agruparPorAtributo, comprasDaSemana, daVerbaSeparada, porcoesDaOrigem, resumoCompras, seguramFila, type ItemCompra, type Verba } from "../../lista/compras";
 import { mesDaSemana, rotuloDaSemana, semanaDasCompras } from "../../lista/semana";
 import { varianteFimDeSemana } from "../../rotina/fim-de-semana";
@@ -93,11 +94,17 @@ interface PropsLinha {
   pulado: boolean;
   /** Mostra o "Não quero" (produto que segura a fila e ainda não foi marcado). */
   onPular?: () => void;
+  /** A tela do produto (alternativas e o que conferir), na camada de produtos da área dele. */
+  rotaProduto?: string;
 }
 
-function Linha({ item, fora, comprado, onMarcar, pulado, onPular }: PropsLinha) {
+function Linha({ item, fora, comprado, onMarcar, pulado, onPular, rotaProduto }: PropsLinha) {
   const [aberta, setAberta] = useState(false);
-  const nome = PRODUTO.get(item.produto)?.nome ?? item.produto;
+  const produto = PRODUTO.get(item.produto);
+  const nome = produto?.nome ?? item.produto;
+  // O que comprar (marca e tamanho de referência) fica à vista: a lista é usada na loja (2026-12-22).
+  const compra = produto?.compra;
+  const abre = item.origens.length > 0 || rotaProduto !== undefined;
   const texto = (
     <span className="min-w-0 flex-1">
       {/* Comprado: o nome risca e esmaece, o preço também; a linha fica onde está (nada pula sob o dedo). */}
@@ -108,6 +115,9 @@ function Linha({ item, fora, comprado, onMarcar, pulado, onPular }: PropsLinha) 
       >
         {nome}
       </span>
+      {compra && (
+        <span className={`block break-words text-sm leading-snug ${comprado ? "text-texto-secundario" : "text-texto"}`}>{compra}</span>
+      )}
       <span
         className={`block break-words text-sm text-texto-secundario transition-opacity duration-150 motion-reduce:transition-none ${comprado ? "opacity-60" : ""}`}
       >
@@ -136,7 +146,7 @@ function Linha({ item, fora, comprado, onMarcar, pulado, onPular }: PropsLinha) 
     <li className="py-1">
       <div className="flex items-center gap-2">
         <Check feito={comprado} onChange={onMarcar} rotulo={nome} />
-        {item.origens.length > 0 ? (
+        {abre ? (
           <button
             type="button"
             aria-expanded={aberta}
@@ -163,16 +173,32 @@ function Linha({ item, fora, comprado, onMarcar, pulado, onPular }: PropsLinha) 
         )}
       </div>
       {aberta && (
-        <ul aria-label={`De onde vem: ${nome}`} className="mb-1 ml-[3.25rem] space-y-0.5 text-sm text-texto-secundario">
-          {item.origens.map((o) => (
-            <li key={o.receita}>
-              {RECEITA.get(o.receita)?.nome ?? o.receita} · {porcoesDaOrigem(o)} · {quantidadeEmDoses(PRODUTO.get(item.produto), o.gramas) ?? gramas(o.gramas)}
-            </li>
-          ))}
-        </ul>
+        <div className="mb-1 ml-[3.25rem] space-y-1">
+          {item.origens.length > 0 && (
+            <ul aria-label={`De onde vem: ${nome}`} className="space-y-0.5 text-sm text-texto-secundario">
+              {item.origens.map((o) => (
+                <li key={o.receita}>
+                  {RECEITA.get(o.receita)?.nome ?? o.receita} · {porcoesDaOrigem(o)} · {quantidadeEmDoses(produto, o.gramas) ?? gramas(o.gramas)}
+                </li>
+              ))}
+            </ul>
+          )}
+          {rotaProduto && (
+            <Link to={rotaProduto} className={`${PRESSIONA} inline-flex min-h-toque items-center text-sm font-semibold underline`}>
+              {produto?.instrucao ? "Alternativas e o que conferir ›" : "Sobre o produto ›"}
+            </Link>
+          )}
+        </div>
       )}
     </li>
   );
+}
+
+/** A tela do produto na camada de produtos da área do atributo dele (a mesma rota da busca). */
+function rotaDoProduto(id: Id, fase: Id | undefined): string | undefined {
+  const p = PRODUTO.get(id);
+  const area = p && fase !== undefined ? areaDoProduto(CATALOGO, p.atributo) : undefined;
+  return area ? `/lista/${area.id}/${fase}/produtos/${id}` : undefined;
 }
 
 const idAba = (painel: string, l: Lugar) => `${painel}-aba-${l}`;
@@ -371,6 +397,7 @@ export function Compras() {
                         onMarcar={(f) => aoMarcar(i, f)}
                         pulado={pulados?.has(i.produto) ?? false}
                         onPular={SEGURAM_FILA.has(i.produto) && !(marcadas?.has(i.produto) ?? true) ? () => aoPular(i) : undefined}
+                        rotaProduto={rotaDoProduto(i.produto, fase)}
                       />
                     ))}
                   </ul>

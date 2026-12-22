@@ -63,6 +63,10 @@ export function validarLista(c: Catalogo, regras: RegrasDoCatalogo, erros: strin
     }
     if (p.depoisDe?.some((d) => d !== p.id) && naFilaEmCiclo(c, p.id)) erros.push(`${r}: depoisDe forma ciclo`);
     expoe(r, "nome", p.nome);
+    if (p.compra !== undefined) {
+      if (!p.compra.trim()) erros.push(`${r}: compra vazia`);
+      else expoe(r, "compra", p.compra);
+    }
     if (p.dose !== undefined) {
       if (!p.dose.singular?.trim() || !p.dose.plural?.trim()) erros.push(`${r}: dose inválida`);
       if (p.duraDias === undefined) erros.push(`${r}: dose sem duraDias`);

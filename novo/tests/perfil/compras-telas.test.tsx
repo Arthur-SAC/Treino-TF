@@ -103,7 +103,7 @@ describe("Compras com o conteúdo dela", () => {
     // o estilo tem a linha dele: só as peças do 1º mês da fila, que cabem
     expect(t).toHaveTextContent("Estilo: R$ 155 faltam · R$ 200 livres de R$ 200 no mês. Cabe na verba do mês.");
     expect(t).toHaveTextContent("Falta aqui R$ 212"); // mercado: a comida da semana (lote 4: sai o pão de forma, sobe o flocão do lanche no carro); os 3 de cabelo de mercado esperam a fila do cuidado (o whey é online)
-    expect(t).toHaveTextContent("Na semana R$ 1.069"); // com as 3 peças do 1º mês do estilo (R$ 155, online), o primeiro pote de whey, o de creatina, o frasco de vitamina D e o 1º mês da fila do cuidado (R$ 197) e o aparador (R$ 290)
+    expect(t).toHaveTextContent("Na semana R$ 1.105"); // com as 3 peças do 1º mês do estilo (R$ 155, online), o primeiro pote de whey, o de creatina, o frasco de vitamina D e o 1º mês da fila do cuidado (R$ 197) e o aparador (R$ 290)
   });
 
   it("com R$ 170 de cuidado no mês (a touca, semana passada): 'R$ 472 faltam · R$ 30 livres de R$ 200' e 'Passa R$ 442 da verba.'", async () => {
@@ -152,5 +152,19 @@ describe("Compras com o conteúdo dela", () => {
     await userEvent.click(screen.getByRole("button", { name: "Desfazer" }));
     await waitFor(() => expect(t).toHaveTextContent("Estilo: R$ 155 faltam"));
     expect(await db.comprados.count()).toBe(0);
+  });
+
+  // 2026-12-22: ela foi comprar e a linha dizia só o nome genérico e o preço. A linha diz qual comprar e abre a tela
+  // do produto, com as alternativas.
+  it("a linha diz qual comprar e leva às alternativas", async () => {
+    montar("/lista/compras?lugar=farmacia");
+    const linha = (await screen.findByRole("checkbox", { name: "Protetor de rosto" })).closest("li")!;
+    expect(linha).toHaveTextContent("Anasol FPS 50 toque seco, 60 g");
+    await userEvent.click(within(linha).getByRole("button", { expanded: false }));
+    const link = within(linha).getByRole("link", { name: /Alternativas e o que conferir/ });
+    expect(link.getAttribute("href")).toMatch(/\/lista\/[^/]+\/fundacao\/produtos\/protetor$/);
+    // o suplemento sem instrução também diz qual
+    const d = (await screen.findByRole("checkbox", { name: /Vitamina D3/ })).closest("li")!;
+    expect(d).toHaveTextContent("D3 10.000 UI Biolab, caixa com 8 cápsulas");
   });
 });

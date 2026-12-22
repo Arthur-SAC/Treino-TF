@@ -156,7 +156,12 @@ export interface Produto {
    * (o mês da segunda-feira). Reparte uma verba mês a mês sem mostrar tudo de uma vez.
    */
   depoisDe?: Id[];
-  /** E6: instrução própria (com título), aberta na tela do produto. A marca ou o nome real mora no texto dela. */
+  /**
+   * O que comprar, visível na Compras e na tela do produto: a marca e o tamanho de referência, ou o que pedir no balcão
+   * ("Anasol FPS 50 toque seco, 60 g"). Neutro como o nome. As alternativas e o porquê ficam na `instrucao`.
+   */
+  compra?: string;
+  /** E6: instrução própria (com título), aberta na tela do produto: alternativas, o que conferir e o porquê. */
   instrucao?: Id;
   /**
    * Produto contado em doses, não em gramas (suplemento em cápsula): na receita, `gramas` do ingrediente é o número

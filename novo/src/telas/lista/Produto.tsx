@@ -26,12 +26,13 @@ interface Props {
 
 export function Produto({ produto, usadoEm, rotaReceita }: Props) {
   const linhas: [string, string][] = [
+    ...(produto.compra !== undefined ? [["Qual comprar", produto.compra] as [string, string]] : []),
     ["Onde comprar", NOME_LUGAR[produto.lugar]],
     ["Preço de referência", `${reais(produto.precoRef)} por ${produto.unidade}`],
     ["Quanto dura", quantoDura(produto)],
     ...(produto.nivelMin !== undefined ? [["Entra na compra", aPartirDoNivel(produto.nivelMin)] as [string, string]] : []),
   ];
-  // A instrução própria (E6): o nome real ou a marca moram no texto dela, que só aparece com a tela aberta.
+  // A instrução própria (E6): as alternativas, o que conferir no rótulo e o porquê.
   const instrucao = produto.instrucao !== undefined ? CATALOGO.instrucoes[produto.instrucao] : undefined;
   return (
     <div className="space-y-3">

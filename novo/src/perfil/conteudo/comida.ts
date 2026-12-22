@@ -87,7 +87,8 @@ export const PRODUTOS_COMIDA: Produto[] = [
   // 460 g na garrafa; uns 25 g por semana: dura mais de 4 meses, repõe a cada 3.
   comida("azeite", "Azeite", 32, "garrafa 500 ml", { embalagemG: 460, duraDias: 90 }),
   // Whey concentrado (rótulo, ~70% de proteína). Pote de 900 g, 35 g por dose, 6 doses por semana: dura 4 semanas.
-  comida("whey", "Whey concentrado", 110, "pote 900 g", { lugar: "online", embalagemG: 900, duraDias: 28 }),
+  // Preço de vitrine em 2026-12-22: R$ 150–160 o pote de 900 g (Max Titanium 100% Whey, Dark Lab Whey 100%).
+  comida("whey", "Whey concentrado", 155, "pote 900 g", { lugar: "online", embalagemG: 900, duraDias: 28 }),
   // Pacote de 500 g; uns 140 g por semana (vitamina e panqueca de domingo), mais a sobremesa da vez: um pacote a cada 3 semanas.
   comida("aveia-flocos", "Aveia em flocos", 10, "pacote 500 g", { embalagemG: 500, duraDias: 21 }),
   comida("tortilha-trigo", "Tortilha de trigo", 9, "pacote 240 g", { embalagemG: 240 }),
@@ -107,10 +108,11 @@ export const PRODUTOS_COMIDA: Produto[] = [
   // Só nas sobremesas do rodízio: um pote dura meses.
   // Creatina monoidratada pura, pote de 300 g: 3 g por dia = 100 dias.
   comida("creatina", "Creatina monoidratada", 70, "pote 300 g", { lugar: "online", embalagemG: 300, duraDias: 100 }),
-  // Vitamina D3 em cápsula, frasco de 30: 1 por semana = 30 semanas (210 dias). Suplemento é comida, como a creatina:
-  // fora da verba de cuidado. Contada em cápsulas (`dose`), nunca em gramas.
-  comida("vitamina-d", `Vitamina D3 ${vitaminaD}`, 35, "frasco 30 cápsulas", {
-    lugar: "farmacia", duraDias: 210, dose: { singular: "cápsula", plural: "cápsulas" },
+  // Vitamina D3 em cápsula, caixa com 8: 1 por semana = 8 semanas (56 dias). A de 30 cápsulas de 10.000 UI custa
+  // R$ 80–128 em vitrine (2026-12-22); a de 8 (Biolab), R$ 26. Suplemento é comida, como a creatina: fora da verba de
+  // cuidado. Contada em cápsulas (`dose`), nunca em gramas.
+  comida("vitamina-d", `Vitamina D3 ${vitaminaD}`, 26, "caixa 8 cápsulas", {
+    lugar: "farmacia", duraDias: 56, dose: { singular: "cápsula", plural: "cápsulas" },
   }),
   comida("mel", "Mel", 16, "pote 300 g", { embalagemG: 300, duraDias: 120 }),
 ];
@@ -266,7 +268,8 @@ export const INSTRUCOES_COMIDA: Record<Id, Instrucao> = {
       "Repor a vitamina D, que o corpo usa no músculo, nos ossos e na disposição. Sol forte não garante: quem passa o dia em lugar fechado e usa protetor fabrica pouca, mesmo no litoral.",
     quanto: `1 cápsula de ${vitaminaD}, 1 vez por semana, no domingo, com o almoço. Dá uns ${vitaminaDPorDia} UI por dia, abaixo do limite seguro de ${milhar(VITAMINA_D_LIMITE_UI_DIA)} UI por dia. Sem exame, por decisão sua.`,
     passos: [
-      "Deixe o frasco junto do pote de creatina, longe do sol e do calor do fogão.",
+      "Na farmácia, peça D3 10.000 UI em caixa com 8 cápsulas, a da semana. Se o balcão pedir receita, peça na próxima consulta da UBS.",
+      "Deixe a caixa junto do pote de creatina, longe do sol e do calor do fogão.",
       "No domingo, tome 1 cápsula no meio do almoço, com água.",
       "Marque o item na hora: é ele que lembra que a da semana já foi.",
     ],
@@ -274,7 +277,7 @@ export const INSTRUCOES_COMIDA: Record<Id, Instrucao> = {
       "A vitamina D se dissolve em gordura: com a refeição que tem azeite e carne ela é mais bem aproveitada do que em jejum ou só com café. Por isso o almoço, e não o café da manhã.",
     evidenciaFraca: true,
     comoSaberSeEstaCerto:
-      "Um frasco dura uns 7 meses. Se o cansaço vinha de vitamina D baixa, melhora em 2 a 3 meses tomando toda semana; se não melhorar, a causa é outra (sono, treino, déficit): leve isso à próxima consulta.",
+      "Uma caixa de 8 dura 2 meses. Se o cansaço vinha de vitamina D baixa, melhora em 2 a 3 meses tomando toda semana; se não melhorar, a causa é outra (sono, treino, déficit): leve isso à próxima consulta.",
     errosComuns: [
       `Tomar a cápsula de ${vitaminaD} todo dia → é a dose da semana; todo dia passa do limite seguro e acumula no corpo.`,
       "Esquecer no domingo e tomar duas no domingo seguinte → tome a esquecida no dia em que lembrar, até quarta; depois disso, pule e volte no domingo.",

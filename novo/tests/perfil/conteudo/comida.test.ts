@@ -253,9 +253,11 @@ describe("comida dela (E6, Task 6)", () => {
     const p = CATALOGO.produtos.find((x) => x.id === "vitamina-d")!;
     expect(p).toMatchObject({ atributo: PERFIL.atributoComida, lugar: "farmacia", dose: { singular: "cápsula" } });
     expect(p.nome).toContain(`${ui} UI`);
-    expect(p.duraDias).toBe(30 * 7); // 30 cápsulas, 1 por semana
-    expect(p.precoRef).toBeGreaterThanOrEqual(30);
-    expect(p.precoRef).toBeLessThanOrEqual(40);
+    // caixa com 8, 1 por semana (2026-12-22: a de 30 cápsulas custa R$ 80–128; a de 8, ~R$ 26)
+    expect(p.duraDias).toBe(8 * 7);
+    expect(p.unidade).toBe("caixa 8 cápsulas");
+    expect(p.precoRef).toBeGreaterThanOrEqual(20);
+    expect(p.precoRef).toBeLessThanOrEqual(35);
     // no almoço de domingo (refeição com gordura), 1 cápsula; no sábado, não
     for (const f of CATALOGO.cardapios) {
       const domingo = f.refeicoes.filter((r) => r.momento === "almoco" && r.dias.includes(0)).map((r) => CATALOGO.receitas.find((x) => x.id === r.receita)!);
@@ -273,11 +275,12 @@ describe("comida dela (E6, Task 6)", () => {
     // a tela conta cápsula, nunca gramas
     expect(pesoDePesar("vitamina-d", 1)).toBe("1\u00a0cápsula");
     expect(pesoCru("vitamina-d", 1)).toBe("1\u00a0cápsula");
-    // a compra: 1 frasco na primeira semana; depois só quando a reposição vence
+    // a compra: 1 caixa na primeira semana; depois só quando a reposição vence (8 semanas)
     const ctx = { ancora: ANCORA_PADRAO, ultimaCompra: {} };
     expect(comprasDaSemana(CATALOGO, "fundacao", "2026-W52", ctx).find((i) => i.produto === "vitamina-d")).toMatchObject({ tipo: "alimento", lugar: "farmacia" });
     const comprada = { ...ctx, ultimaCompra: { "vitamina-d": "2026-W52" } };
-    expect(comprasDaSemana(CATALOGO, "fundacao", "2027-W10", comprada).find((i) => i.produto === "vitamina-d")).toBeUndefined();
+    expect(comprasDaSemana(CATALOGO, "fundacao", "2027-W05", comprada).find((i) => i.produto === "vitamina-d")).toBeUndefined();
+    expect(comprasDaSemana(CATALOGO, "fundacao", "2027-W08", comprada).find((i) => i.produto === "vitamina-d")).toBeDefined();
   });
 
   it("todo produto que muda no preparo tem o peso pronto; os que não mudam, não", () => {
